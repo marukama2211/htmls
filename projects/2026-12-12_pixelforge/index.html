@@ -1860,7 +1860,6 @@ function showHelp() {
   back.addEventListener('click', (e) => { if (e.target === back) back.remove(); });
   document.body.appendChild(back);
 }
-</script>
 
 /* ---------- createTextLayerAt / bindEvents / boot ---------- */
 function createTextLayerAt(pt) { addTextLayerAt(pt); }
@@ -1965,7 +1964,7 @@ function bindEvents() {
   });
 
   /* フィルタ */
-  document.querySelectorAll('#flt-grid [data-filter]').forEach((btn) => {
+  document.querySelectorAll('.flt-grid [data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
   });
 
@@ -2060,6 +2059,6 @@ function boot() {
   }
 }
 boot();
-
+</script>
 </body>
 </html>
