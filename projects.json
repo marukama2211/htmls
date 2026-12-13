@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-13_ts-js-interactive-book",
+    "slug": "ts-js-interactive-book",
+    "date": "2026-12-13",
+    "title": "JS / TypeScript / Node.js 型安全Web開発 インタラクティブ参考書",
+    "description": "Python経験者が **ECMAScript 2026・TypeScript 6.0・Node.js 26 LTS・Zod v4・Hono** を体系的に学び、ブラウザとサーバーの境界まで貫通する型安全なWebアプリケーションを設計・実装できるようになるデジタル参考書です。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-13_ts-js-interactive-book/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_ts-js-interactive-book",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_ts-js-interactive-book/README.md",
+    "relativePath": "projects/2026-12-13_ts-js-interactive-book/index.html"
+  },
+  {
     "id": "2026-12-13_strata-os",
     "slug": "strata-os",
     "date": "2026-12-13",
@@ -10,6 +22,18 @@
     "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_strata-os",
     "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_strata-os/README.md",
     "relativePath": "projects/2026-12-13_strata-os/index.html"
+  },
+  {
+    "id": "2026-12-13_python-ds-ml-textbook",
+    "slug": "python-ds-ml-textbook",
+    "date": "2026-12-13",
+    "title": "Python データ分析・機械学習 インタラクティブ参考書",
+    "description": "Python 3.15 / NumPy 2.5 / SciPy 1.18 / statsmodels 0.15 / scikit-learn 1.10 を対象とした、一次資料ベースの体系的デジタル参考書です。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-13_python-ds-ml-textbook/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_python-ds-ml-textbook",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_python-ds-ml-textbook/README.md",
+    "relativePath": "projects/2026-12-13_python-ds-ml-textbook/index.html"
   },
   {
     "id": "2026-12-13_pulsegraph",
