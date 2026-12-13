@@ -1,5 +1,29 @@
 [
   {
+    "id": "2026-12-13_strata-os",
+    "slug": "strata-os",
+    "date": "2026-12-13",
+    "title": "地層OS（Strata）",
+    "description": "ブラウザ上で動作する、仮想ファイルシステムを備えたデスクトップ風の作業環境です。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-13_strata-os/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_strata-os",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_strata-os/README.md",
+    "relativePath": "projects/2026-12-13_strata-os/index.html"
+  },
+  {
+    "id": "2026-12-13_pulsegraph",
+    "slug": "pulsegraph",
+    "date": "2026-12-13",
+    "title": "PulseGraph — データ可視化スタジオ",
+    "description": "CSV・TSV・JSONデータを読み込み、グラフや集計表を作成できるブラウザベースのデータ可視化ツールです。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-13_pulsegraph/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_pulsegraph",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_pulsegraph/README.md",
+    "relativePath": "projects/2026-12-13_pulsegraph/index.html"
+  },
+  {
     "id": "2026-12-12_yohaku-to-kozo-blog",
     "slug": "yohaku-to-kozo-blog",
     "date": "2026-12-12",
