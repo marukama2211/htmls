@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React 19.3 & Next.js 16.5 フルスタック Web アプリ開発 インタラクティブ参考書</title>
+  <meta name="description" content="React 19.3 と Next.js 16.5 (App Router, Cache Components, proxy.ts, DAL, セキュリティ, テスト) を一次資料ベースで体系的に学ぶインタラクティブ技術参考書。" />
+  <meta name="keywords" content="React 19.3, Next.js 16.5, App Router, Server Components, Server Actions, フルスタック, インタラクティブ参考書" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-code: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --font-sans: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --content-size: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --bg-code: #030712;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --success: #34d399;
+      --success-soft: #064e3b;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: var(--content-size);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .progress-bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .nav-tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .chapter-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .chapter-btn:hover { background: var(--bg); }
+    .chapter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .ch-check {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      font-size: 11px;
+    }
+    .ch-check.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px clamp(16px, 4vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ctrl-btn.done-active {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .content-wrap {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px clamp(20px, 5vw, 44px) 72px;
+    }
+    .chapter-article h1 { font-size: 1.75rem; line-height: 1.3; margin-top: 0; }
+    .chapter-article h2 {
+      font-size: 1.3rem;
+      margin-top: 2.2rem;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chapter-article h3 { font-size: 1.08rem; margin-top: 1.5rem; }
+    .chapter-article blockquote {
+      margin: 1.2rem 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+    }
+    .chapter-article table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-size: 0.92rem;
+      display: block;
+      overflow-x: auto;
+    }
+    .chapter-article th, .chapter-article td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+    .chapter-article th {
+      background: var(--bg-elev);
+      font-weight: 700;
+    }
+    .chapter-article code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--border);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .code-block {
+      margin: 1.2rem 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+    }
+    .code-meta { display: flex; align-items: center; gap: 8px; }
+    .code-lang { font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; }
+    .env-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .env-server { background: #312e81; color: #c7d2fe; }
+    .env-client { background: #064e3b; color: #a7f3d0; }
+    .code-actions { display: flex; gap: 6px; }
+    .code-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .code-btn:hover { background: #475569; }
+    .code-block pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .code-block.folded pre { display: none; }
+    .code-block pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .diagram-card {
+      margin: 1.5rem 0;
+      padding: 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .diagram-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+    .quiz-section {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--border);
+    }
+    .quiz-lead { color: var(--muted); font-size: 0.92rem; }
+    .quiz-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .quiz-q { font-weight: 700; margin-bottom: 12px; }
+    .quiz-num {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .opt-letter {
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .quiz-result { font-weight: 700; margin-bottom: 4px; }
+    .quiz-reveal-row { margin-top: 10px; }
+    .quiz-toggle-ans {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chapter-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+    }
+    .panel-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .sim-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .sim-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .js-editor {
+      width: 100%;
+      min-height: 170px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: #f8fafc;
+    }
+    .js-output {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: -320px;
+        top: 0;
+        width: 290px;
+        z-index: 40;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; box-shadow: 4px 0 24px rgba(0,0,0,0.25); }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="目次ナビゲーション">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <div>
+          <div>React & フルスタック参考書</div>
+          <div class="brand-sub">React 19.3 / Next.js 16.5 対応</div>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-head">
+          <span>学習進捗</span>
+          <span id="progress-label">0 / 10 章 (0%)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <input type="search" id="search-input" class="search-input" placeholder="章タイトル・キーワード検索..." oninput="filterChapters(this.value)" />
+
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab-btn active" id="tab-book" onclick="switchView('book')">教材</button>
+        <button type="button" class="nav-tab-btn" id="tab-lab" onclick="switchView('lab')">ブラウザ実験室</button>
+        <button type="button" class="nav-tab-btn" id="tab-refs" onclick="switchView('refs')">資料/データ</button>
+      </div>
+
+      <ul class="chapter-list" id="chapter-list"></ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()">目次</button>
+          <div class="topbar-title" id="topbar-title">第1章 React 19.3 とフルスタック Web アーキテクチャ</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="ctrl-btn" id="mark-done-btn" onclick="toggleCurrentDone()">完了にする</button>
+          <button type="button" class="ctrl-btn" onclick="cycleFontSize()">文字サイズ</button>
+          <button type="button" class="ctrl-btn" id="theme-btn" onclick="toggleTheme()">ダーク</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="view-book">
+          <article class="chapter-article" id="chapter-content"></article>
+          <nav class="chapter-footer-nav">
+            <button type="button" class="ctrl-btn" id="prev-ch-btn" onclick="moveChapter(-1)">前の章</button>
+            <button type="button" class="ctrl-btn" id="next-ch-btn" onclick="moveChapter(1)">次の章</button>
+          </nav>
+        </div>
+
+        <div id="view-lab" hidden>
+          <div class="panel-card">
+            <h1 style="margin-top:0">ブラウザ内インタラクティブ実験室</h1>
+            <p style="color:var(--muted);font-size:0.95rem">
+              ここではブラウザ単体で安全に実行できる <strong>Client-Side JavaScript / 状態遷移モデル</strong> を実際に動かして確認できます。
+              ※ <code>'use server'</code> や PostgreSQL、<code>proxy.ts</code> などのサーバー専用コードは Node.js サーバー環境が必要なため、ブラウザ上で疑似実行は行いません。
+            </p>
+          </div>
+
+          <div class="panel-card">
+            <h2 style="margin-top:0">1. useOptimistic + 失敗時ロールバック・シミュレーター</h2>
+            <p style="font-size:0.9rem;color:var(--muted)">
+              第6章で学んだ楽観的更新の挙動を体験できます。送信ボタンを押すと即座に「送信中...」としてリストに追加され、1.2秒後にサーバー確定（または「サーバーエラーを発生させる」チェック時は自動ロールバック）します。
+            </p>
+            <div class="sim-row">
+              <input type="text" id="sim-task-input" class="sim-input" placeholder="タスク名を入力（例: DALの型定義を追加）" />
+              <button type="button" class="btn-primary" onclick="runOptimisticSim()">送信 (Action)</button>
+            </div>
+            <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="sim-fail-toggle" /> サーバー処理の失敗（ロールバック）をシミュレートする
+            </label>
+            <div id="sim-error-msg" style="color:var(--danger);font-size:0.88rem;margin-top:8px"></div>
+            <ul id="sim-task-list" style="margin-top:12px;padding-left:20px"></ul>
+          </div>
+
+          <div class="panel-card">
+            <h2 style="margin-top:0">2. 純粋 JavaScript 実行サンドボックス（サンプルデータ連携）</h2>
+            <p style="font-size:0.9rem;color:var(--muted)">
+              同梱の <code>sample_tasks.json</code>（変数 <code>SAMPLE_TASKS</code> として注入済み）を対象に、DTO 抽出やフィルタリングロジックをブラウザ内で実際に実行できます。
+            </p>
+            <textarea id="js-sandbox-code" class="js-editor">// SAMPLE_TASKS は sample_tasks.json の tasks 配列です
+const highPriorityDTO = SAMPLE_TASKS
+  .filter(t => t.priority === 'high')
+  .map(({ id, title, status }) => ({ id, title, status }));
+
+return {
+  count: highPriorityDTO.length,
+  items: highPriorityDTO
+};</textarea>
+            <div class="sim-row">
+              <button type="button" class="btn-primary" onclick="runJsSandbox()">コードを実行</button>
+              <button type="button" class="ctrl-btn" onclick="resetJsSandbox()">リセット</button>
+            </div>
+            <div id="js-sandbox-out" class="js-output">実行結果がここに表示されます。</div>
+          </div>
+        </div>
+
+        <div id="view-refs" hidden>
+          <div class="panel-card">
+            <h1 style="margin-top:0">公式一次資料・OSS 参照一覧</h1>
+            <ul>
+              <li><a href="https://react.dev/blog/2026/09/09/react-19-3" target="_blank" rel="noopener">React 19.3 公式リリースブログ</a></li>
+              <li><a href="https://react.dev/learn/creating-a-react-app" target="_blank" rel="noopener">React 公式: Creating a React App</a></li>
+              <li><a href="https://react.dev/reference/rsc/server-functions" target="_blank" rel="noopener">React 公式: Server Functions / 'use server' / 'use client'</a></li>
+              <li><a href="https://nextjs.org/blog/next-16" target="_blank" rel="noopener">Next.js 16 公式リリースブログ</a> / <a href="https://nextjs.org/blog/next-16-5" target="_blank" rel="noopener">Next.js 16.5 公式リリースブログ</a></li>
+              <li><a href="https://nextjs.org/docs/app/api-reference/directives/use-cache" target="_blank" rel="noopener">Next.js 公式: use cache ディレクティブ</a></li>
+              <li><a href="https://nextjs.org/docs/app/api-reference/file-conventions/proxy" target="_blank" rel="noopener">Next.js 公式: proxy.ts ファイル規約</a></li>
+              <li><a href="https://nextjs.org/docs/app/guides/data-security" target="_blank" rel="noopener">Next.js 公式: Data Security & DAL ガイド</a></li>
+              <li><a href="https://nextjs.org/docs/app/guides/authentication" target="_blank" rel="noopener">Next.js 公式: Authentication ガイド</a></li>
+              <li><a href="https://nextjs.org/docs/app/guides/testing" target="_blank" rel="noopener">Next.js 公式: Testing (Vitest / Playwright)</a></li>
+              <li><a href="https://github.com/vercel/next-learn" target="_blank" rel="noopener">OSS 実装例: vercel/next-learn</a></li>
+              <li><a href="https://github.com/vercel/nextjs-postgres-auth-starter" target="_blank" rel="noopener">OSS 実装例: vercel/nextjs-postgres-auth-starter</a></li>
+            </ul>
+          </div>
+
+          <div class="panel-card">
+            <h2 style="margin-top:0">コンパニオンデータ: sample_tasks.json</h2>
+            <p style="font-size:0.9rem;color:var(--muted)">教材内演習用のタスクデータ（MIT ライセンス）です。JSON としてダウンロードできます。</p>
+            <button type="button" class="btn-primary" onclick="downloadSampleJson()">sample_tasks.json をダウンロード</button>
+            <pre style="margin-top:12px;padding:12px;border-radius:8px;background:var(--bg-code);color:#f8fafc;overflow-x:auto;font-size:12px"><code>{
+  &quot;metadata&quot;: {
+    &quot;description&quot;: &quot;React 19.3 + Next.js 16.5 フルスタック学習アプリ向けサンプルタスクデータ（教材用フィクスチャ）&quot;,
+    &quot;source&quot;: &quot;教材内演習用サンプルデータ（架空のプロジェクト管理タスク）&quot;,
+    &quot;license&quot;: &quot;MIT&quot;,
+    &quot;schema&quot;: {
+      &quot;id&quot;: &quot;string (UUID形式の識別子)&quot;,
+      &quot;title&quot;: &quot;string (タスクタイトル)&quot;,
+      &quot;status&quot;: &quot;&#x27;todo&#x27; | &#x27;in_progress&#x27; | &#x27;done&#x27;&quot;,
+      &quot;priority&quot;: &quot;&#x27;low&#x27; | &#x27;medium&#x27; | &#x27;high&#x27;&quot;,
+      &quot;assigneeRole&quot;: &quot;string (担当ロール名)&quot;,
+      &quot;updatedAt&quot;: &quot;string (ISO 8601 UTC 日時)&quot;
+    }
+  },
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;tsk-001&quot;,
+      &quot;title&quot;: &quot;proxy.ts による認証ルート保護の実装&quot;,
+      &quot;status&quot;: &quot;done&quot;,
+      &quot;priority&quot;: &quot;high&quot;,
+      &quot;assigneeRole&quot;: &quot;Backend / Security&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-10T09:30:00Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;tsk-002&quot;,
+      &quot;title&quot;: &quot;Data Access Layer (user-dto.ts) の DTO 抽出&quot;,
+      &quot;status&quot;: &quot;done&quot;,
+      &quot;priority&quot;: &quot;high&quot;,
+      &quot;assigneeRole&quot;: &quot;Fullstack&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-11T14:15:00Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;tsk-003&quot;,
+      &quot;title&quot;: &quot;商品一覧への &#x27;use cache&#x27; と cacheTag(&#x27;products&#x27;) 適用&quot;,
+      &quot;status&quot;: &quot;in_progress&quot;,
+      &quot;priority&quot;: &quot;medium&quot;,
+      &quot;assigneeRole&quot;: &quot;Performance&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-12T11:00:00Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;tsk-004&quot;,
+      &quot;title&quot;: &quot;useActionState + useOptimistic によるタスク追加フォーム&quot;,
+      &quot;status&quot;: &quot;in_progress&quot;,
+      &quot;priority&quot;: &quot;high&quot;,
+      &quot;assigneeRole&quot;: &quot;Frontend&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-13T08:45:00Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;tsk-005&quot;,
+      &quot;title&quot;: &quot;Playwright によるログイン〜ダッシュボード遷移 E2E テスト&quot;,
+      &quot;status&quot;: &quot;todo&quot;,
+      &quot;priority&quot;: &quot;medium&quot;,
+      &quot;assigneeRole&quot;: &quot;QA&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-13T10:00:00Z&quot;
+    }
+  ]
+}
+</code></pre>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script id="chapters-data" type="application/json">[{"id": "ch01", "num": 1, "title": "React 19.3 とフルスタック Web アーキテクチャ", "tag": "基礎・設計", "readMin": 12, "html": "<h1>第1章 React 19.3 とフルスタック Web アーキテクチャの全体像</h1>\n<h2>1.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: HTML / CSS、JavaScript (ES2022+)、TypeScript の基本的な型構文、HTTP のリクエスト・レスポンスの基礎。</li>\n<li><strong>到達目標</strong>:</li>\n<li>なぜ現代の React 開発において「ライブラリ単体」ではなく「フルスタックフレームワーク」が公式推奨されるのかを説明できる。</li>\n<li>CSR / SSR / RSC (React Server Components) / Streaming の違いをネットワーク往復回数とバンドルサイズの観点から比較できる。</li>\n<li>React <code>v19.3</code> と Next.js <code>v16.5</code>（および React Router v7/v8）がフルスタックアプリで担う役割分担を把握する。</li>\n</ul>\n<hr />\n<h2>1.2 なぜ「フルスタック React」が必要なのか</h2>\n<p>React 公式ドキュメント（<a href=\"https://react.dev/learn/creating-a-react-app\">Creating a React App</a>）は、ページの一部だけに React を組み込む用途を除き、新規にアプリ全体を構築する場合は <strong>Next.js (App Router)</strong> や <strong>React Router</strong> などのフルスタックフレームワークを使うことを推奨しています。</p>\n<p>従来の SPA（Single-Page Application / CSR）だけで構築する場合、アプリが大きくなるにつれて以下の構造的課題が顕在化します。</p>\n<ol>\n<li><strong>ネットワークウォーターフォールの発生</strong>: ブラウザが空の HTML を受信 → JavaScript バンドルをダウンロード・実行 → API からデータをフェッチ → ようやく画面描画、という直列待ちが発生します。</li>\n<li><strong>バンドルサイズの肥大化</strong>: Markdown パーサー、日付ライブラリ、バリデーションライブラリなど、本来サーバー側で処理すれば済む依存関係までクライアントに送信されます。</li>\n<li><strong>API 境界のボイラープレート</strong>: UI コンポーネントが必要とするデータごとに REST/GraphQL エンドポイントを手動で設計し、認証チェックと型定義を二重管理する必要があります。</li>\n</ol>\n<p>フルスタック React アーキテクチャ（RSC + Server Functions）は、<strong>「サーバーで実行すべきコンポーネント・データ取得」と「ブラウザで対話的に動くコンポーネント」を同一の React コンポーネントツリー内でシームレスに統合</strong>することで、これらの課題を解決します。</p>\n<hr />\n<h2>1.3 レンダリング戦略の比較（CSR / SSR / RSC / Streaming）</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">レンダリング方式</th>\n<th style=\"text-align: left;\">初期 HTML の生成場所</th>\n<th style=\"text-align: left;\">クライアントへの JS 送信量</th>\n<th style=\"text-align: left;\">データ取得のタイミング</th>\n<th style=\"text-align: left;\">主な適材適所</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>CSR (SPA)</strong></td>\n<td style=\"text-align: left;\">ブラウザ（初期は空に近い HTML）</td>\n<td style=\"text-align: left;\">全コンポーネント＋全依存ライブラリ</td>\n<td style=\"text-align: left;\">JS 実行後（クライアントから API 呼び出し）</td>\n<td style=\"text-align: left;\">認証内・高度なクライアント操作が中心のツール</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>従来型 SSR</strong></td>\n<td style=\"text-align: left;\">サーバー（全コンポーネントを HTML 化）</td>\n<td style=\"text-align: left;\">全コンポーネント（Hydration のため）</td>\n<td style=\"text-align: left;\">サーバー描画前に全データ取得を待機</td>\n<td style=\"text-align: left;\">SEO 重視だが、大きなデータ待ちがボトルネックになりやすい</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>RSC + Streaming</strong></td>\n<td style=\"text-align: left;\">サーバー（Server Component は HTML + RSC Payload 化）</td>\n<td style=\"text-align: left;\"><strong>Client Component のみ</strong>（Server Component は 0 KB）</td>\n<td style=\"text-align: left;\">コンポーネント単位でサーバー直接取得＋<code>&lt;Suspense&gt;</code> で段階配信</td>\n<td style=\"text-align: left;\">モダンなフルスタック Web アプリ全般</td>\n</tr>\n</tbody>\n</table>\n<div class=\"diagram-card\">\n  <div class=\"diagram-title\">図 1.1: フルスタック React (RSC + Streaming) のデータフロー</div>\n  <svg viewBox=\"0 0 760 220\" class=\"w-full h-auto\" role=\"img\" aria-label=\"RSC Streaming Architecture\">\n    <rect x=\"16\" y=\"20\" width=\"210\" height=\"180\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"121\" y=\"46\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">ブラウザ (Client)</text>\n    <rect x=\"34\" y=\"64\" width=\"174\" height=\"36\" rx=\"6\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\" stroke-width=\"1\"/>\n    <text x=\"121\" y=\"87\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">1. 初期 HTML シェル即時表示</text>\n    <rect x=\"34\" y=\"112\" width=\"174\" height=\"36\" rx=\"6\" fill=\"var(--bg)\" stroke=\"var(--border)\" stroke-width=\"1\"/>\n    <text x=\"121\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">2. Client Component のみ Hydrate</text>\n    <rect x=\"34\" y=\"158\" width=\"174\" height=\"30\" rx=\"6\" fill=\"var(--bg)\" stroke=\"var(--border)\" stroke-width=\"1\"/>\n    <text x=\"121\" y=\"177\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">Suspense 境界が順次解決</text>\n\n    <rect x=\"285\" y=\"20\" width=\"240\" height=\"180\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/>\n    <text x=\"405\" y=\"46\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">Next.js 16.5 Server</text>\n    <rect x=\"305\" y=\"64\" width=\"200\" height=\"44\" rx=\"6\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\" stroke-width=\"1\"/>\n    <text x=\"405\" y=\"83\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--text)\">Server Components</text>\n    <text x=\"405\" y=\"99\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">Client JS 送信量 0 KB</text>\n    <rect x=\"305\" y=\"122\" width=\"200\" height=\"62\" rx=\"6\" fill=\"var(--bg)\" stroke=\"var(--border)\" stroke-width=\"1\"/>\n    <text x=\"405\" y=\"144\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--text)\">RSC Payload + HTML</text>\n    <text x=\"405\" y=\"162\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">1 往復の HTTP ストリーム</text>\n\n    <rect x=\"580\" y=\"50\" width=\"160\" height=\"120\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"660\" y=\"82\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">データ層</text>\n    <text x=\"660\" y=\"106\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"var(--muted)\">PostgreSQL / ORM</text>\n    <text x=\"660\" y=\"126\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"var(--muted)\">外部 API / 秘密鍵</text>\n    <text x=\"660\" y=\"148\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--accent)\">DAL 経由で安全取得</text>\n\n    <path d=\"M580 110 L525 110\" stroke=\"var(--accent)\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n    <path d=\"M285 110 L226 110\" stroke=\"var(--accent)\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n    <defs>\n      <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"var(--accent)\"/>\n      </marker>\n    </defs>\n  </svg>\n</div>\n\n<hr />\n<h2>1.4 React 19.3 と Next.js 16.5 の役割分担</h2>\n<p>2026年12月時点の最新安定版エコシステムでは、React 本体とフレームワークの責務が明確に分かれています。</p>\n<ul>\n<li><strong>React 19.3 (<code>react</code> / <code>react-dom</code>)</strong>:</li>\n<li><strong>UI プリミティブと宣言的非同期</strong>: <code>Suspense</code>, <code>use()</code>, <code>useTransition</code>, <code>useActionState</code>, <code>useOptimistic</code></li>\n<li><strong>19.3 新機能</strong>: <code>&lt;ViewTransition&gt;</code>（画面・状態遷移の滑らかなアニメーション）、<code>Fragment Refs</code>（ラッパー DOM なしでの複数子要素制御）、<code>use(browser())</code>（クライアント専用処理の明示的オプトアウト）、Trusted Types サポート、Server Components での <code>&lt;Context&gt;</code> 直接レンダリング（<a href=\"https://react.dev/blog/2026/09/09/react-19-3\">React 19.3 Release Blog</a>）。</li>\n<li><strong>RSC 仕様</strong>: <code>'use client'</code> と <code>'use server'</code> ディレクティブによるサーバー・クライアント境界の定義。</li>\n<li><strong>Next.js 16.5 (<code>next</code>)</strong>:</li>\n<li><strong>ルーティングとレイアウト</strong>: <code>app/</code> ディレクトリ規約によるファイルシステムルーティング。</li>\n<li><strong>バンドラとコンパイラ</strong>: <strong>Turbopack</strong>（標準ビルドツール）と <strong>React Compiler 1.0</strong>（<code>reactCompiler: true</code> による自動メモ化）の安定統合。</li>\n<li><strong>明示的キャッシング</strong>: <strong>Cache Components</strong>（<code>'use cache'</code>, <code>cacheLife</code>, <code>cacheTag</code>, <code>updateTag</code>）による静的シェルと動的ストリームの統合。</li>\n<li><strong>ネットワーク境界</strong>: <code>proxy.ts</code>（旧 <code>middleware.ts</code> の後継）によるリクエスト前処理。</li>\n</ul>\n<blockquote>\n<p><strong>React Router v7 / v8 との比較</strong>: Shopify らが開発する React Router（v7 で Remix v2 を統合、v8.x が最新）も <code>react.dev</code> が推奨するフルスタックフレームワークです。Web 標準の Request/Response API に強く準拠し、任意のランタイム（Node.js / Cloudflare Workers / Deno 等）へデプロイしやすい特徴があります。本書では実務採用例と RSC/Cache Components の体系が最も充実している <strong>Next.js 16.5 App Router</strong> を主軸に解説します。</p>\n</blockquote>\n<hr />\n<h2>1.5 最小フルスタック構成のコード例</h2>\n<p>Next.js 16.5 では、<code>npx create-next-app@latest</code> で App Router・TypeScript・Tailwind CSS・Turbopack 構成のプロジェクトを即座に作成できます。以下は、サーバー側でデータを直接読み込み、クライアント側の対話部品と組み合わせる最小例です（Next.js 16.5 / React 19.3）。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/page.tsx (Server Component: デフォルト)\nimport { CounterButton } from './_components/counter-button';\n\n// サーバー上でのみ実行される非同期コンポーネント\nexport default async function HomePage() {\n  // サーバー環境変数や DB クエリを直接扱える（ブラウザには送信されない）\n  const serverTimestamp = new Date().toISOString();\n\n  return (\n    &lt;main className=&quot;mx-auto max-w-2xl p-8&quot;&gt;\n      &lt;h1 className=&quot;text-2xl font-bold&quot;&gt;React 19.3 + Next.js 16.5&lt;/h1&gt;\n      &lt;p className=&quot;mt-2 text-sm text-slate-600&quot;&gt;\n        サーバー生成時刻: {serverTimestamp}\n      &lt;/p&gt;\n      &lt;div className=&quot;mt-6&quot;&gt;\n        &lt;CounterButton initialCount={0} /&gt;\n      &lt;/div&gt;\n    &lt;/main&gt;\n  );\n}\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/_components/counter-button.tsx (Client Component)\n'use client';\n\nimport { useState } from 'react';\n\nexport function CounterButton({ initialCount }: { initialCount: number }) {\n  const [count, setCount] = useState(initialCount);\n\n  return (\n    &lt;button\n      type=&quot;button&quot;\n      onClick={() =&gt; setCount((c) =&gt; c + 1)}\n      className=&quot;rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700&quot;\n    &gt;\n      クリック回数: {count}\n    &lt;/button&gt;\n  );\n}\n</code></pre></div>\n<h3>よくある間違い（アンチパターン）</h3>\n<ul>\n<li><strong>ページ全体に <code>'use client'</code> を付けてしまう</strong>: <code>app/page.tsx</code> の先頭に <code>'use client'</code> を書くと、その配下のデータ取得や重いライブラリまでクライアントバンドルに含まれてしまいます。<code>'use client'</code> は<strong>状態やイベントハンドラが必要な末端コンポーネント</strong>に限定します。</li>\n</ul>\n<hr />\n<h2>1.6 参照資料・OSS リポジトリ</h2>\n<ul>\n<li><a href=\"https://react.dev/learn/creating-a-react-app\">React 公式: Creating a React App</a></li>\n<li><a href=\"https://react.dev/blog/2026/09/09/react-19-3\">React 19.3 リリースブログ</a></li>\n<li><a href=\"https://nextjs.org/blog/next-16\">Next.js 16 リリースブログ</a> / <a href=\"https://nextjs.org/blog/next-16-5\">Next.js 16.5 リリースブログ</a></li>\n<li><a href=\"https://reactrouter.com/\">React Router 公式ドキュメント</a></li>\n<li>代表的 OSS 実装例: <a href=\"https://github.com/vercel/next-learn\"><code>vercel/next-learn</code></a>（公式フルスタック学習ダッシュボード）</li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch01-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> React Server Components (RSC) を採用したアプリにおいて、Server Component 内で import されたマークダウン変換ライブラリはクライアントの JS バンドルにどう影響するか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch01\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch01', 0, 0)\"><span class=\"opt-letter\">A</span><span>初期ロードを高速化するため、遅延ロード用の別チャンクとしてブラウザに送信される</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch01\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch01', 0, 1)\"><span class=\"opt-letter\">B</span><span>サーバー上で HTML / RSC Payload への変換に使われるのみで、クライアント JS バンドルには含まれない</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch01\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch01', 0, 2)\"><span class=\"opt-letter\">C</span><span>&#x27;use client&#x27; が付いた子コンポーネントがある場合のみクライアントに送信される</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">Server Component のコードとそれが依存するサーバー専用モジュールはブラウザに一切送信されません（0 KB）。これによりバンドルサイズを劇的に削減できます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch01', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch01-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> 従来型 CSR (SPA) と比較したとき、RSC + &lt;Suspense&gt; Streaming が初期表示体験 (LCP/FCP) を改善できる最大の理由は何か？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch01\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch01', 1, 0)\"><span class=\"opt-letter\">A</span><span>ブラウザの localStorage にすべての API レスポンスを自動保存するから</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch01\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch01', 1, 1)\"><span class=\"opt-letter\">B</span><span>JS のダウンロード完了を待たずにサーバー側で HTML シェルとデータ取得を並列化し、1 往復のストリームで段階配信できるから</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch01\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch01', 1, 2)\"><span class=\"opt-letter\">C</span><span>React 19 からブラウザが TypeScript を直接コンパイルせずに実行できるようになったから</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">CSR では「HTML 取得 → JS 取得・実行 → API 取得」のウォーターフォールが避けられませんが、RSC + Streaming ではサーバーがデータに近い位置で並列取得し、準備できた UI から順次ブラウザへ送り出せます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch01', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "React Server Components (RSC) を採用したアプリにおいて、Server Component 内で import されたマークダウン変換ライブラリはクライアントの JS バンドルにどう影響するか？", "options": ["初期ロードを高速化するため、遅延ロード用の別チャンクとしてブラウザに送信される", "サーバー上で HTML / RSC Payload への変換に使われるのみで、クライアント JS バンドルには含まれない", "'use client' が付いた子コンポーネントがある場合のみクライアントに送信される"], "answer": 1, "explanation": "Server Component のコードとそれが依存するサーバー専用モジュールはブラウザに一切送信されません（0 KB）。これによりバンドルサイズを劇的に削減できます。"}, {"q": "従来型 CSR (SPA) と比較したとき、RSC + <Suspense> Streaming が初期表示体験 (LCP/FCP) を改善できる最大の理由は何か？", "options": ["ブラウザの localStorage にすべての API レスポンスを自動保存するから", "JS のダウンロード完了を待たずにサーバー側で HTML シェルとデータ取得を並列化し、1 往復のストリームで段階配信できるから", "React 19 からブラウザが TypeScript を直接コンパイルせずに実行できるようになったから"], "answer": 1, "explanation": "CSR では「HTML 取得 → JS 取得・実行 → API 取得」のウォーターフォールが避けられませんが、RSC + Streaming ではサーバーがデータに近い位置で並列取得し、準備できた UI から順次ブラウザへ送り出せます。"}]}, {"id": "ch02", "num": 2, "title": "React 19 現代的 UI 基盤と状態管理", "tag": "React 19.3", "readMin": 15, "html": "<h1>第2章 React 19 現代的 UI 基盤と状態管理</h1>\n<h2>2.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1章の内容、基本的な React コンポーネント（Props, <code>useState</code>）の知識。</li>\n<li><strong>到達目標</strong>:</li>\n<li>React 19 の非同期レンダリング基盤である <code>useTransition</code> と <code>use()</code> API を正しく使い分けられる。</li>\n<li>React 19.3 で安定化された <code>&lt;ViewTransition&gt;</code> と <code>Fragment Refs</code> の役割と実装パターンを理解する。</li>\n<li><strong>React Compiler 1.0</strong> による自動メモ化が、従来の <code>useMemo</code> / <code>useCallback</code> 設計をどう変えるかを説明できる。</li>\n</ul>\n<hr />\n<h2>2.2 <code>use()</code> API と <code>&lt;Suspense&gt;</code> による宣言的非同期読み取り</h2>\n<p>React 19 で導入された <code>use(resource)</code> は、レンダー中に Promise や Context を直接読み取るための新しい API です（<a href=\"https://react.dev/reference/react/Suspense\">React <code>use</code> / <code>Suspense</code> Reference</a>）。</p>\n<p>従来の Hooks（<code>useState</code>, <code>useEffect</code>）とは異なり、<strong><code>use()</code> は <code>if</code> 文や早期リターンの後など条件分岐の中でも呼び出せる</strong>という重要な特徴があります。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// Client Component または Server Component での Promise 読み取り\n'use client';\n\nimport { Suspense, use } from 'react';\n\ninterface UserProfile {\n  id: string;\n  name: string;\n}\n\nfunction ProfileDetails({ userPromise }: { userPromise: Promise&lt;UserProfile&gt; }) {\n  // Promise が解決されるまで最も近い &lt;Suspense&gt; へフォールバックする\n  const user = use(userPromise);\n  return &lt;p className=&quot;font-medium&quot;&gt;ユーザー名: {user.name}&lt;/p&gt;;\n}\n\nexport function ProfileSection({ userPromise }: { userPromise: Promise&lt;UserProfile&gt; | null }) {\n  if (!userPromise) {\n    return &lt;p&gt;ユーザーが選択されていません。&lt;/p&gt;;\n  }\n\n  return (\n    &lt;Suspense fallback={&lt;p className=&quot;text-slate-400&quot;&gt;プロフィール読込中...&lt;/p&gt;}&gt;\n      &lt;ProfileDetails userPromise={userPromise} /&gt;\n    &lt;/Suspense&gt;\n  );\n}\n</code></pre></div>\n<h3>注意点：<code>render</code> 中に毎回新しい Promise を作らない</h3>\n<p>Client Component のレンダー関数内で <code>fetch(...)</code> を直接呼んで <code>use()</code> に渡すと、再レンダーのたびに新しい Promise が生成され無限ループやちらつきの原因になります。Promise は <strong>Server Component から Props として渡す</strong>か、キャッシュ機構（<code>React.cache</code> やデータフェッチライブラリ）でメモ化されたものを渡します。</p>\n<hr />\n<h2>2.3 <code>useTransition</code> と非同期トランジション</h2>\n<p>UI の応答性を保ちつつ重い状態更新や非同期処理を行う場合、<code>useTransition</code> を使用します。React 19 からは <code>startTransition</code> に <strong><code>async</code> 関数を渡せる</strong>ようになり、非同期処理中の <code>isPending</code> 状態を React が自動管理します。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">'use client';\n\nimport { useState, useTransition } from 'react';\n\nexport function TabSwitcher({ onSelect }: { onSelect: (tab: string) =&gt; Promise&lt;void&gt; }) {\n  const [activeTab, setActiveTab] = useState('overview');\n  const [isPending, startTransition] = useTransition();\n\n  function handleSelect(nextTab: string) {\n    startTransition(async () =&gt; {\n      await onSelect(nextTab);\n      setActiveTab(nextTab);\n    });\n  }\n\n  return (\n    &lt;div className=&quot;flex items-center gap-2&quot;&gt;\n      {['overview', 'analytics', 'settings'].map((tab) =&gt; (\n        &lt;button\n          key={tab}\n          type=&quot;button&quot;\n          onClick={() =&gt; handleSelect(tab)}\n          className={`rounded px-3 py-1.5 text-sm ${\n            activeTab === tab ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'\n          }`}\n        &gt;\n          {tab}\n        &lt;/button&gt;\n      ))}\n      {isPending &amp;&amp; &lt;span className=&quot;text-xs text-slate-500&quot;&gt;切替中...&lt;/span&gt;}\n    &lt;/div&gt;\n  );\n}\n</code></pre></div>\n<blockquote>\n<p><strong>重要</strong>: React 19 の仕様上、<code>startTransition(async () =&gt; { await ...; setState(...) })</code> のように <strong><code>await</code> の後に <code>setState</code> を呼ぶ場合</strong>は、現状のバージョンでもトランジションとして継続させるため <code>await</code> 後の更新を再度 <code>startTransition(() =&gt; setState(...))</code> で囲むか、<code>useActionState</code> を利用することが推奨されています。</p>\n</blockquote>\n<hr />\n<h2>2.4 React 19.3 の新機能：<code>&lt;ViewTransition&gt;</code> と <code>Fragment Refs</code></h2>\n<p>2026年9月の <strong>React 19.3</strong> で、実験的機能だった <code>&lt;ViewTransition&gt;</code> と <code>Fragment Refs</code> が正式に安定版となりました（<a href=\"https://react.dev/blog/2026/09/09/react-19-3\">React 19.3 Release Blog</a>）。</p>\n<h3>1. <code>&lt;ViewTransition&gt;</code> と <code>addTransitionType</code></h3>\n<p>ブラウザ標準の View Transition API を React のトランジションと統合します。<code>startTransition</code>、<code>&lt;Suspense&gt;</code> の解決、<code>useDeferredValue</code> による更新に反応して、要素の出現（enter）・消滅（exit）・位置/サイズ変更（update）・共有要素遷移（share）を滑らかにアニメーションします。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">'use client';\n\nimport { ViewTransition, Suspense, useState, startTransition } from 'react';\n\nexport function AnimatedReveal({ children }: { children: React.ReactNode }) {\n  const [open, setOpen] = useState(false);\n\n  return (\n    &lt;div&gt;\n      &lt;button\n        type=&quot;button&quot;\n        onClick={() =&gt; startTransition(() =&gt; setOpen((v) =&gt; !v))}\n      &gt;\n        {open ? '閉じる' : '詳細を表示'}\n      &lt;/button&gt;\n\n      {open &amp;&amp; (\n        // fallback 自体は即座に表示し、最終コンテンツへの切り替わりのみアニメーションする推奨設定\n        &lt;ViewTransition update=&quot;auto&quot; default=&quot;none&quot;&gt;\n          &lt;Suspense fallback={&lt;div className=&quot;p-4 text-slate-400&quot;&gt;読み込み中...&lt;/div&gt;}&gt;\n            {children}\n          &lt;/Suspense&gt;\n        &lt;/ViewTransition&gt;\n      )}\n    &lt;/div&gt;\n  );\n}\n</code></pre></div>\n<h3>2. <code>Fragment Refs</code></h3>\n<p>従来、兄弟要素の集合（リストなど）に対して <code>focus()</code> や <code>IntersectionObserver</code> を適用するには余分なラッパー <code>&lt;div&gt;</code> が必要でしたが、React 19.3 では <code>&lt;Fragment ref={fragmentRef}&gt;</code> に直接 <code>ref</code> を渡して <code>FragmentInstance</code> を取得できます。<code>focus()</code>, <code>addEventListener()</code>, <code>observeUsing()</code>, <code>scrollIntoView()</code> などが DOM 構造を変えずに利用可能です。</p>\n<hr />\n<h2>2.5 React Compiler 1.0 と自動メモ化</h2>\n<p>Next.js 16 以降、<code>next.config.ts</code> で <code>reactCompiler: true</code> を設定すると <strong>React Compiler 1.0</strong> がビルド時にコンポーネントとフックを静的解析し、値や関数の参照を自動でメモ化します（<a href=\"https://nextjs.org/blog/next-16\">Next.js 16 Release Blog</a>）。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">観点</th>\n<th style=\"text-align: left;\">React Compiler 導入前</th>\n<th style=\"text-align: left;\">React Compiler 1.0 有効時 (<code>reactCompiler: true</code>)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">再レンダー最適化</td>\n<td style=\"text-align: left;\">開発者が手動で <code>React.memo</code>, <code>useMemo</code>, <code>useCallback</code> を記述</td>\n<td style=\"text-align: left;\">コンパイラが依存関係を解析し、細粒度で自動メモ化</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">コードの可読性</td>\n<td style=\"text-align: left;\">依存配列 <code>[a, b]</code> の管理漏れや冗長な記述が発生しやすい</td>\n<td style=\"text-align: left;\">素直な JavaScript/TypeScript のまま最適化される</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">守るべきルール</td>\n<td style=\"text-align: left;\">Rules of React に準拠していること</td>\n<td style=\"text-align: left;\"><strong>Rules of React（純粋性・イミュータビリティ）への準拠が必須</strong></td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>2.6 ブラウザ内で試せる：React 19 トランジション＆オプティミスティック状態シミュレーター</h2>\n<p>この章の末尾や参考書アプリ内の「インタラクティブ・プレイグラウンド」では、ブラウザ上で純粋な JavaScript / React 状態遷移モデルを使って、<code>useTransition</code> と <code>useOptimistic</code> の挙動（即時 UI 反映 vs 非同期確定・失敗時ロールバック）を実際に操作して確認できます。</p>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch02-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> React 19 の use(promise) について正しい説明はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch02\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch02', 0, 0)\"><span class=\"opt-letter\">A</span><span>他の Hooks と同様、コンポーネントのトップレベルでのみ呼び出せる</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch02\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch02', 0, 1)\"><span class=\"opt-letter\">B</span><span>if 文などの条件分岐の後でも呼び出すことができ、未解決の Promise なら最も近い &lt;Suspense&gt; にフォールバックする</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch02\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch02', 0, 2)\"><span class=\"opt-letter\">C</span><span>use() を使うと ErrorBoundary は機能しなくなる</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">use() は通常の Hook とは異なり、条件分岐や早期リターンの後でも呼び出せる柔軟な API です。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch02', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch02-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> React 19.3 の &lt;ViewTransition&gt; で、&lt;Suspense&gt; のフォールバック表示自体は即時表示し、データ到着後のコンテンツ切り替えだけをアニメーションさせたい場合の推奨設定はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch02\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch02', 1, 0)\"><span class=\"opt-letter\">A</span><span>&lt;ViewTransition enter=&quot;none&quot; exit=&quot;none&quot;&gt;</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch02\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch02', 1, 1)\"><span class=\"opt-letter\">B</span><span>&lt;ViewTransition update=&quot;auto&quot; default=&quot;none&quot;&gt;</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch02\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch02', 1, 2)\"><span class=\"opt-letter\">C</span><span>&lt;ViewTransition disabled={false}&gt;</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">React 19.3 公式ブログでは「フォールバックは即座に表示し、コンテンツへの更新のみアニメーションする」UX 原則のため update=&quot;auto&quot; default=&quot;none&quot; を推奨しています。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch02', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "React 19 の use(promise) について正しい説明はどれか？", "options": ["他の Hooks と同様、コンポーネントのトップレベルでのみ呼び出せる", "if 文などの条件分岐の後でも呼び出すことができ、未解決の Promise なら最も近い <Suspense> にフォールバックする", "use() を使うと ErrorBoundary は機能しなくなる"], "answer": 1, "explanation": "use() は通常の Hook とは異なり、条件分岐や早期リターンの後でも呼び出せる柔軟な API です。"}, {"q": "React 19.3 の <ViewTransition> で、<Suspense> のフォールバック表示自体は即時表示し、データ到着後のコンテンツ切り替えだけをアニメーションさせたい場合の推奨設定はどれか？", "options": ["<ViewTransition enter=\"none\" exit=\"none\">", "<ViewTransition update=\"auto\" default=\"none\">", "<ViewTransition disabled={false}>"], "answer": 1, "explanation": "React 19.3 公式ブログでは「フォールバックは即座に表示し、コンテンツへの更新のみアニメーションする」UX 原則のため update=\"auto\" default=\"none\" を推奨しています。"}]}, {"id": "ch03", "num": 3, "title": "App Router とファイルシステム・ルーティング設計", "tag": "Next.js 16.5", "readMin": 14, "html": "<h1>第3章 App Router とファイルシステム・ルーティング設計</h1>\n<h2>3.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜2章の内容、URL パスと HTTP リクエストの基礎。</li>\n<li><strong>到達目標</strong>:</li>\n<li><code>app/</code> ディレクトリ内の予約ファイル（<code>page.tsx</code>, <code>layout.tsx</code>, <code>loading.tsx</code>, <code>error.tsx</code>, <code>not-found.tsx</code>）の階層構造と描画順序を説明できる。</li>\n<li>Route Groups <code>(group)</code>、Private Folders <code>_folder</code>、Dynamic Routes <code>[slug]</code> を用いて保守性の高いディレクトリ設計ができる。</li>\n<li>Next.js 16 で <code>middleware.ts</code> から置き換わった <strong><code>proxy.ts</code></strong> の責務と正しい使いどころを理解する。</li>\n</ul>\n<hr />\n<h2>3.2 <code>app/</code> ディレクトリの規約とコンポーネント階層</h2>\n<p>Next.js App Router（<a href=\"https://nextjs.org/docs/app/getting-started/project-structure\">Project structure and organization</a>）では、フォルダ構造がそのまま URL ルートに対応し、各セグメント内の特殊ファイルが決められた入れ子順序で React ツリーを構成します。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">text</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code>layout.tsx ─▶ template.tsx ─▶ error.tsx (Boundary) ─▶ loading.tsx (Suspense) ─▶ not-found.tsx ─▶ page.tsx\n</code></pre></div>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">ファイル名</th>\n<th style=\"text-align: left;\">役割</th>\n<th style=\"text-align: left;\">特徴</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><code>layout.tsx</code></td>\n<td style=\"text-align: left;\">共有 UI（ナビゲーション・サイドバー等）</td>\n<td style=\"text-align: left;\">ページ遷移しても状態が保持され、再マウントされない</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>page.tsx</code></td>\n<td style=\"text-align: left;\">その URL で公開される固有の画面</td>\n<td style=\"text-align: left;\">これがないフォルダは URL としてアクセス不可</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>loading.tsx</code></td>\n<td style=\"text-align: left;\"><code>page.tsx</code> を自動で <code>&lt;Suspense&gt;</code> で包むローディング UI</td>\n<td style=\"text-align: left;\">ストリーミング時のフォールバックとして即座に表示</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>error.tsx</code></td>\n<td style=\"text-align: left;\">セグメント単位の Error Boundary</td>\n<td style=\"text-align: left;\">必ず <code>'use client'</code> が必要（<code>retry()</code> で再試行可能）</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>not-found.tsx</code></td>\n<td style=\"text-align: left;\"><code>notFound()</code> 呼び出し時に表示される 404 UI</td>\n<td style=\"text-align: left;\">HTTP ステータス 404 を返す</td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>3.3 Dynamic Routes と Next.js 16 の非同期 <code>params</code></h2>\n<p>動的ルートは <code>[slug]</code>（単一）、<code>[...slug]</code>（キャッチオール）、<code>[[...slug]]</code>（オプショナルキャッチオール）で定義します。</p>\n<p><strong>重要な仕様変更（Next.js 15/16）</strong>: <code>params</code> と <code>searchParams</code> は <strong>Promise</strong> として渡されるため、必ず <code>await</code> して取り出します（<a href=\"https://nextjs.org/blog/next-16\">Next.js 16 Release Blog</a>）。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/projects/[id]/page.tsx\nimport { notFound } from 'next/navigation';\nimport { getProjectById } from '@/lib/dal/projects';\n\nexport default async function ProjectDetailPage({\n  params,\n  searchParams,\n}: {\n  params: Promise&lt;{ id: string }&gt;;\n  searchParams: Promise&lt;{ tab?: string }&gt;;\n}) {\n  const { id } = await params;\n  const { tab = 'overview' } = await searchParams;\n\n  const project = await getProjectById(id);\n  if (!project) {\n    notFound();\n  }\n\n  return (\n    &lt;section className=&quot;p-6&quot;&gt;\n      &lt;h1 className=&quot;text-2xl font-bold&quot;&gt;{project.name}&lt;/h1&gt;\n      &lt;p className=&quot;mt-2 text-sm text-slate-500&quot;&gt;現在のタブ: {tab}&lt;/p&gt;\n    &lt;/section&gt;\n  );\n}\n</code></pre></div>\n<hr />\n<h2>3.4 Route Groups <code>(group)</code> と Private Folders <code>_folder</code></h2>\n<p>実務のプロジェクトが成長すると、ルート構造を整理しつつ URL を汚さないための規約が不可欠になります。</p>\n<ul>\n<li><strong>Route Groups <code>(name)</code></strong>: 括弧で囲んだフォルダ名は URL に含まれません。マーケティングページ群 <code>(marketing)</code> とダッシュボード群 <code>(dashboard)</code> で異なる <code>layout.tsx</code> を適用したい場合に最適です。</li>\n<li><strong>Private Folders <code>_name</code></strong>: アンダースコアで始まるフォルダはルーティング対象から完全に除外されます。<code>app/dashboard/_components/</code> や <code>app/dashboard/_lib/</code> のように、特定ルート専用の部品やロジックを安全にコロケーション（同居配置）できます。</li>\n</ul>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">text</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-text\">app/\n├── (marketing)/\n│   ├── layout.tsx          # マーケティング用ヘッダー・フッター\n│   └── page.tsx            # URL: /\n├── (app)/\n│   ├── layout.tsx          # アプリ用サイドバー・認証シェル\n│   └── dashboard/\n│       ├── _components/    # URL にならない専用 UI 部品\n│       ├── _lib/           # URL にならない専用ユーティリティ\n│       └── page.tsx        # URL: /dashboard\n└── api/\n    └── health/\n        └── route.ts        # URL: /api/health\n</code></pre></div>\n<hr />\n<h2>3.5 <code>proxy.ts</code>（旧 <code>middleware.ts</code>）によるネットワーク境界</h2>\n<p>Next.js 16 では、従来の <code>middleware.ts</code> が非推奨となり、<strong><code>proxy.ts</code></strong> へと名称・責務が明確化されました（<a href=\"https://nextjs.org/docs/app/api-reference/file-conventions/proxy\">proxy.js API Reference</a>）。</p>\n<ul>\n<li><strong>なぜ変更されたか</strong>: 「Middleware」という名称が Express.js のような重い汎用ミドルウェアを連想させ、本来ページや DAL で行うべき重い処理を集中させてしまう誤用を防ぐため、「アプリの前面にあるネットワーク境界（Proxy）」として再定義されました。</li>\n<li><strong>実行ランタイム</strong>: <code>proxy.ts</code> は <strong>Node.js ランタイム</strong>で実行されます。</li>\n</ul>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// proxy.ts (プロジェクトルートまたは src/ 直下)\nimport { NextResponse } from 'next/server';\nimport type { NextRequest } from 'next/server';\n\nexport function proxy(request: NextRequest) {\n  const sessionCookie = request.cookies.get('session')?.value;\n  const { pathname } = request.nextUrl;\n\n  // 未認証ユーザーが保護されたルートへアクセスした場合はログインへリダイレクト\n  if (pathname.startsWith('/dashboard') &amp;&amp; !sessionCookie) {\n    return NextResponse.redirect(new URL('/login', request.url));\n  }\n\n  return NextResponse.next();\n}\n\nexport const config = {\n  // 静的ファイルや画像最適化ルートを除外する定数マッチャー\n  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\\\.png$).*)'],\n};\n</code></pre></div>\n<h3>絶対に守るべき注意点</h3>\n<ol>\n<li><strong>重い DB クエリを <code>proxy.ts</code> に書かない</strong>: <code>proxy.ts</code> はプリフェッチを含むすべての対象リクエストで実行されるため、Cookie による楽観的チェックやリダイレクト・ヘッダー操作にとどめ、厳密な認可や DB 照合は第8〜9章で学ぶ Data Access Layer (DAL) で行います。</li>\n<li><strong><code>proxy.ts</code> だけでセキュリティを担保しない</strong>: Server Functions への POST リクエストやマッチャー設定漏れに備え、必ずデータアクセス層と Server Functions 内部でもセッションを再検証します。</li>\n</ol>\n<hr />\n<h2>3.6 参照資料・OSS リポジトリ</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/getting-started/project-structure\">Next.js: Project structure and organization</a></li>\n<li><a href=\"https://nextjs.org/docs/app/api-reference/file-conventions/proxy\">Next.js: proxy.js File Convention</a></li>\n<li>OSS 実装例: <a href=\"https://github.com/vercel/next-learn\"><code>vercel/next-learn</code> (<code>dashboard/final-example/app</code>)</a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch03-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> Next.js App Router において、app/(admin)/users/_components/UserTable.tsx を配置した場合、ブラウザからアクセス可能な URL はどうなるか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch03\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch03', 0, 0)\"><span class=\"opt-letter\">A</span><span>/admin/users/_components/UserTable</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch03\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch03', 0, 1)\"><span class=\"opt-letter\">B</span><span>/users/_components/UserTable</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch03\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch03', 0, 2)\"><span class=\"opt-letter\">C</span><span>ルーティング対象にならず、どの URL でもアクセスできない（_components は Private Folder、(admin) は Route Group のため）</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">_ で始まるフォルダ配下はルーティング対象から除外され、page.tsx もないため URL にはなりません。(admin) は URL パスから省略されます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch03', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch03-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Next.js 16 の proxy.ts に関する説明として最も適切なものはどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch03\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch03', 1, 0)\"><span class=\"opt-letter\">A</span><span>すべての Server Components の内部に自動的に DB 接続を注入するためのファイルである</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch03\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch03', 1, 1)\"><span class=\"opt-letter\">B</span><span>旧 middleware.ts を置き換えるネットワーク境界であり、Node.js ランタイムでリクエスト前のリダイレクトやヘッダー制御を行う</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch03\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch03', 1, 2)\"><span class=\"opt-letter\">C</span><span>use cache ディレクティブを記述してレスポンスを永続キャッシュするためのファイルである</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">proxy.ts は旧 middleware.ts の後継で、Node.js ランタイムで動作するネットワーク境界です。なお proxy.ts 内では use cache は適用されません。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch03', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "Next.js App Router において、app/(admin)/users/_components/UserTable.tsx を配置した場合、ブラウザからアクセス可能な URL はどうなるか？", "options": ["/admin/users/_components/UserTable", "/users/_components/UserTable", "ルーティング対象にならず、どの URL でもアクセスできない（_components は Private Folder、(admin) は Route Group のため）"], "answer": 2, "explanation": "_ で始まるフォルダ配下はルーティング対象から除外され、page.tsx もないため URL にはなりません。(admin) は URL パスから省略されます。"}, {"q": "Next.js 16 の proxy.ts に関する説明として最も適切なものはどれか？", "options": ["すべての Server Components の内部に自動的に DB 接続を注入するためのファイルである", "旧 middleware.ts を置き換えるネットワーク境界であり、Node.js ランタイムでリクエスト前のリダイレクトやヘッダー制御を行う", "use cache ディレクティブを記述してレスポンスを永続キャッシュするためのファイルである"], "answer": 1, "explanation": "proxy.ts は旧 middleware.ts の後継で、Node.js ランタイムで動作するネットワーク境界です。なお proxy.ts 内では use cache は適用されません。"}]}, {"id": "ch04", "num": 4, "title": "Server Components と Client Components の境界設計", "tag": "RSC 境界", "readMin": 15, "html": "<h1>第4章 Server Components と Client Components の境界設計</h1>\n<h2>4.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜3章の内容。</li>\n<li><strong>到達目標</strong>:</li>\n<li><code>'use client'</code> が「コンポーネント単体」ではなく「モジュール境界」を宣言する仕組みであることを説明できる。</li>\n<li>Client Component の内側に Server Component を配置する <strong>Composition (Interleaving) パターン</strong>を実装できる。</li>\n<li><code>server-only</code> パッケージや React 19.3 の <code>use(browser())</code>、RSC <code>&lt;Context&gt;</code> 直接レンダリングを適切に使い分けられる。</li>\n</ul>\n<hr />\n<h2>4.2 <code>'use client'</code> はネットワーク境界を定義する</h2>\n<p>React Server Components では、すべてのコンポーネントはデフォルトで <strong>Server Component</strong> として扱われます（<a href=\"https://nextjs.org/docs/app/getting-started/server-and-client-components\">Server and Client Components</a>）。</p>\n<p>ファイルの先頭に <code>'use client'</code> を記述すると、<strong>そのファイルおよびそのファイルから <code>import</code> されたすべてのモジュール</strong>が「クライアントバンドル」に含まれるようになります。</p>\n<div class=\"diagram-card\">\n  <div class=\"diagram-title\">図 4.1: Server / Client 境界と Composition (children スロット)</div>\n  <svg viewBox=\"0 0 760 200\" class=\"w-full h-auto\" role=\"img\" aria-label=\"Composition Pattern\">\n    <rect x=\"20\" y=\"16\" width=\"220\" height=\"168\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"130\" y=\"42\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--text)\">app/page.tsx (Server)</text>\n    <text x=\"130\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">親 Server Component が</text>\n    <text x=\"130\" y=\"80\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">両者を組み合わせて配置</text>\n    <rect x=\"38\" y=\"98\" width=\"184\" height=\"68\" rx=\"6\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\" stroke-width=\"1\"/>\n    <text x=\"130\" y=\"120\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--text)\">&lt;ClientModal&gt;</text>\n    <text x=\"130\" y=\"140\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--accent)\">  &lt;ServerAuditLog /&gt;</text>\n    <text x=\"130\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"var(--text)\">&lt;/ClientModal&gt;</text>\n\n    <rect x=\"280\" y=\"16\" width=\"210\" height=\"168\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/>\n    <text x=\"385\" y=\"42\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--text)\">ClientModal ('use client')</text>\n    <text x=\"385\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">useState(isOpen) を保持</text>\n    <rect x=\"300\" y=\"88\" width=\"170\" height=\"76\" rx=\"6\" fill=\"var(--bg)\" stroke=\"var(--border)\" stroke-dasharray=\"4 3\"/>\n    <text x=\"385\" y=\"116\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--text)\">{children} スロット</text>\n    <text x=\"385\" y=\"136\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">中身が Server Component</text>\n    <text x=\"385\" y=\"152\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">でもクライアントバンドルに入らない</text>\n\n    <rect x=\"530\" y=\"34\" width=\"210\" height=\"132\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"635\" y=\"62\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--text)\">ServerAuditLog (Server)</text>\n    <text x=\"635\" y=\"88\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">import 'server-only'</text>\n    <text x=\"635\" y=\"108\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">DB から監査ログを取得し</text>\n    <text x=\"635\" y=\"126\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">HTML / RSC として渡す</text>\n  </svg>\n</div>\n\n<h3>境界を越えて渡せるデータ（シリアライズ制約）</h3>\n<p>Server Component から Client Component へ Props を渡す際、ネットワーク（RSC Payload）を経由するため、値はシリアライズ可能でなければなりません（<a href=\"https://react.dev/reference/rsc/use-client\"><code>'use client'</code> directive</a>）。</p>\n<ul>\n<li><strong>渡せるもの</strong>: プリミティブ（<code>string</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>undefined</code>）、プレーンオブジェクト、配列、<code>Date</code>, <code>Map</code>, <code>Set</code>, JSX 要素（ReactNode）、<code>'use server'</code> でマークされた Server Function。</li>\n<li><strong>渡せないもの</strong>: 通常の関数（イベントハンドラ等）、クラスインスタンス、<code>Symbol</code>（グローバル登録以外）。</li>\n</ul>\n<hr />\n<h2>4.3 Composition (Interleaving) パターン</h2>\n<p>「モーダルやアコーディオンなど状態を持つ Client Component の中身として、DB から取得した Server Component を表示したい」というケースは実務で頻出します。</p>\n<ul>\n<li><strong>誤った実装</strong>: Client Component (<code>Modal.tsx</code>) の中で Server Component (<code>UserStats.tsx</code>) を直接 <code>import</code> する → <code>UserStats</code> もクライアント側で実行される扱いになり、DB クエリ等がエラーになります。</li>\n<li><strong>正しい実装 (Composition)</strong>: 親の Server Component (<code>page.tsx</code>) で両方を組み合わせ、<code>children</code>（または任意の名前の JSX Prop）として渡します。</li>\n</ul>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// components/client-modal.tsx\n'use client';\n\nimport { useState, type ReactNode } from 'react';\n\nexport function ClientModal({\n  title,\n  children,\n}: {\n  title: string;\n  children: ReactNode; // Server Component の描画結果をそのまま受け取れる\n}) {\n  const [isOpen, setIsOpen] = useState(false);\n\n  return (\n    &lt;div&gt;\n      &lt;button\n        type=&quot;button&quot;\n        onClick={() =&gt; setIsOpen(true)}\n        className=&quot;rounded bg-slate-900 px-3 py-1.5 text-sm text-white&quot;\n      &gt;\n        {title}を開く\n      &lt;/button&gt;\n      {isOpen &amp;&amp; (\n        &lt;div className=&quot;mt-4 rounded border border-slate-200 p-4 shadow-sm&quot;&gt;\n          &lt;div className=&quot;flex justify-between&quot;&gt;\n            &lt;h2 className=&quot;font-bold&quot;&gt;{title}&lt;/h2&gt;\n            &lt;button type=&quot;button&quot; onClick={() =&gt; setIsOpen(false)}&gt;閉じる&lt;/button&gt;\n          &lt;/div&gt;\n          &lt;div className=&quot;mt-3&quot;&gt;{children}&lt;/div&gt;\n        &lt;/div&gt;\n      )}\n    &lt;/div&gt;\n  );\n}\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/dashboard/page.tsx (Server Component)\nimport { ClientModal } from '@/components/client-modal';\nimport { ServerAuditLog } from '@/components/server-audit-log';\n\nexport default function DashboardPage() {\n  return (\n    &lt;ClientModal title=&quot;監査ログ&quot;&gt;\n      {/* ServerAuditLog はサーバー上でのみ実行され、結果の HTML/RSC だけが Modal に入る */}\n      &lt;ServerAuditLog /&gt;\n    &lt;/ClientModal&gt;\n  );\n}\n</code></pre></div>\n<hr />\n<h2>4.4 React 19.3 の実践的境界機能</h2>\n<h3>1. Server Components での <code>&lt;Context&gt;</code> 直接レンダリング</h3>\n<p>React 19.3 から、Client モジュールで作成した <code>Context</code> を、ラッパー用の <code>Provider</code> コンポーネントを作ることなく Server Component から直接 <code>&lt;UserContext value={currentUser}&gt;</code> としてレンダリングできるようになりました（<a href=\"https://react.dev/blog/2026/09/09/react-19-3\">React 19.3 Release Blog</a>）。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// context/user-context.tsx\n'use client';\nimport { createContext } from 'react';\n\nexport const UserContext = createContext&lt;{ name: string } | null&gt;(null);\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/layout.tsx (Server Component)\nimport { UserContext } from '@/context/user-context';\nimport { getCurrentUser } from '@/lib/dal/auth';\n\nexport default async function RootLayout({ children }: { children: React.ReactNode }) {\n  const currentUser = await getCurrentUser();\n  return (\n    &lt;html lang=&quot;ja&quot;&gt;\n      &lt;body&gt;\n        &lt;UserContext value={currentUser}&gt;{children}&lt;/UserContext&gt;\n      &lt;/body&gt;\n    &lt;/html&gt;\n  );\n}\n</code></pre></div>\n<h3>2. <code>use(browser())</code> によるクライアント専用レンダリングの宣言</h3>\n<p><code>localStorage</code> や端末のタイムゾーンなど、サーバーで意味のある HTML を作れないコンポーネントでは、従来の <code>useEffect</code> + <code>mounted</code> フラグの代わりに <code>use(browser())</code> を呼び出すことで、SSR 時は最寄りの <code>&lt;Suspense&gt;</code> フォールバックを出し、クライアントでのハイドレーション後に通常描画できます。</p>\n<h3>3. <code>server-only</code> によるビルド時ガード</h3>\n<p>DB クライアントや秘密鍵を扱うモジュールには先頭に <code>import 'server-only';</code> を記述します。誤って <code>'use client'</code> ファイルから <code>import</code> された場合、実行時ではなく<strong>ビルド時に即座にエラー</strong>として検出できます。</p>\n<hr />\n<h2>4.5 参照資料</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/getting-started/server-and-client-components\">Next.js: Server and Client Components</a></li>\n<li><a href=\"https://react.dev/reference/rsc/use-client\">React: <code>'use client'</code> directive</a></li>\n<li><a href=\"https://react.dev/blog/2026/09/09/react-19-3\">React 19.3: <code>&lt;Context&gt;</code> in Server Components &amp; <code>browser()</code></a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch04-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> Client Component の内部で Server Component の描画結果を表示したい場合、推奨される設計はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch04\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch04', 0, 0)\"><span class=\"opt-letter\">A</span><span>Client Component 内で Server Component を直接 import し、Server Component 側に &#x27;use server&#x27; を付ける</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch04\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch04', 0, 1)\"><span class=\"opt-letter\">B</span><span>親の Server Component から children や JSX Props として Client Component に渡す（Composition パターン）</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch04\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch04', 0, 2)\"><span class=\"opt-letter\">C</span><span>Server Component を JSON 文字列に変換して localStorage 経由で受け渡す</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">children スロットとして渡すことで、Server Component はサーバー上で評価されたまま Client Component の内側に組み込めます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch04', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch04-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Server Component 専用のデータベース接続ファイルが誤って Client Component にバンドルされるのをビルド時に防ぐ方法はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch04\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch04', 1, 0)\"><span class=\"opt-letter\">A</span><span>ファイル先頭に import &#x27;server-only&#x27;; を記述する</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch04\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch04', 1, 1)\"><span class=\"opt-letter\">B</span><span>ファイル名を _db.tsx にする</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch04\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch04', 1, 2)\"><span class=\"opt-letter\">C</span><span>関数を export default にする</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">import &#x27;server-only&#x27;; を記述したモジュールをクライアントモジュールからインポートすると、ビルド時にエラーが発生し情報漏洩を未然に防げます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch04', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "Client Component の内部で Server Component の描画結果を表示したい場合、推奨される設計はどれか？", "options": ["Client Component 内で Server Component を直接 import し、Server Component 側に 'use server' を付ける", "親の Server Component から children や JSX Props として Client Component に渡す（Composition パターン）", "Server Component を JSON 文字列に変換して localStorage 経由で受け渡す"], "answer": 1, "explanation": "children スロットとして渡すことで、Server Component はサーバー上で評価されたまま Client Component の内側に組み込めます。"}, {"q": "Server Component 専用のデータベース接続ファイルが誤って Client Component にバンドルされるのをビルド時に防ぐ方法はどれか？", "options": ["ファイル先頭に import 'server-only'; を記述する", "ファイル名を _db.tsx にする", "関数を export default にする"], "answer": 0, "explanation": "import 'server-only'; を記述したモジュールをクライアントモジュールからインポートすると、ビルド時にエラーが発生し情報漏洩を未然に防げます。"}]}, {"id": "ch05", "num": 5, "title": "データ取得・Streaming・エラーハンドリング", "tag": "データ取得", "readMin": 14, "html": "<h1>第5章 データ取得・Streaming・エラーハンドリング</h1>\n<h2>5.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜4章の内容、JavaScript の <code>Promise</code> / <code>async</code>・<code>await</code>。</li>\n<li><strong>到達目標</strong>:</li>\n<li>Server Components における <code>fetch</code> と直接 DB クエリの使い分け、およびリクエスト単位の重複排除を理解する。</li>\n<li>直列ウォーターフォールを避け、<code>Promise.all</code> と <code>&lt;Suspense&gt;</code> による段階的ストリーミングを実装できる。</li>\n<li>「想定内エラー（戻り値モデル）」と「想定外例外（<code>error.tsx</code> / <code>catchError</code>）」を明確に分離して設計できる。</li>\n</ul>\n<hr />\n<h2>5.2 Server Components でのデータ取得と並列化</h2>\n<p>Server Components は <code>async</code> 関数として記述でき、任意の非同期 I/O（<code>fetch</code> や ORM / PostgreSQL クエリ）を直接 <code>await</code> できます（<a href=\"https://nextjs.org/docs/app/getting-started/fetching-data\">Fetching Data</a>）。</p>\n<p>Next.js 16 では、<strong><code>fetch</code> やデータベースクエリはデフォルトでキャッシュされません</strong>。リクエストごとに最新データが取得されるため、意図しない古いデータ表示が起きない一方、重いクエリがページ全体の表示をブロックしないよう<strong>並列化とストリーミング</strong>が重要になります。</p>\n<h3>実例：<code>vercel/next-learn</code> に見る並列フェッチ</h3>\n<p>公式学習リポジトリ <a href=\"https://github.com/vercel/next-learn/blob/main/dashboard/starter-example/app/lib/data.ts\"><code>vercel/next-learn</code> (<code>dashboard/starter-example/app/lib/data.ts</code>)</a> では、独立した複数の集計クエリを直列に <code>await</code> せず、<code>Promise.all</code> で並列実行するパターンが示されています。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// app/lib/data.ts (vercel/next-learn の構成に準拠)\nexport async function fetchCardData() {\n  // 互いに依存しないクエリは Promise を先に生成し、Promise.all で並列待機する\n  const invoiceCountPromise = sql`SELECT COUNT(*) FROM invoices`;\n  const customerCountPromise = sql`SELECT COUNT(*) FROM customers`;\n  const invoiceStatusPromise = sql`\n    SELECT\n      SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) AS &quot;paid&quot;,\n      SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END) AS &quot;pending&quot;\n    FROM invoices`;\n\n  const data = await Promise.all([\n    invoiceCountPromise,\n    customerCountPromise,\n    invoiceStatusPromise,\n  ]);\n\n  return {\n    numberOfInvoices: Number(data[0][0].count ?? '0'),\n    numberOfCustomers: Number(data[1][0].count ?? '0'),\n    totalPaidInvoices: formatCurrency(data[2][0].paid ?? '0'),\n    totalPendingInvoices: formatCurrency(data[2][0].pending ?? '0'),\n  };\n}\n</code></pre></div>\n<hr />\n<h2>5.3 <code>&lt;Suspense&gt;</code> による細粒度ストリーミング</h2>\n<p><code>Promise.all</code> でも、最も遅いクエリが終わるまで画面全体が待たされる点には変わりありません。そこで、遅いデータ取得を専用の Server Component に切り出し、<code>&lt;Suspense&gt;</code> で囲むことで、<strong>高速なシェルや他のセクションを先にブラウザへ配信</strong>できます。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/dashboard/page.tsx\nimport { Suspense } from 'react';\nimport { CardWrapper } from './_components/cards';\nimport { RevenueChart } from './_components/revenue-chart';\n\nexport default function DashboardPage() {\n  return (\n    &lt;main className=&quot;p-6&quot;&gt;\n      &lt;h1 className=&quot;text-2xl font-bold&quot;&gt;ダッシュボード&lt;/h1&gt;\n      &lt;div className=&quot;mt-6 grid gap-6 md:grid-cols-2&quot;&gt;\n        &lt;Suspense fallback={&lt;div className=&quot;h-32 animate-pulse rounded bg-slate-100&quot; /&gt;}&gt;\n          &lt;CardWrapper /&gt;\n        &lt;/Suspense&gt;\n        &lt;Suspense fallback={&lt;div className=&quot;h-72 animate-pulse rounded bg-slate-100&quot; /&gt;}&gt;\n          &lt;RevenueChart /&gt;\n        &lt;/Suspense&gt;\n      &lt;/div&gt;\n    &lt;/main&gt;\n  );\n}\n</code></pre></div>\n<hr />\n<h2>5.4 エラーハンドリングの2分類</h2>\n<p>Next.js のエラー処理は、性質の異なる2種類を明確に区別します（<a href=\"https://nextjs.org/docs/app/getting-started/error-handling\">Error Handling</a>）。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">分類</th>\n<th style=\"text-align: left;\">具体例</th>\n<th style=\"text-align: left;\">推奨される実装パターン</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>想定内のエラー (Expected Errors)</strong></td>\n<td style=\"text-align: left;\">バリデーション失敗、在庫切れ、外部 API の 4xx 応答</td>\n<td style=\"text-align: left;\"><code>throw</code> せず<strong>シリアライズ可能な戻り値</strong>（例: <code>{ message: '...' }</code>）として返し、UI で表示</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>想定外の例外 (Uncaught Exceptions)</strong></td>\n<td style=\"text-align: left;\">DB 接続断、未定義のプロパティ参照、プログラムのバグ</td>\n<td style=\"text-align: left;\">例外を <code>throw</code> し、最寄りの <code>error.tsx</code>（または <code>catchError</code>）でフォールバック UI を表示</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>リソース不在 (Not Found)</strong></td>\n<td style=\"text-align: left;\">存在しない記事スラッグ・商品 ID</td>\n<td style=\"text-align: left;\"><code>notFound()</code> を呼び、<code>not-found.tsx</code> で 404 UI を表示</td>\n</tr>\n</tbody>\n</table>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/dashboard/error.tsx\n'use client'; // Error Boundary は必ず Client Component にする\n\nimport { useEffect } from 'react';\n\nexport default function DashboardError({\n  error,\n  retry,\n}: {\n  error: Error &amp; { digest?: string };\n  retry: () =&gt; void;\n}) {\n  useEffect(() =&gt; {\n    // 監視サービスへエラーを送信\n    console.error(error);\n  }, [error]);\n\n  return (\n    &lt;div className=&quot;rounded-lg border border-red-200 bg-red-50 p-6&quot;&gt;\n      &lt;h2 className=&quot;text-lg font-semibold text-red-800&quot;&gt;データの読み込みに失敗しました&lt;/h2&gt;\n      &lt;p className=&quot;mt-1 text-sm text-red-600&quot;&gt;一時的な問題が発生した可能性があります。&lt;/p&gt;\n      &lt;button\n        type=&quot;button&quot;\n        onClick={() =&gt; retry()}\n        className=&quot;mt-4 rounded bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700&quot;\n      &gt;\n        再試行する\n      &lt;/button&gt;\n    &lt;/div&gt;\n  );\n}\n</code></pre></div>\n<blockquote>\n<p><strong>豆知識</strong>: ルートレイアウト (<code>app/layout.tsx</code>) 自体の例外を捕捉したい場合は、<code>app/global-error.tsx</code> を作成し、その中に <code>&lt;html&gt;</code> と <code>&lt;body&gt;</code> タグを定義します。また、ルートセグメント単位ではなく任意のコンポーネント単位でエラーを捕捉したい場合は <code>next/error</code> の <code>catchError</code> を使用できます。</p>\n</blockquote>\n<hr />\n<h2>5.5 参照資料・OSS リポジトリ</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/getting-started/fetching-data\">Next.js: Fetching Data</a></li>\n<li><a href=\"https://nextjs.org/docs/app/getting-started/error-handling\">Next.js: Error Handling</a></li>\n<li>OSS 実装例: <a href=\"https://github.com/vercel/next-learn/blob/main/dashboard/starter-example/app/lib/data.ts\"><code>vercel/next-learn</code> (<code>app/lib/data.ts</code>)</a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch05-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> Server Functions 内でのフォームバリデーションエラーなど「想定内のエラー」を扱う場合、Next.js 公式が推奨する設計はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch05\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch05', 0, 0)\"><span class=\"opt-letter\">A</span><span>常に throw new Error(&#x27;Validation failed&#x27;) を投げて error.tsx に遷移させる</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch05\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch05', 0, 1)\"><span class=\"opt-letter\">B</span><span>例外を投げず、{ message: &#x27;エラー内容&#x27; } のような通常の戻り値として返し、useActionState で UI に表示する</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch05\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch05', 0, 2)\"><span class=\"opt-letter\">C</span><span>window.alert() でユーザーに通知する</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">想定内のエラーは画面全体をクラッシュさせるべきではなく、戻り値としてモデリングして入力フォームの近くに親切に表示するのが推奨パターンです。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch05', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch05-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> ページ内の1つの重いデータ取得がページ全体の初回表示を遅らせないようにする最も効果的な方法はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch05\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch05', 1, 0)\"><span class=\"opt-letter\">A</span><span>重いデータ取得を行うコンポーネントを切り出し、&lt;Suspense fallback={...}&gt; で囲んでストリーミングする</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch05\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch05', 1, 1)\"><span class=\"opt-letter\">B</span><span>useEffect の中で setTimeout を使って 3 秒遅らせる</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch05\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch05', 1, 2)\"><span class=\"opt-letter\">C</span><span>すべてのデータを localStorage に事前に書き込んでおく</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">&lt;Suspense&gt; で境界を作ることで、他の静的な UI や高速なセクションを先にユーザーへ届け、遅い部分だけを後からストリームで差し込めます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch05', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "Server Functions 内でのフォームバリデーションエラーなど「想定内のエラー」を扱う場合、Next.js 公式が推奨する設計はどれか？", "options": ["常に throw new Error('Validation failed') を投げて error.tsx に遷移させる", "例外を投げず、{ message: 'エラー内容' } のような通常の戻り値として返し、useActionState で UI に表示する", "window.alert() でユーザーに通知する"], "answer": 1, "explanation": "想定内のエラーは画面全体をクラッシュさせるべきではなく、戻り値としてモデリングして入力フォームの近くに親切に表示するのが推奨パターンです。"}, {"q": "ページ内の1つの重いデータ取得がページ全体の初回表示を遅らせないようにする最も効果的な方法はどれか？", "options": ["重いデータ取得を行うコンポーネントを切り出し、<Suspense fallback={...}> で囲んでストリーミングする", "useEffect の中で setTimeout を使って 3 秒遅らせる", "すべてのデータを localStorage に事前に書き込んでおく"], "answer": 0, "explanation": "<Suspense> で境界を作ることで、他の静的な UI や高速なセクションを先にユーザーへ届け、遅い部分だけを後からストリームで差し込めます。"}]}, {"id": "ch06", "num": 6, "title": "Server Functions / Server Actions とミューテーション", "tag": "データ更新", "readMin": 16, "html": "<h1>第6章 Server Functions / Server Actions とミューテーション</h1>\n<h2>6.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜5章の内容、HTML <code>&lt;form&gt;</code> と <code>FormData</code> の基礎。</li>\n<li><strong>到達目標</strong>:</li>\n<li>Server Functions と Server Actions の用語の違い（<a href=\"https://react.dev/reference/rsc/use-server\"><code>'use server'</code> directive</a>）と動作原理を説明できる。</li>\n<li><code>&lt;form action={...}&gt;</code> + <code>useActionState</code> + <code>useOptimistic</code> を組み合わせたモダンなフォーム・状態更新を実装できる。</li>\n<li>Server Functions と Route Handlers (<code>route.ts</code>) を要件に応じて適切に使い分けられる。</li>\n</ul>\n<hr />\n<h2>6.2 Server Functions と <code>'use server'</code> ディレクティブ</h2>\n<p>React 19 のドキュメントでは、Client Component からネットワーク越しに呼び出せるサーバー上の非同期関数を <strong>Server Functions</strong> と呼び、そのうち <code>&lt;form action={...}&gt;</code> やトランジション内のデータ変更（Mutation）として使われるものを <strong>Server Actions</strong> と呼びます（<a href=\"https://react.dev/reference/rsc/server-functions\">Server Functions - React</a>）。</p>\n<p><code>app/actions.ts</code> の先頭に <code>'use server'</code> を置く（または関数本体先頭に置く）と、Next.js は内部的に暗号化された一意の Action ID を生成し、裏側で <strong>POST リクエストのみを受け付けるエンドポイント</strong>を自動構築します。</p>\n<div class=\"diagram-card\">\n  <div class=\"diagram-title\">図 6.1: useOptimistic + Server Action の 1 往復フロー</div>\n  <svg viewBox=\"0 0 760 190\" class=\"w-full h-auto\" role=\"img\" aria-label=\"Server Action Flow\">\n    <rect x=\"20\" y=\"25\" width=\"190\" height=\"140\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"115\" y=\"52\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--text)\">1. クライアント即時反映</text>\n    <text x=\"115\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">&lt;form action={...}&gt;</text>\n    <text x=\"115\" y=\"98\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--accent)\">useOptimistic で</text>\n    <text x=\"115\" y=\"116\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--accent)\">仮アイテムを即時表示</text>\n    <text x=\"115\" y=\"140\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">isPending = true</text>\n\n    <rect x=\"275\" y=\"25\" width=\"210\" height=\"140\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/>\n    <text x=\"380\" y=\"52\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--text)\">2. Server Action ('use server')</text>\n    <text x=\"380\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">暗号化 Action ID へ POST</text>\n    <text x=\"380\" y=\"98\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">認証・認可・入力検証</text>\n    <text x=\"380\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">DB 更新 + updateTag()</text>\n    <text x=\"380\" y=\"142\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--accent)\">1 往復で最新 UI + 戻り値</text>\n\n    <rect x=\"550\" y=\"25\" width=\"190\" height=\"140\" rx=\"10\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"645\" y=\"52\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--text)\">3. 確定またはロールバック</text>\n    <text x=\"645\" y=\"80\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">成功時: サーバー確定値で整合</text>\n    <text x=\"645\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">失敗時: useOptimistic が</text>\n    <text x=\"645\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">元の値へ自動ロールバック</text>\n    <text x=\"645\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">useActionState に error 保持</text>\n\n    <path d=\"M210 95 L275 95\" stroke=\"var(--accent)\" stroke-width=\"2\" marker-end=\"url(#arrow2)\"/>\n    <path d=\"M485 95 L550 95\" stroke=\"var(--accent)\" stroke-width=\"2\" marker-end=\"url(#arrow2)\"/>\n    <defs>\n      <marker id=\"arrow2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"var(--accent)\"/>\n      </marker>\n    </defs>\n  </svg>\n</div>\n\n<hr />\n<h2>6.3 <code>useActionState</code> と <code>useOptimistic</code> の実践実装</h2>\n<p>React 19 では、フォーム送信中のペンディング状態・バリデーションエラー・楽観的 UI 更新を外部ライブラリなしで簡潔に書けます（<a href=\"https://react.dev/reference/react/useActionState\"><code>useActionState</code></a>, <a href=\"https://react.dev/reference/react/useOptimistic\"><code>useOptimistic</code></a>）。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/tasks/actions.ts\n'use server';\n\nimport { updateTag } from 'next/cache';\n\nexport interface ActionState {\n  error: string | null;\n}\n\nexport async function createTaskAction(\n  prevState: ActionState,\n  formData: FormData\n): Promise&lt;ActionState&gt; {\n  const title = String(formData.get('title') ?? '').trim();\n\n  if (title.length &lt; 2) {\n    // 想定内エラーは throw せず戻り値として返す\n    return { error: 'タスク名は2文字以上で入力してください。' };\n  }\n\n  // DB 保存処理（例: await db.insert(tasks).values({ title })）\n  // ...\n\n  // read-your-writes: 同一リクエスト内でキャッシュを即時失効・再取得\n  updateTag('tasks');\n  return { error: null };\n}\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span><span class=\"env-badge env-client\">Client / React UI</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// app/tasks/_components/task-form.tsx\n'use client';\n\nimport { useActionState, useOptimistic } from 'react';\nimport { createTaskAction, type ActionState } from '../actions';\n\ninterface Task {\n  id: string;\n  title: string;\n  pending?: boolean;\n}\n\nexport function TaskBoard({ initialTasks }: { initialTasks: Task[] }) {\n  const [state, dispatchAction, isPending] = useActionState&lt;ActionState, FormData&gt;(\n    createTaskAction,\n    { error: null }\n  );\n\n  const [optimisticTasks, addOptimisticTask] = useOptimistic(\n    initialTasks,\n    (current: Task[], newTitle: string) =&gt; [\n      ...current,\n      { id: `temp-${Date.now()}`, title: newTitle, pending: true },\n    ]\n  );\n\n  async function handleFormAction(formData: FormData) {\n    const title = String(formData.get('title') ?? '').trim();\n    if (title.length &gt;= 2) {\n      addOptimisticTask(title);\n    }\n    return dispatchAction(formData);\n  }\n\n  return (\n    &lt;div className=&quot;space-y-4&quot;&gt;\n      &lt;form action={handleFormAction} className=&quot;flex gap-2&quot;&gt;\n        &lt;input\n          type=&quot;text&quot;\n          name=&quot;title&quot;\n          placeholder=&quot;新しいタスク...&quot;\n          className=&quot;flex-1 rounded border px-3 py-2&quot;\n          required\n        /&gt;\n        &lt;button\n          type=&quot;submit&quot;\n          disabled={isPending}\n          className=&quot;rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50&quot;\n        &gt;\n          {isPending ? '保存中...' : '追加'}\n        &lt;/button&gt;\n      &lt;/form&gt;\n\n      {state.error &amp;&amp; (\n        &lt;p role=&quot;alert&quot; className=&quot;text-sm text-red-600&quot;&gt;{state.error}&lt;/p&gt;\n      )}\n\n      &lt;ul className=&quot;divide-y rounded border&quot;&gt;\n        {optimisticTasks.map((task) =&gt; (\n          &lt;li key={task.id} className=&quot;flex items-center justify-between px-4 py-2&quot;&gt;\n            &lt;span&gt;{task.title}&lt;/span&gt;\n            {task.pending &amp;&amp; (\n              &lt;span className=&quot;text-xs text-slate-400&quot;&gt;送信中...&lt;/span&gt;\n            )}\n          &lt;/li&gt;\n        ))}\n      &lt;/ul&gt;\n    &lt;/div&gt;\n  );\n}\n</code></pre></div>\n<h3>プログレッシブエンハンスメントと直列キュー</h3>\n<ul>\n<li><code>useActionState</code> に第3引数 <code>permalink</code> を渡すと、JavaScript 読み込み完了前でも標準のフォーム送信として機能します。</li>\n<li><code>useActionState</code> でディスパッチされたアクションは<strong>直列（順次）にキュー実行</strong>されます。複数の非同期処理を並列実行したい場合は <code>useTransition</code> を直接使います。</li>\n</ul>\n<hr />\n<h2>6.4 Server Functions vs Route Handlers (<code>route.ts</code>) の使い分け</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">比較項目</th>\n<th style=\"text-align: left;\">Server Functions (<code>'use server'</code>)</th>\n<th style=\"text-align: left;\">Route Handlers (<code>app/api/.../route.ts</code>)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>HTTP メソッド</strong></td>\n<td style=\"text-align: left;\">POST のみ</td>\n<td style=\"text-align: left;\">GET, POST, PUT, PATCH, DELETE, OPTIONS 等すべて</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>主な用途</strong></td>\n<td style=\"text-align: left;\">UI からのフォーム送信・データ変更（1往復でUI更新）</td>\n<td style=\"text-align: left;\">外部向け REST API、Webhook 受信、モバイルアプリ用 API、OAuth コールバック</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>型安全性</strong></td>\n<td style=\"text-align: left;\">TypeScript の関数呼び出しとしてシームレスに型推論</td>\n<td style=\"text-align: left;\">リクエスト/レスポンス JSON の型定義が別途必要</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>キャッシュ</strong></td>\n<td style=\"text-align: left;\">戻り値は都度実行（内部で <code>updateTag</code> 等を呼ぶ）</td>\n<td style=\"text-align: left;\">GET ハンドラは <code>use cache</code> ヘルパー等と組み合わせ可能</td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>6.5 参照資料</h2>\n<ul>\n<li><a href=\"https://react.dev/reference/rsc/server-functions\">React: Server Functions</a></li>\n<li><a href=\"https://react.dev/reference/react/useActionState\">React: <code>useActionState</code></a> / <a href=\"https://react.dev/reference/react/useOptimistic\"><code>useOptimistic</code></a></li>\n<li><a href=\"https://nextjs.org/docs/app/getting-started/mutating-data\">Next.js: Mutating Data</a></li>\n<li><a href=\"https://nextjs.org/docs/app/api-reference/file-conventions/route\">Next.js: <code>route.js</code> File Convention</a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch06-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> useOptimistic を使って楽観的更新を行った後、背後の Server Action が失敗（エラーをスロー）した場合、UI はどうなるか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch06\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch06', 0, 0)\"><span class=\"opt-letter\">A</span><span>楽観的に追加された要素が画面に永久に残り続ける</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch06\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch06', 0, 1)\"><span class=\"opt-letter\">B</span><span>Transition が終了し、親から渡された元の value（サーバー確定値）へ自動的にロールバックされる</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch06\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch06', 0, 2)\"><span class=\"opt-letter\">C</span><span>ページ全体が自動リロードされる</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">useOptimistic は Transition が完了した時点で元の value に戻るため、失敗時に元の値が変わっていなければ自動的に元の状態へ戻ります。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch06', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch06-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Stripe などの外部サービスからの Webhook を受信するエンドポイントを作る場合、どちらを使うべきか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch06\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch06', 1, 0)\"><span class=\"opt-letter\">A</span><span>Server Actions (&#x27;use server&#x27;)</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch06\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch06', 1, 1)\"><span class=\"opt-letter\">B</span><span>Route Handlers (app/api/webhooks/stripe/route.ts)</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch06\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch06', 1, 2)\"><span class=\"opt-letter\">C</span><span>proxy.ts</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">Server Actions は暗号化された Action ID を用いるため外部サービスからの汎用 HTTP POST 受信には向きません。Webhook や公開 API には route.ts を使います。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch06', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "useOptimistic を使って楽観的更新を行った後、背後の Server Action が失敗（エラーをスロー）した場合、UI はどうなるか？", "options": ["楽観的に追加された要素が画面に永久に残り続ける", "Transition が終了し、親から渡された元の value（サーバー確定値）へ自動的にロールバックされる", "ページ全体が自動リロードされる"], "answer": 1, "explanation": "useOptimistic は Transition が完了した時点で元の value に戻るため、失敗時に元の値が変わっていなければ自動的に元の状態へ戻ります。"}, {"q": "Stripe などの外部サービスからの Webhook を受信するエンドポイントを作る場合、どちらを使うべきか？", "options": ["Server Actions ('use server')", "Route Handlers (app/api/webhooks/stripe/route.ts)", "proxy.ts"], "answer": 1, "explanation": "Server Actions は暗号化された Action ID を用いるため外部サービスからの汎用 HTTP POST 受信には向きません。Webhook や公開 API には route.ts を使います。"}]}, {"id": "ch07", "num": 7, "title": "Cache Components（'use cache'）とキャッシュ戦略", "tag": "キャッシュ", "readMin": 16, "html": "<h1>第7章 Cache Components（<code>'use cache'</code>）とキャッシュ戦略</h1>\n<h2>7.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜6章の内容。</li>\n<li><strong>到達目標</strong>:</li>\n<li>Next.js 16 で定着した「デフォルト非キャッシュ＋明示的 <code>'use cache'</code>」の設計思想を説明できる。</li>\n<li><code>'use cache'</code> / <code>'use cache: remote'</code> / <code>'use cache: private'</code> の3種類の違いと適用条件を判断できる。</li>\n<li><code>cacheLife()</code> による時間ベース失効と、<code>cacheTag()</code> + <code>updateTag()</code> / <code>revalidateTag()</code> によるオンデマンド失効を正しく使い分けられる。</li>\n</ul>\n<hr />\n<h2>7.2 なぜキャッシュモデルが反転したのか</h2>\n<p>従来の Next.js（App Router 初期）では暗黙的なキャッシュが多く「意図せず古いデータが残る」ことが課題でした。Next.js 16（16.0 で安定化、16.4 以降は <code>create-next-app</code> でも推奨構成）では設計が反転し、<strong>「デフォルトではキャッシュせず、キャッシュしたい場所だけを <code>'use cache'</code> で明示宣言する」</strong>モデル（Cache Components）へ進化しました（<a href=\"https://nextjs.org/docs/app/api-reference/directives/use-cache\">Next.js <code>use cache</code> Directive</a>）。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// next.config.ts\nimport type { NextConfig } from 'next';\n\nconst nextConfig: NextConfig = {\n  cacheComponents: true,\n};\n\nexport default nextConfig;\n</code></pre></div>\n<hr />\n<h2>7.3 <code>'use cache'</code> の3つのバリエーションと <code>cacheLife</code></h2>\n<p><code>'use cache'</code> はファイル先頭、コンポーネント先頭、または <code>async</code> 関数の先頭に記述できます（付与する関数・コンポーネントは必ず <code>async</code> である必要があります）。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">ディレクティブ</th>\n<th style=\"text-align: left;\">保存先・共有範囲</th>\n<th style=\"text-align: left;\"><code>cookies()</code> / <code>headers()</code> の直接参照</th>\n<th style=\"text-align: left;\">主な用途</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong><code>'use cache'</code></strong></td>\n<td style=\"text-align: left;\">サーバーメモリ（既定の LRU）、全ユーザー共有</td>\n<td style=\"text-align: left;\"><strong>不可</strong>（外側で読み引数で渡す）</td>\n<td style=\"text-align: left;\">公開商品一覧、ブログ記事、共通マスターデータ</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong><code>'use cache: remote'</code></strong></td>\n<td style=\"text-align: left;\">Redis / KV 等の外部ストア（複数インスタンス共有）</td>\n<td style=\"text-align: left;\"><strong>不可</strong></td>\n<td style=\"text-align: left;\">サーバーレス複数インスタンス間で高ヒット率を維持したい場合</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong><code>'use cache: private'</code></strong></td>\n<td style=\"text-align: left;\">クライアント側ブラウザメモリのみ（サーバー保存なし）</td>\n<td style=\"text-align: left;\"><strong>可能</strong></td>\n<td style=\"text-align: left;\">コンプライアンス要件等でユーザー固有データをクライアント遷移中だけ保持</td>\n</tr>\n</tbody>\n</table>\n<h3><code>cacheLife()</code> による有効期限の宣言</h3>\n<p>関数内の <code>'use cache'</code> の直下に <code>cacheLife(profile)</code> を記述します。組み込みプロファイルとして <code>'seconds'</code>, <code>'minutes'</code>, <code>'hours'</code>, <code>'days'</code>, <code>'weeks'</code>, <code>'max'</code>, <code>'default'</code> が用意されています。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// lib/catalog.ts\nimport { cacheLife, cacheTag } from 'next/cache';\n\nexport async function getPublishedPosts() {\n  'use cache';\n  cacheLife('hours');      // 数時間単位のキャッシュ寿命を明示\n  cacheTag('blog-posts');  // オンデマンド無効化用のタグ\n\n  const res = await fetch('https://api.example.com/posts');\n  return res.json();\n}\n</code></pre></div>\n<hr />\n<h2>7.4 <code>updateTag()</code> vs <code>revalidateTag()</code> vs <code>refresh()</code> の使い分け</h2>\n<p>Next.js 16 ではキャッシュ無効化 API が用途別に整理されました（<a href=\"https://nextjs.org/blog/next-16\">Next.js 16 Release Blog</a>）。</p>\n<ol>\n<li><strong><code>updateTag(tag)</code>（Server Actions 専用・即時反映 / Read-Your-Writes）</strong>:\n   キャッシュを即座に期限切れにし、同一リクエスト内で最新データを再読み込みします。フォーム送信直後にユーザー自身の変更を即座に画面へ反映したい場合に使います。</li>\n<li><strong><code>revalidateTag(tag, profile)</code>（SWR 動作）</strong>:\n   <strong>第2引数に <code>cacheLife</code> プロファイル（推奨 <code>'max'</code>）が必須</strong>になりました（旧来の1引数呼び出しは非推奨）。Stale-While-Revalidate として、古いキャッシュを返しつつ裏で再生成します。Route Handlers でも利用可能です。</li>\n<li><strong><code>refresh()</code>（Server Actions 専用・非キャッシュ領域のみ更新）</strong>:\n   キャッシュには触れず、ヘッダーの未読通知数など「キャッシュしていない動的データ」だけを再取得します。</li>\n</ol>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// app/actions/posts.ts\n'use server';\n\nimport { updateTag, revalidateTag } from 'next/cache';\n\nexport async function publishPostAction(postId: string) {\n  await db.posts.publish(postId);\n  // 投稿者本人には即座に反映させる（Read-Your-Writes）\n  updateTag('blog-posts');\n}\n</code></pre></div>\n<hr />\n<h2>7.5 静的シェルと動的コンテンツの合成（Interleaving）</h2>\n<p>Cache Components では、キャッシュされたコンポーネントが <code>children</code> を受け取ってそのまま返す場合、<code>children</code> の中身（たとえば <code>cookies()</code> を読むユーザー専用メニュー）はキャッシュキーに含まれず動的に評価されます。</p>\n<h3>よくあるエラー：ビルドハング（Cache Timeout）</h3>\n<p><code>'use cache'</code> 関数の内部で <code>cookies()</code> や <code>headers()</code> を直接呼ぶと即座に <code>next-request-in-use-cache</code> エラーになります。また、未解決の <code>cookies()</code> Promise を引数として渡してしまうとビルド時プリレンダリングが 54 秒でタイムアウトします。必ず <strong><code>&lt;Suspense&gt;</code> 内の動的コンポーネントで <code>await cookies()</code> して値を取り出してから、その値（プリミティブ等）を <code>'use cache'</code> 関数に渡す</strong>設計にしてください。</p>\n<hr />\n<h2>7.6 参照資料</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/api-reference/directives/use-cache\">Next.js: <code>use cache</code> Directive</a></li>\n<li><a href=\"https://nextjs.org/blog/next-16\">Next.js 16 Release Blog (Improved Caching APIs)</a></li>\n<li><a href=\"https://nextjs.org/blog/next-16-5\">Next.js 16.5 Release Blog (Cross-deployment caching)</a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch07-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> Next.js 16 の &#x27;use cache&#x27; 関数内でユーザー固有の Cookie を参照したい場合、公式が推奨する基本パターンはどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch07\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch07', 0, 0)\"><span class=\"opt-letter\">A</span><span>&#x27;use cache&#x27; 関数の中で直接 await cookies() を呼ぶ</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch07\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch07', 0, 1)\"><span class=\"opt-letter\">B</span><span>キャッシュ外の動的コンポーネントで await cookies() して必要な値を取り出し、引数として &#x27;use cache&#x27; 関数に渡す</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch07\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch07', 0, 2)\"><span class=\"opt-letter\">C</span><span>cookies() の Promise オブジェクトをそのまま &#x27;use cache&#x27; 関数の引数に渡す</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">キャッシュ関数内での cookies() 呼び出しや未解決 Promise の受け渡しはエラーやビルドハングの原因になります。値に解決してから引数で渡すことで、引数ごとにキャッシュキーが分離されます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch07', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch07-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Server Action 内でブログ記事を更新した直後、そのユーザー自身の画面に即座に最新内容（Read-Your-Writes）を反映させたい場合に最適な関数はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch07\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch07', 1, 0)\"><span class=\"opt-letter\">A</span><span>updateTag(&#x27;blog-posts&#x27;)</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch07\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch07', 1, 1)\"><span class=\"opt-letter\">B</span><span>cacheLife(&#x27;seconds&#x27;)</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch07\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch07', 1, 2)\"><span class=\"opt-letter\">C</span><span>refresh()</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">updateTag() は Server Actions 専用の API で、キャッシュを即時無効化して同一リクエスト内で最新データを再評価させます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch07', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "Next.js 16 の 'use cache' 関数内でユーザー固有の Cookie を参照したい場合、公式が推奨する基本パターンはどれか？", "options": ["'use cache' 関数の中で直接 await cookies() を呼ぶ", "キャッシュ外の動的コンポーネントで await cookies() して必要な値を取り出し、引数として 'use cache' 関数に渡す", "cookies() の Promise オブジェクトをそのまま 'use cache' 関数の引数に渡す"], "answer": 1, "explanation": "キャッシュ関数内での cookies() 呼び出しや未解決 Promise の受け渡しはエラーやビルドハングの原因になります。値に解決してから引数で渡すことで、引数ごとにキャッシュキーが分離されます。"}, {"q": "Server Action 内でブログ記事を更新した直後、そのユーザー自身の画面に即座に最新内容（Read-Your-Writes）を反映させたい場合に最適な関数はどれか？", "options": ["updateTag('blog-posts')", "cacheLife('seconds')", "refresh()"], "answer": 0, "explanation": "updateTag() は Server Actions 専用の API で、キャッシュを即時無効化して同一リクエスト内で最新データを再評価させます。"}]}, {"id": "ch08", "num": 8, "title": "データベース連携と Data Access Layer（DAL）設計", "tag": "DB / DAL", "readMin": 15, "html": "<h1>第8章 データベース連携と Data Access Layer（DAL）設計</h1>\n<h2>8.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜7章の内容、リレーショナルデータベース（SQL）の基礎。</li>\n<li><strong>到達目標</strong>:</li>\n<li>Server Components に直接 SQL を書くプロトタイプ手法と、<strong>Data Access Layer (DAL)</strong> を分離する本番設計の違いを説明できる。</li>\n<li>DTO（Data Transfer Object）を用いて、機密カラム（パスワードハッシュや内部フラグ）のクライアント漏洩を防ぐ実装ができる。</li>\n<li><code>React.cache()</code> を用いて、同一リクエスト内の重複クエリを安全に排除できる。</li>\n</ul>\n<hr />\n<h2>8.2 なぜ Data Access Layer (DAL) が必要なのか</h2>\n<p>Next.js の公式セキュリティガイド（<a href=\"https://nextjs.org/docs/app/guides/data-security\">How to think about data security in Next.js</a>）は、新規プロジェクトのデータ取得アーキテクチャとして <strong>Data Access Layer (DAL)</strong> の構築を強く推奨しています。</p>\n<p>ページコンポーネント内で直接 <code>SELECT * FROM users</code> のようなクエリを実行し、取得したオブジェクトをそのまま <code>&lt;Profile user={userData} /&gt;</code> のように Client Component へ渡してしまうと、<strong>画面で使わない機密フィールド（<code>passwordHash</code>, <code>email</code>, <code>stripeCustomerId</code> 等）まで RSC Payload 経由でブラウザへ送信されてしまう</strong>リスクがあります。</p>\n<p>DAL は以下の3原則を満たすサーバー専用ライブラリとして設計します。\n1. <strong>サーバーでのみ実行される</strong>（<code>import 'server-only'</code> を明記）。\n2. <strong>認証・認可チェックを内包する</strong>（呼び出し元のページだけでなく DAL 自体が検証する）。\n3. <strong>安全で最小限の DTO（Data Transfer Object）だけを返す</strong>。</p>\n<hr />\n<h2>8.3 実践実装：<code>React.cache()</code> と DTO パターン</h2>\n<p>以下は Next.js 公式ガイドに準拠した、PostgreSQL（Drizzle ORM やタグ付きテンプレート SQL を想定）と DAL の実装パターンです。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// lib/dal/auth.ts\nimport 'server-only';\nimport { cache } from 'react';\nimport { cookies } from 'next/headers';\nimport { decryptSession } from '@/lib/session';\n\n// React.cache() により、同一レンダーパス内で何度呼ばれても Cookie 解析は1回だけ実行される\nexport const getCurrentUser = cache(async () =&gt; {\n  const cookieStore = await cookies();\n  const token = cookieStore.get('session')?.value;\n  if (!token) return null;\n\n  const session = await decryptSession(token);\n  if (!session?.userId) return null;\n\n  return { id: session.userId, role: session.role };\n});\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// lib/dal/user-dto.ts\nimport 'server-only';\nimport { getCurrentUser } from './auth';\nimport { db } from '@/lib/db';\nimport { users } from '@/lib/db/schema';\nimport { eq } from 'drizzle-orm';\n\nexport async function getUserProfileDTO(slug: string) {\n  const viewer = await getCurrentUser();\n\n  // 必要なカラムだけを明示的に取得（SELECT * を避ける）\n  const [targetUser] = await db\n    .select({\n      id: users.id,\n      username: users.username,\n      team: users.team,\n      phoneNumber: users.phoneNumber,\n    })\n    .from(users)\n    .where(eq(users.slug, slug));\n\n  if (!targetUser) return null;\n\n  const canSeePhone = Boolean(viewer &amp;&amp; (viewer.role === 'admin' || viewer.id === targetUser.id));\n\n  // 最小限の公開用オブジェクト（DTO）だけを返す\n  return {\n    username: targetUser.username,\n    phoneNumber: canSeePhone ? targetUser.phoneNumber : null,\n  };\n}\n</code></pre></div>\n<h3>ミューテーション側の DAL 委譲</h3>\n<p>データの更新・削除も同様に DAL 側へ集約し、<code>\"use server\"</code> ファイルは薄く保ちます。</p>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// lib/dal/posts.ts\nimport 'server-only';\nimport { getCurrentUser } from './auth';\nimport { db } from '@/lib/db';\n\nexport async function deletePost(postId: string) {\n  const user = await getCurrentUser();\n  if (!user) throw new Error('Unauthorized');\n\n  const post = await db.query.posts.findFirst({ where: (p, { eq }) =&gt; eq(p.id, postId) });\n  if (!post || post.authorId !== user.id) {\n    throw new Error('Forbidden');\n  }\n\n  await db.delete(posts).where(eq(posts.id, postId));\n}\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// app/actions/posts.ts\n'use server';\n\nimport { deletePost } from '@/lib/dal/posts';\nimport { revalidatePath } from 'next/cache';\n\nexport async function deletePostAction(postId: string) {\n  await deletePost(postId);\n  revalidatePath('/posts');\n}\n</code></pre></div>\n<hr />\n<h2>8.4 代表的 OSS 構成の比較</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">プロジェクト</th>\n<th style=\"text-align: left;\">ORM / DB クライアント</th>\n<th style=\"text-align: left;\">特徴</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><a href=\"https://github.com/vercel/nextjs-postgres-auth-starter\"><code>vercel/nextjs-postgres-auth-starter</code></a></td>\n<td style=\"text-align: left;\"><strong>Drizzle ORM</strong> + Neon Postgres</td>\n<td style=\"text-align: left;\">TypeScript スキーマ定義、軽量・SQL に近いクエリビルダー、NextAuth.js 連携</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><a href=\"https://vercel.com/kb/guide/nextjs-prisma-postgres\"><code>prisma/blogr-nextjs-prisma</code></a></td>\n<td style=\"text-align: left;\"><strong>Prisma ORM</strong> + Prisma Postgres</td>\n<td style=\"text-align: left;\"><code>schema.prisma</code> による宣言的マイグレーション、型安全な <code>db.post.findMany</code></td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><a href=\"https://github.com/vercel/next-learn\"><code>vercel/next-learn</code></a></td>\n<td style=\"text-align: left;\"><strong><code>postgres</code> (タグ付きテンプレート)</strong></td>\n<td style=\"text-align: left;\">生 SQL をパラメータ化クエリ（<code>sql`... ${var}`</code>）で安全に実行</td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>8.5 参照資料</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/guides/data-security\">Next.js: How to think about data security</a></li>\n<li><a href=\"https://vercel.com/kb/guide/nextjs-prisma-postgres\">Vercel KB: Build a fullstack app with Next.js 16 and Prisma Postgres</a></li>\n<li>OSS 実装例: <a href=\"https://github.com/vercel/nextjs-postgres-auth-starter\"><code>vercel/nextjs-postgres-auth-starter</code></a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch08-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> DAL で React.cache() を使って getCurrentUser をラップする主な利点はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch08\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch08', 0, 0)\"><span class=\"opt-letter\">A</span><span>ブラウザの localStorage にユーザー情報を永続化できる</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch08\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch08', 0, 1)\"><span class=\"opt-letter\">B</span><span>1つのリクエスト（レンダーパス）内で複数の Server Components が getCurrentUser() を呼んでも、実際の Cookie 解析や DB 問い合わせが1回に重複排除される</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch08\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch08', 0, 2)\"><span class=\"opt-letter\">C</span><span>Client Components からも getCurrentUser() を直接呼び出せるようになる</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">React.cache() は単一のリクエスト・レンダーパス内でのメモ化を提供します。なお、Server Actions や Route Handlers はレンダーパス外なので呼び出しごとに実行されます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch08', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch08-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Server Component から Client Component へユーザーデータを渡す際、最も安全な方法はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch08\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch08', 1, 0)\"><span class=\"opt-letter\">A</span><span>SELECT * で取得した DB レコードをそのまま Props で渡す</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch08\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch08', 1, 1)\"><span class=\"opt-letter\">B</span><span>DAL 内で画面表示に必要な公開フィールドだけを抽出した DTO を生成して返す</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch08\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch08', 1, 2)\"><span class=\"opt-letter\">C</span><span>機密フィールドだけ undefined に書き換えてから JSON.stringify する</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">必要なカラムのみ取得し DTO として返すことで、意図しない機密データのクライアント露出を防げます。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch08', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "DAL で React.cache() を使って getCurrentUser をラップする主な利点はどれか？", "options": ["ブラウザの localStorage にユーザー情報を永続化できる", "1つのリクエスト（レンダーパス）内で複数の Server Components が getCurrentUser() を呼んでも、実際の Cookie 解析や DB 問い合わせが1回に重複排除される", "Client Components からも getCurrentUser() を直接呼び出せるようになる"], "answer": 1, "explanation": "React.cache() は単一のリクエスト・レンダーパス内でのメモ化を提供します。なお、Server Actions や Route Handlers はレンダーパス外なので呼び出しごとに実行されます。"}, {"q": "Server Component から Client Component へユーザーデータを渡す際、最も安全な方法はどれか？", "options": ["SELECT * で取得した DB レコードをそのまま Props で渡す", "DAL 内で画面表示に必要な公開フィールドだけを抽出した DTO を生成して返す", "機密フィールドだけ undefined に書き換えてから JSON.stringify する"], "answer": 1, "explanation": "必要なカラムのみ取得し DTO として返すことで、意図しない機密データのクライアント露出を防げます。"}]}, {"id": "ch09", "num": 9, "title": "認証・認可・データセキュリティ", "tag": "セキュリティ", "readMin": 16, "html": "<h1>第9章 認証・認可・データセキュリティ</h1>\n<h2>9.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜8章の内容、HTTP Cookie とセッションの基礎。</li>\n<li><strong>到達目標</strong>:</li>\n<li><strong>認証（Authentication）</strong>・<strong>セッション管理（Session Management）</strong>・<strong>認可（Authorization）</strong>の3要素を区別して設計できる。</li>\n<li><code>proxy.ts</code> での楽観的チェックと、DAL / Server Action 内部での厳密な再検証を組み合わせた多層防御を実装できる。</li>\n<li>IDOR（安全でない直接オブジェクト参照）、CSRF、環境変数漏洩、XSS に対する具体的な防御策を適用できる。</li>\n</ul>\n<hr />\n<h2>9.2 認証の3要素と多層防御の全体像</h2>\n<p>Next.js の認証ガイド（<a href=\"https://nextjs.org/docs/app/guides/authentication\">How to implement authentication in Next.js</a>）は、セキュリティを以下の3層に分解しています。</p>\n<ol>\n<li><strong>認証 (Authentication)</strong>: ユーザーが本人であることを検証する（ログインフォーム＋Server Action＋<code>useActionState</code>）。</li>\n<li><strong>セッション管理 (Session Management)</strong>: リクエスト間で認証状態を保持する（<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code> 属性付きの署名/暗号化 Cookie、またはサーバー側セッションストア）。</li>\n<li><strong>認可 (Authorization)</strong>: そのユーザーが特定のルートやリソースにアクセスする権限があるかを判定する（<code>proxy.ts</code> でのルート保護 ＋ <strong>DAL でのリソース所有者チェック</strong>）。</li>\n</ol>\n<div class=\"diagram-card\">\n  <div class=\"diagram-title\">図 9.1: Next.js 16 多層防御セキュリティモデル</div>\n  <svg viewBox=\"0 0 760 180\" class=\"w-full h-auto\" role=\"img\" aria-label=\"Defense in Depth\">\n    <rect x=\"16\" y=\"30\" width=\"165\" height=\"120\" rx=\"8\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"98\" y=\"56\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--text)\">1. proxy.ts</text>\n    <text x=\"98\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">ネットワーク境界</text>\n    <text x=\"98\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">Cookie 楽観チェック</text>\n    <text x=\"98\" y=\"116\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">高速リダイレクト</text>\n\n    <rect x=\"203\" y=\"30\" width=\"165\" height=\"120\" rx=\"8\" fill=\"var(--bg-elev)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/>\n    <text x=\"285\" y=\"56\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--text)\">2. page.tsx</text>\n    <text x=\"285\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">Server Component</text>\n    <text x=\"285\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">UI 表示分岐</text>\n    <text x=\"285\" y=\"116\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">Suspense 境界制御</text>\n\n    <rect x=\"390\" y=\"30\" width=\"165\" height=\"120\" rx=\"8\" fill=\"var(--bg-elev)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/>\n    <text x=\"472\" y=\"56\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--text)\">3. Server Action</text>\n    <text x=\"472\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">独立 POST 入口</text>\n    <text x=\"472\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--accent)\">毎回 auth() 再検証</text>\n    <text x=\"472\" y=\"116\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">Origin / Host 照合</text>\n\n    <rect x=\"577\" y=\"30\" width=\"167\" height=\"120\" rx=\"8\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/>\n    <text x=\"660\" y=\"56\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--text)\">4. DAL (server-only)</text>\n    <text x=\"660\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--text)\">最終防衛線</text>\n    <text x=\"660\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--text)\">所有権チェック (IDOR)</text>\n    <text x=\"660\" y=\"116\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--text)\">最小 DTO のみ返却</text>\n  </svg>\n</div>\n\n<hr />\n<h2>9.3 なぜ <code>page.tsx</code> や <code>proxy.ts</code> のチェックだけでは不十分なのか</h2>\n<ul>\n<li><strong>Server Actions への直接 POST</strong>: <code>'use server'</code> でエクスポートされた関数は、UI とは独立した POST エンドポイントとして呼び出し可能です。<code>admin/page.tsx</code> の先頭で <code>if (!isAdmin) redirect('/login')</code> と書いていても、そのファイル内や別ファイルに定義された Server Action 自体に直接リクエストが飛ぶ可能性があるため、<strong>すべての Server Action の冒頭で認証と認可を再検証する必要があります</strong>（<a href=\"https://nextjs.org/docs/app/guides/data-security\">Data Security Guide</a>）。</li>\n<li><strong>IDOR（Insecure Direct Object Reference）の防止</strong>: 「ログインしているか（認証）」だけでなく、「その投稿の <code>authorId</code> がログインユーザー自身の <code>id</code> と一致するか（認可）」を毎回チェックします。</li>\n</ul>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span><span class=\"env-badge env-server\">Server / Node.js 専用</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// app/actions/delete-invoice.ts\n'use server';\n\nimport { verifySession } from '@/lib/dal/auth';\nimport { db } from '@/lib/db';\n\nexport async function deleteInvoiceAction(invoiceId: string) {\n  // 1. 認証の再確認\n  const session = await verifySession();\n  if (!session) {\n    throw new Error('Unauthorized');\n  }\n\n  // 2. 認可（所有権）の確認：IDOR 対策\n  const invoice = await db.invoice.findUnique({ where: { id: invoiceId } });\n  if (!invoice || invoice.ownerId !== session.userId) {\n    throw new Error('Forbidden');\n  }\n\n  await db.invoice.delete({ where: { id: invoiceId } });\n}\n</code></pre></div>\n<hr />\n<h2>9.4 フルスタック React 特有のセキュリティ機構</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">脅威・観点</th>\n<th style=\"text-align: left;\">Next.js 16 / React 19.3 の防御機構</th>\n<th style=\"text-align: left;\">開発者が設定・注意すべき点</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>CSRF (クロスサイトリクエストフォージェリ)</strong></td>\n<td style=\"text-align: left;\">Server Actions は <strong>POST のみ</strong>許可し、<code>Origin</code> ヘッダーと <code>Host</code> / <code>X-Forwarded-Host</code> を自動照合</td>\n<td style=\"text-align: left;\">リバースプロキシ配下では <code>serverActions.allowedOrigins</code> を明示設定</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>クロージャ変数の漏洩</strong></td>\n<td style=\"text-align: left;\">Server Action が外側スコープの変数を参照すると自動暗号化される</td>\n<td style=\"text-align: left;\">暗号化キーはビルドごとに変わるため、複数サーバー運用時は <code>NEXT_SERVER_ACTIONS_ENCRYPTION_KEY</code> を統一</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>誤った機密オブジェクト送信</strong></td>\n<td style=\"text-align: left;\"><code>experimental_taintObjectReference</code> / <code>experimental_taintUniqueValue</code></td>\n<td style=\"text-align: left;\"><code>next.config.ts</code> で <code>experimental: { taint: true }</code> を有効化し、DAL の DTO と併用</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>環境変数の露出</strong></td>\n<td style=\"text-align: left;\"><code>NEXT_PUBLIC_</code> プレフィックスのない環境変数はクライアントで空文字に置換</td>\n<td style=\"text-align: left;\"><code>process.env</code> へのアクセスは DAL 内に限定する</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>DOM ベース XSS</strong></td>\n<td style=\"text-align: left;\">React 19.3 の <strong>Trusted Types サポート</strong></td>\n<td style=\"text-align: left;\">CSP の <code>require-trusted-types-for 'script'</code> 適用時も型付きオブジェクトを壊さず透過</td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>9.5 参照資料・OSS リポジトリ</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/guides/authentication\">Next.js: How to implement authentication</a></li>\n<li><a href=\"https://nextjs.org/docs/app/guides/data-security\">Next.js: How to think about data security</a></li>\n<li>OSS 実装例: <a href=\"https://github.com/vercel/nextjs-postgres-auth-starter\"><code>vercel/nextjs-postgres-auth-starter</code></a>（NextAuth + Drizzle + Postgres）</li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch09-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> admin/page.tsx の先頭で管理者チェックを行い、未認可ユーザーをリダイレクトしている場合でも、同ページが呼び出す Server Action の内部で再度権限チェックが必要な理由はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch09\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch09', 0, 0)\"><span class=\"opt-letter\">A</span><span>Server Action は GET リクエストでも実行できてしまうため</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch09\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch09', 0, 1)\"><span class=\"opt-letter\">B</span><span>Server Action は独立した POST エンドポイントとして直接リクエストを受け付けるため、ページ描画時のリダイレクトをバイパスして実行される可能性があるから</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch09\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch09', 0, 2)\"><span class=\"opt-letter\">C</span><span>redirect() を呼ぶと Cookie がすべて削除されるため</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">ページのアクセス制御は UI 表示を制御するだけであり、Server Action 自体は独立して呼び出し可能です。すべての Server Action 内部で認証・認可（所有権確認）を再実行することが必須です。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch09', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch09-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Next.js の proxy.ts 内でセッションを確認する際、推奨される実装方針はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch09\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch09', 1, 0)\"><span class=\"opt-letter\">A</span><span>すべてのプリフェッチリクエストに対して重いデータベース照合クエリを実行する</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch09\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch09', 1, 1)\"><span class=\"opt-letter\">B</span><span>Cookie に保存された暗号化セッションの検証など軽量な楽観的チェックにとどめ、厳密な DB 照合は DAL で行う</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch09\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch09', 1, 2)\"><span class=\"opt-letter\">C</span><span>クライアントの localStorage からトークンを読み取る</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">proxy.ts はプリフェッチを含む多数のルートで実行されるため、DB クエリを避けて Cookie ベースの軽量なチェックにとどめるのが公式の推奨です。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch09', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "admin/page.tsx の先頭で管理者チェックを行い、未認可ユーザーをリダイレクトしている場合でも、同ページが呼び出す Server Action の内部で再度権限チェックが必要な理由はどれか？", "options": ["Server Action は GET リクエストでも実行できてしまうため", "Server Action は独立した POST エンドポイントとして直接リクエストを受け付けるため、ページ描画時のリダイレクトをバイパスして実行される可能性があるから", "redirect() を呼ぶと Cookie がすべて削除されるため"], "answer": 1, "explanation": "ページのアクセス制御は UI 表示を制御するだけであり、Server Action 自体は独立して呼び出し可能です。すべての Server Action 内部で認証・認可（所有権確認）を再実行することが必須です。"}, {"q": "Next.js の proxy.ts 内でセッションを確認する際、推奨される実装方針はどれか？", "options": ["すべてのプリフェッチリクエストに対して重いデータベース照合クエリを実行する", "Cookie に保存された暗号化セッションの検証など軽量な楽観的チェックにとどめ、厳密な DB 照合は DAL で行う", "クライアントの localStorage からトークンを読み取る"], "answer": 1, "explanation": "proxy.ts はプリフェッチを含む多数のルートで実行されるため、DB クエリを避けて Cookie ベースの軽量なチェックにとどめるのが公式の推奨です。"}]}, {"id": "ch10", "num": 10, "title": "テスト・パフォーマンス最適化・本番デプロイ", "tag": "運用・テスト", "readMin": 14, "html": "<h1>第10章 テスト・パフォーマンス最適化・本番デプロイ</h1>\n<h2>10.1 この章の学習目標と前提知識</h2>\n<ul>\n<li><strong>前提知識</strong>: 第1〜9章の内容、単体テスト・E2E テストの基本概念。</li>\n<li><strong>到達目標</strong>:</li>\n<li>同期コンポーネント／Client Components 向けの <strong>Vitest</strong> と、非同期 Server Components／画面遷移向けの <strong>Playwright</strong> を正しく使い分けられる。</li>\n<li>Next.js 16.5 の Turbopack・React Compiler による最適化と、Cache Components のデプロイ制約を理解する。</li>\n<li>Node.js サーバー、Docker (<code>output: 'standalone'</code>)、静的エクスポートの選択基準を判断できる。</li>\n</ul>\n<hr />\n<h2>10.2 テスト戦略：Vitest と Playwright の使い分け</h2>\n<p>Next.js の公式テストガイド（<a href=\"https://nextjs.org/docs/app/guides/testing\">Testing Overview</a>）では、<strong>「非同期（<code>async</code>）Server Components には現時点で単体テストツール（Vitest/Jest）が完全対応していないため、E2E テスト（Playwright）を使う」</strong>ことが明記されています。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">テスト種別</th>\n<th style=\"text-align: left;\">推奨ツール</th>\n<th style=\"text-align: left;\">テスト対象</th>\n<th style=\"text-align: left;\">注意点</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>単体テスト / コンポーネントテスト</strong></td>\n<td style=\"text-align: left;\"><strong>Vitest</strong> + React Testing Library</td>\n<td style=\"text-align: left;\">純粋関数、ユーティリティ、同期 Server Components、Client Components</td>\n<td style=\"text-align: left;\"><code>jsdom</code> 環境では App Router のナビゲーションランタイムは動かない（<a href=\"https://nextjs.org/docs/app/guides/testing/vitest\">Vitest Guide</a>）</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>E2E テスト</strong></td>\n<td style=\"text-align: left;\"><strong>Playwright</strong> (<code>@playwright/test</code>)</td>\n<td style=\"text-align: left;\">非同期 Server Components を含むページ全体、認証フロー、Server Actions、画面遷移</td>\n<td style=\"text-align: left;\">本番に近い挙動を確認するため <code>next build &amp;&amp; next start</code> に対して実行するのが推奨（<a href=\"https://nextjs.org/docs/app/guides/testing/playwright\">Playwright Guide</a>）</td>\n</tr>\n</tbody>\n</table>\n<h3>Vitest のテスト例（Client / 同期コンポーネント）</h3>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">tsx</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-tsx\">// __tests__/counter-button.test.tsx\nimport { expect, test } from 'vitest';\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { CounterButton } from '../app/_components/counter-button';\n\ntest('ボタンクリックでカウントが増加する', async () =&gt; {\n  const user = userEvent.setup();\n  render(&lt;CounterButton initialCount={0} /&gt;);\n\n  const button = screen.getByRole('button', { name: /クリック回数/ });\n  await user.click(button);\n\n  expect(button).toHaveTextContent('クリック回数: 1');\n});\n</code></pre></div>\n<h3>Playwright の E2E テスト例（<code>standalone</code> ビルド対応）</h3>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// playwright.config.ts\nimport { defineConfig } from '@playwright/test';\n\nconst baseURL = 'http://localhost:3000';\n\nexport default defineConfig({\n  webServer: {\n    command: 'node .next/standalone/server.js',\n    env: { HOSTNAME: 'localhost', PORT: '3000' },\n    url: baseURL,\n  },\n  use: { baseURL },\n});\n</code></pre></div>\n<div class=\"code-block\"><div class=\"code-header\"><div class=\"code-meta\"><span class=\"code-lang\">ts</span></div><div class=\"code-actions\"><button type=\"button\" class=\"code-btn toggle-fold-btn\" onclick=\"toggleCodeFold(this)\">折りたたむ</button><button type=\"button\" class=\"code-btn copy-code-btn\" onclick=\"copyCodeBlock(this)\">コピー</button></div></div><pre><code class=\"language-ts\">// tests/navigation.spec.ts\nimport { test, expect } from '@playwright/test';\n\ntest('トップページからダッシュボードへ遷移できる', async ({ page }) =&gt; {\n  await page.goto('/');\n  await page.getByRole('link', { name: 'Dashboard' }).click();\n  await expect(page).toHaveURL('/dashboard');\n  await expect(page.getByRole('heading', { level: 1 })).toContainText('ダッシュボード');\n});\n</code></pre></div>\n<hr />\n<h2>10.3 パフォーマンス最適化（Next.js 16.5 の公式ベンチマーク）</h2>\n<p>Next.js 16.5 公式リリースブログ（<a href=\"https://nextjs.org/blog/next-16-5\">Next.js 16.5</a>）では、Turbopack の最適化によって <code>vercel.com</code> の本番ビルドにおいて以下の改善が報告されています（出典：Next.js 16.5 公式ブログ実測値）。</p>\n<ul>\n<li><strong>コールドキャッシュ時のビルド時間</strong>: 16.4.6 の <code>325s</code> → 16.5.0 で <code>159s</code>（約 <strong>2.0×</strong> 高速化）</li>\n<li><strong>ウォームキャッシュ時のビルド時間</strong>: 16.4.6 の <code>134s</code> → 16.5.0 で <code>107s</code>（約 <strong>1.3×</strong> 高速化）</li>\n<li><strong>コンパイル時ピークメモリ（コールド）</strong>: <code>24.1 GB</code> → <code>15.0 GB</code>（<strong>38% 削減</strong>）</li>\n</ul>\n<p>また、<strong>Cross-deployment caching</strong> により、コードが変わっていない <code>'use cache: remote'</code> 関数のキャッシュをデプロイを跨いで再利用できるようになっています。</p>\n<hr />\n<h2>10.4 本番デプロイ方式の選択</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">デプロイ方式</th>\n<th style=\"text-align: left;\"><code>use cache</code> 対応</th>\n<th style=\"text-align: left;\"><code>proxy.ts</code> 対応</th>\n<th style=\"text-align: left;\">Server Actions / Route Handlers</th>\n<th style=\"text-align: left;\">適した構成</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>Node.js サーバー (<code>next start</code>)</strong></td>\n<td style=\"text-align: left;\">対応</td>\n<td style=\"text-align: left;\">対応</td>\n<td style=\"text-align: left;\">対応</td>\n<td style=\"text-align: left;\">マネージドホスティング、VPS</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>Docker コンテナ (<code>output: 'standalone'</code>)</strong></td>\n<td style=\"text-align: left;\">対応（インメモリ持続）</td>\n<td style=\"text-align: left;\">対応</td>\n<td style=\"text-align: left;\">対応</td>\n<td style=\"text-align: left;\">Kubernetes、Cloud Run、AWS ECS</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>静的エクスポート (<code>output: 'export'</code>)</strong></td>\n<td style=\"text-align: left;\"><strong>非対応</strong></td>\n<td style=\"text-align: left;\"><strong>非対応</strong></td>\n<td style=\"text-align: left;\"><strong>非対応</strong></td>\n<td style=\"text-align: left;\">CDN / GitHub Pages 等の静的ホスティングのみ</td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>10.5 参照資料</h2>\n<ul>\n<li><a href=\"https://nextjs.org/docs/app/guides/testing\">Next.js: Testing Overview</a></li>\n<li><a href=\"https://nextjs.org/docs/app/guides/testing/vitest\">Next.js: Vitest Guide</a></li>\n<li><a href=\"https://nextjs.org/docs/app/guides/testing/playwright\">Next.js: Playwright Guide</a></li>\n<li><a href=\"https://nextjs.org/blog/next-16-5\">Next.js 16.5 Release Blog</a></li>\n</ul>\n<hr /><section class=\"quiz-section\"><h2>理解度確認クイズ</h2><p class=\"quiz-lead\">各設問の選択肢をクリックして理解度を確認してください。解答・解説は初期状態で非表示になっています。</p><div class=\"quiz-card\" id=\"quiz-ch10-0\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q1</span> 非同期（async）Server Components でデータベースからデータを取得するページの動作を検証したい場合、Next.js 公式が推奨するテスト手法はどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch10\" data-qi=\"0\" data-oi=\"0\" onclick=\"answerQuiz('ch10', 0, 0)\"><span class=\"opt-letter\">A</span><span>Vitest で render(&lt;AsyncPage /&gt;) を直接呼び出してスナップショットテストをする</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch10\" data-qi=\"0\" data-oi=\"1\" onclick=\"answerQuiz('ch10', 0, 1)\"><span class=\"opt-letter\">B</span><span>Playwright などの E2E テストを用いて、実際に起動した Next.js サーバーに対してブラウザ経由で検証する</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch10\" data-qi=\"0\" data-oi=\"2\" onclick=\"answerQuiz('ch10', 0, 2)\"><span class=\"opt-letter\">C</span><span>proxy.ts の中でユニットテストを実行する</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">Vitest/Jest は現時点で async Server Components を完全サポートしていないため、公式ガイドでは E2E テストでの検証を推奨しています。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch10', 0)\">解答・解説を表示</button></div></div><div class=\"quiz-card\" id=\"quiz-ch10-1\"><div class=\"quiz-q\"><span class=\"quiz-num\">Q2</span> Next.js アプリで output: &#x27;export&#x27;（静的エクスポート）を選択した場合、利用できなくなる機能の組み合わせはどれか？</div><div class=\"quiz-options\"><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch10\" data-qi=\"1\" data-oi=\"0\" onclick=\"answerQuiz('ch10', 1, 0)\"><span class=\"opt-letter\">A</span><span>useState と useEffect</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch10\" data-qi=\"1\" data-oi=\"1\" onclick=\"answerQuiz('ch10', 1, 1)\"><span class=\"opt-letter\">B</span><span>&#x27;use cache&#x27;、proxy.ts、および Server Actions などのサーバー実行機能</span></button><button type=\"button\" class=\"quiz-opt\" data-ch=\"ch10\" data-qi=\"1\" data-oi=\"2\" onclick=\"answerQuiz('ch10', 1, 2)\"><span class=\"opt-letter\">C</span><span>Tailwind CSS と TypeScript</span></button></div><div class=\"quiz-feedback\" hidden><div class=\"quiz-result\"></div><p class=\"quiz-exp\">静的エクスポートはサーバーランタイムを持たないため、Server Actions・proxy.ts・use cache などのサーバー機能は利用できません。</p></div><div class=\"quiz-reveal-row\"><button type=\"button\" class=\"quiz-toggle-ans\" onclick=\"toggleQuizExplanation('ch10', 1)\">解答・解説を表示</button></div></div></section>", "quizzes": [{"q": "非同期（async）Server Components でデータベースからデータを取得するページの動作を検証したい場合、Next.js 公式が推奨するテスト手法はどれか？", "options": ["Vitest で render(<AsyncPage />) を直接呼び出してスナップショットテストをする", "Playwright などの E2E テストを用いて、実際に起動した Next.js サーバーに対してブラウザ経由で検証する", "proxy.ts の中でユニットテストを実行する"], "answer": 1, "explanation": "Vitest/Jest は現時点で async Server Components を完全サポートしていないため、公式ガイドでは E2E テストでの検証を推奨しています。"}, {"q": "Next.js アプリで output: 'export'（静的エクスポート）を選択した場合、利用できなくなる機能の組み合わせはどれか？", "options": ["useState と useEffect", "'use cache'、proxy.ts、および Server Actions などのサーバー実行機能", "Tailwind CSS と TypeScript"], "answer": 1, "explanation": "静的エクスポートはサーバーランタイムを持たないため、Server Actions・proxy.ts・use cache などのサーバー機能は利用できません。"}]}]</script>
+  <script id="sample-tasks-data" type="application/json">{
+  "metadata": {
+    "description": "React 19.3 + Next.js 16.5 フルスタック学習アプリ向けサンプルタスクデータ（教材用フィクスチャ）",
+    "source": "教材内演習用サンプルデータ（架空のプロジェクト管理タスク）",
+    "license": "MIT",
+    "schema": {
+      "id": "string (UUID形式の識別子)",
+      "title": "string (タスクタイトル)",
+      "status": "'todo' | 'in_progress' | 'done'",
+      "priority": "'low' | 'medium' | 'high'",
+      "assigneeRole": "string (担当ロール名)",
+      "updatedAt": "string (ISO 8601 UTC 日時)"
+    }
+  },
+  "tasks": [
+    {
+      "id": "tsk-001",
+      "title": "proxy.ts による認証ルート保護の実装",
+      "status": "done",
+      "priority": "high",
+      "assigneeRole": "Backend / Security",
+      "updatedAt": "2026-12-10T09:30:00Z"
+    },
+    {
+      "id": "tsk-002",
+      "title": "Data Access Layer (user-dto.ts) の DTO 抽出",
+      "status": "done",
+      "priority": "high",
+      "assigneeRole": "Fullstack",
+      "updatedAt": "2026-12-11T14:15:00Z"
+    },
+    {
+      "id": "tsk-003",
+      "title": "商品一覧への 'use cache' と cacheTag('products') 適用",
+      "status": "in_progress",
+      "priority": "medium",
+      "assigneeRole": "Performance",
+      "updatedAt": "2026-12-12T11:00:00Z"
+    },
+    {
+      "id": "tsk-004",
+      "title": "useActionState + useOptimistic によるタスク追加フォーム",
+      "status": "in_progress",
+      "priority": "high",
+      "assigneeRole": "Frontend",
+      "updatedAt": "2026-12-13T08:45:00Z"
+    },
+    {
+      "id": "tsk-005",
+      "title": "Playwright によるログイン〜ダッシュボード遷移 E2E テスト",
+      "status": "todo",
+      "priority": "medium",
+      "assigneeRole": "QA",
+      "updatedAt": "2026-12-13T10:00:00Z"
+    }
+  ]
+}
+</script>
+  <script>
+    const CHAPTERS = JSON.parse(document.getElementById('chapters-data').textContent);
+    const SAMPLE_DATA = JSON.parse(document.getElementById('sample-tasks-data').textContent);
+    const SAMPLE_TASKS = SAMPLE_DATA.tasks || [];
+    const STORAGE_KEY = 'react_fullstack_textbook_v1';
+
+    let state = {
+      currentId: 'ch01',
+      doneIds: [],
+      quizAnswers: {},
+      theme: 'light',
+      fontScale: 16,
+      view: 'book'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.style.setProperty('--content-size', state.fontScale + 'px');
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? 'ライト' : 'ダーク';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function cycleFontSize() {
+      const sizes = [15, 16, 18];
+      const idx = sizes.indexOf(state.fontScale);
+      state.fontScale = sizes[(idx + 1) % sizes.length];
+      saveState();
+      applyTheme();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function switchView(view) {
+      state.view = view;
+      document.getElementById('view-book').hidden = view !== 'book';
+      document.getElementById('view-lab').hidden = view !== 'lab';
+      document.getElementById('view-refs').hidden = view !== 'refs';
+      ['book', 'lab', 'refs'].forEach(v => {
+        document.getElementById('tab-' + v).classList.toggle('active', v === view);
+      });
+      if (window.innerWidth <= 900) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+      saveState();
+    }
+
+    function renderSidebar(filterText = '') {
+      const list = document.getElementById('chapter-list');
+      const q = filterText.trim().toLowerCase();
+      list.innerHTML = '';
+      CHAPTERS.forEach(ch => {
+        if (q && !ch.title.toLowerCase().includes(q) && !ch.tag.toLowerCase().includes(q)) return;
+        const isDone = state.doneIds.includes(ch.id);
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <button type="button" class="chapter-btn ${ch.id === state.currentId ? 'active' : ''}" onclick="selectChapter('${ch.id}')">
+            <span class="ch-check ${isDone ? 'done' : ''}">${isDone ? '✓' : ''}</span>
+            <span><strong>第${ch.num}章</strong> ${ch.title}</span>
+          </button>
+        `;
+        list.appendChild(li);
+      });
+
+      const doneCount = state.doneIds.length;
+      const pct = Math.round((doneCount / CHAPTERS.length) * 100);
+      document.getElementById('progress-label').textContent = `${doneCount} / ${CHAPTERS.length} 章 (${pct}%)`;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function filterChapters(val) {
+      renderSidebar(val);
+    }
+
+    function selectChapter(id) {
+      state.currentId = id;
+      switchView('book');
+      renderChapter();
+      renderSidebar(document.getElementById('search-input').value);
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function moveChapter(delta) {
+      const idx = CHAPTERS.findIndex(c => c.id === state.currentId);
+      const next = idx + delta;
+      if (next >= 0 && next < CHAPTERS.length) {
+        selectChapter(CHAPTERS[next].id);
+      }
+    }
+
+    function toggleCurrentDone() {
+      const idx = state.doneIds.indexOf(state.currentId);
+      if (idx >= 0) {
+        state.doneIds.splice(idx, 1);
+      } else {
+        state.doneIds.push(state.currentId);
+      }
+      saveState();
+      renderChapter();
+      renderSidebar(document.getElementById('search-input').value);
+    }
+
+    function renderChapter() {
+      const ch = CHAPTERS.find(c => c.id === state.currentId) || CHAPTERS[0];
+      document.getElementById('topbar-title').textContent = `第${ch.num}章 ${ch.title}`;
+      document.getElementById('chapter-content').innerHTML = ch.html;
+
+      const isDone = state.doneIds.includes(ch.id);
+      const doneBtn = document.getElementById('mark-done-btn');
+      doneBtn.textContent = isDone ? '完了済み ✓' : '完了にする';
+      doneBtn.classList.toggle('done-active', isDone);
+
+      const idx = CHAPTERS.findIndex(c => c.id === ch.id);
+      document.getElementById('prev-ch-btn').disabled = idx === 0;
+      document.getElementById('next-ch-btn').disabled = idx === CHAPTERS.length - 1;
+
+      // Restore quiz answers for this chapter
+      ch.quizzes.forEach((q, qi) => {
+        const key = `${ch.id}-${qi}`;
+        if (state.quizAnswers[key] !== undefined) {
+          applyQuizFeedback(ch.id, qi, state.quizAnswers[key]);
+        }
+      });
+    }
+
+    function answerQuiz(chId, qi, oi) {
+      state.quizAnswers[`${chId}-${qi}`] = oi;
+      saveState();
+      applyQuizFeedback(chId, qi, oi);
+    }
+
+    function applyQuizFeedback(chId, qi, selectedOi) {
+      const ch = CHAPTERS.find(c => c.id === chId);
+      if (!ch) return;
+      const q = ch.quizzes[qi];
+      const card = document.getElementById(`quiz-${chId}-${qi}`);
+      if (!card) return;
+      const opts = card.querySelectorAll('.quiz-opt');
+      opts.forEach((btn, idx) => {
+        btn.classList.remove('correct', 'wrong');
+        if (idx === q.answer) btn.classList.add('correct');
+        else if (idx === selectedOi) btn.classList.add('wrong');
+      });
+      const fb = card.querySelector('.quiz-feedback');
+      const res = card.querySelector('.quiz-result');
+      fb.hidden = false;
+      if (selectedOi === q.answer) {
+        res.textContent = '正解！';
+        res.style.color = 'var(--success)';
+      } else {
+        res.textContent = `不正解（正解は ${String.fromCharCode(65 + q.answer)}）`;
+        res.style.color = 'var(--danger)';
+      }
+    }
+
+    function toggleQuizExplanation(chId, qi) {
+      const card = document.getElementById(`quiz-${chId}-${qi}`);
+      if (!card) return;
+      const fb = card.querySelector('.quiz-feedback');
+      fb.hidden = !fb.hidden;
+      const ch = CHAPTERS.find(c => c.id === chId);
+      if (!fb.hidden && ch) {
+        const q = ch.quizzes[qi];
+        const res = card.querySelector('.quiz-result');
+        if (!res.textContent) {
+          res.textContent = `正解: ${String.fromCharCode(65 + q.answer)}`;
+          res.style.color = 'var(--accent)';
+        }
+      }
+    }
+
+    function copyCodeBlock(btn) {
+      const code = btn.closest('.code-block').querySelector('pre code').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          btn.textContent = 'コピー済み';
+          setTimeout(() => { btn.textContent = 'コピー'; }, 1500);
+        }).catch(() => fallbackCopy(code, btn));
+      } else {
+        fallbackCopy(code, btn);
+      }
+    }
+
+    function fallbackCopy(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); btn.textContent = 'コピー済み'; } catch (e) {}
+      document.body.removeChild(ta);
+      setTimeout(() => { btn.textContent = 'コピー'; }, 1500);
+    }
+
+    function toggleCodeFold(btn) {
+      const block = btn.closest('.code-block');
+      block.classList.toggle('folded');
+      btn.textContent = block.classList.contains('folded') ? '展開する' : '折りたたむ';
+    }
+
+    // Simulator state
+    let simConfirmed = ['初期タスク: proxy.ts の設定確認', '初期タスク: DTO スキーマの検証'];
+    let simOptimistic = [...simConfirmed];
+
+    function renderSimList() {
+      const ul = document.getElementById('sim-task-list');
+      ul.innerHTML = simOptimistic.map(item => `<li>${item}</li>`).join('');
+    }
+
+    function runOptimisticSim() {
+      const input = document.getElementById('sim-task-input');
+      const title = input.value.trim();
+      const errBox = document.getElementById('sim-error-msg');
+      errBox.textContent = '';
+      if (title.length < 2) {
+        errBox.textContent = 'バリデーションエラー: タスク名は2文字以上で入力してください。';
+        return;
+      }
+      const shouldFail = document.getElementById('sim-fail-toggle').checked;
+      simOptimistic = [...simConfirmed, `${title} (送信中 / 楽観的表示...)`];
+      renderSimList();
+      input.value = '';
+
+      setTimeout(() => {
+        if (shouldFail) {
+          simOptimistic = [...simConfirmed];
+          errBox.textContent = 'サーバーエラー (500): 保存に失敗したため、元の確定状態へロールバックしました。';
+        } else {
+          simConfirmed = [...simConfirmed, `${title} (サーバー確定済み)`];
+          simOptimistic = [...simConfirmed];
+        }
+        renderSimList();
+      }, 1200);
+    }
+
+    function runJsSandbox() {
+      const code = document.getElementById('js-sandbox-code').value;
+      const out = document.getElementById('js-sandbox-out');
+      try {
+        const fn = new Function('SAMPLE_TASKS', code);
+        const result = fn(SAMPLE_TASKS);
+        out.textContent = JSON.stringify(result, null, 2);
+      } catch (err) {
+        out.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    function resetJsSandbox() {
+      document.getElementById('js-sandbox-code').value = `const highPriorityDTO = SAMPLE_TASKS
+  .filter(t => t.priority === 'high')
+  .map(({ id, title, status }) => ({ id, title, status }));
+
+return {
+  count: highPriorityDTO.length,
+  items: highPriorityDTO
+};`;
+      document.getElementById('js-sandbox-out').textContent = 'リセットしました。「コードを実行」を押してください。';
+    }
+
+    function downloadSampleJson() {
+      const blob = new Blob([JSON.stringify(SAMPLE_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample_tasks.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadState();
+    applyTheme();
+    renderSidebar();
+    renderChapter();
+    renderSimList();
+    switchView(state.view || 'book');
+  </script>
+</body>
+</html>

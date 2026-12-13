@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "description": "React 19.3 + Next.js 16.5 フルスタック学習アプリ向けサンプルタスクデータ（教材用フィクスチャ）",
+    "source": "教材内演習用サンプルデータ（架空のプロジェクト管理タスク）",
+    "license": "MIT",
+    "schema": {
+      "id": "string (UUID形式の識別子)",
+      "title": "string (タスクタイトル)",
+      "status": "'todo' | 'in_progress' | 'done'",
+      "priority": "'low' | 'medium' | 'high'",
+      "assigneeRole": "string (担当ロール名)",
+      "updatedAt": "string (ISO 8601 UTC 日時)"
+    }
+  },
+  "tasks": [
+    {
+      "id": "tsk-001",
+      "title": "proxy.ts による認証ルート保護の実装",
+      "status": "done",
+      "priority": "high",
+      "assigneeRole": "Backend / Security",
+      "updatedAt": "2026-12-10T09:30:00Z"
+    },
+    {
+      "id": "tsk-002",
+      "title": "Data Access Layer (user-dto.ts) の DTO 抽出",
+      "status": "done",
+      "priority": "high",
+      "assigneeRole": "Fullstack",
+      "updatedAt": "2026-12-11T14:15:00Z"
+    },
+    {
+      "id": "tsk-003",
+      "title": "商品一覧への 'use cache' と cacheTag('products') 適用",
+      "status": "in_progress",
+      "priority": "medium",
+      "assigneeRole": "Performance",
+      "updatedAt": "2026-12-12T11:00:00Z"
+    },
+    {
+      "id": "tsk-004",
+      "title": "useActionState + useOptimistic によるタスク追加フォーム",
+      "status": "in_progress",
+      "priority": "high",
+      "assigneeRole": "Frontend",
+      "updatedAt": "2026-12-13T08:45:00Z"
+    },
+    {
+      "id": "tsk-005",
+      "title": "Playwright によるログイン〜ダッシュボード遷移 E2E テスト",
+      "status": "todo",
+      "priority": "medium",
+      "assigneeRole": "QA",
+      "updatedAt": "2026-12-13T10:00:00Z"
+    }
+  ]
+}
