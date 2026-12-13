@@ -24,6 +24,26 @@
     "relativePath": "projects/2026-12-13_strata-os/index.html"
   },
   {
+    "id": "2026-12-13_react-fullstack-textbook",
+    "slug": "react-fullstack-textbook",
+    "date": "2026-12-13",
+    "title": "React 19.3 & Next.js 16.5 フルスタック Web アプリ開発 インタラクティブ参考書",
+    "description": "React 19.3 と Next.js 16.5 (App Router, Cache Components, proxy.ts, DAL, セキュリティ, テスト) を一次資料ベースで体系的に学ぶインタラクティブ技術参考書。",
+    "tags": [
+      "React 19.3",
+      "Next.js 16.5",
+      "App Router",
+      "Server Components",
+      "Server Actions",
+      "フルスタック",
+      "インタラクティブ参考書"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-13_react-fullstack-textbook/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_react-fullstack-textbook",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-13_react-fullstack-textbook/README.md",
+    "relativePath": "projects/2026-12-13_react-fullstack-textbook/index.html"
+  },
+  {
     "id": "2026-12-13_python-ds-ml-textbook",
     "slug": "python-ds-ml-textbook",
     "date": "2026-12-13",
