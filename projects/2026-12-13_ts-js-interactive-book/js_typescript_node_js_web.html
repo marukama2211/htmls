@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-font="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS / TypeScript / Node.js 型安全Web開発 インタラクティブ参考書</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/typescript@5.8.3/lib/typescript.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #0f172a;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --font-sans: "Inter", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --body-size: 16px;
+      --sidebar-w: 296px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-text: #93c5fd;
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.12);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --code-bg: #020617;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --bg-surface: #fbf6ea;
+      --bg-subtle: #ede2c8;
+      --text: #3d3020;
+      --text-muted: #6b5842;
+      --border: #dccba8;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --success: #15803d;
+      --success-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --code-bg: #1f1a14;
+      --shadow: 0 1px 3px rgba(61, 48, 32, 0.1);
+    }
+
+    [data-font="small"] { --body-size: 14.5px; }
+    [data-font="medium"] { --body-size: 16px; }
+    [data-font="large"] { --body-size: 18px; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: var(--body-size);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-text); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      z-index: 1000;
+      border-radius: 0 0 6px 0;
+    }
+    .skip-link:focus { left: 0; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .menu-btn {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-pill:hover { background: var(--bg-subtle); color: var(--text); }
+    .nav-pill.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Layout Shell */
+    .shell {
+      display: flex;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px 32px;
+      position: sticky;
+      top: 58px;
+      height: calc(100vh - 58px);
+      overflow-y: auto;
+    }
+    .search-box {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .progress-mini {
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .progress-bar-track {
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .toc-group { margin-bottom: 8px; }
+    .toc-chapter-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .toc-chapter-btn:hover { background: var(--bg-subtle); }
+    .toc-chapter-btn.active { background: var(--accent-soft); color: var(--accent-text); }
+    .toc-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .toc-badge.done { background: var(--success-soft); color: var(--success); }
+    .toc-sections {
+      list-style: none;
+      margin: 2px 0 8px 10px;
+      padding: 0 0 0 10px;
+      border-left: 2px solid var(--border);
+    }
+    .toc-section-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .toc-section-btn:hover { color: var(--text); background: var(--bg-subtle); }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px clamp(16px, 4vw, 48px) 64px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--accent-soft), var(--bg-surface));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 26px;
+      margin-bottom: 24px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.3; }
+    .hero p { margin: 0 0 16px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .chapter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chapter-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    /* Article Typography */
+    .article h1 { font-size: clamp(22px, 3vw, 28px); line-height: 1.3; margin: 0 0 14px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+    .article h2 { font-size: 20px; margin: 32px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
+    .article h3 { font-size: 17px; margin: 22px 0 8px; }
+    .article p { margin: 0 0 14px; }
+    .article ul, .article ol { margin: 0 0 16px; padding-left: 24px; }
+    .article li { margin-bottom: 6px; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 14px; display: block; overflow-x: auto; }
+    .article th, .article td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    .article th { background: var(--bg-subtle); font-weight: 700; }
+    .article code:not(pre code) {
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+    }
+    .article details {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 12px 0 22px;
+    }
+    .article summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent-text);
+      user-select: none;
+    }
+    .article details[open] summary { margin-bottom: 10px; }
+
+    /* Code Block Wrapper */
+    .code-wrap {
+      background: var(--code-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0 18px;
+      border: 1px solid var(--border);
+    }
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      gap: 8px;
+    }
+    .code-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .code-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #e2e8f0;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .code-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .code-body {
+      display: flex;
+      overflow-x: auto;
+      max-height: 520px;
+      transition: max-height 0.2s;
+    }
+    .code-body.collapsed { max-height: 150px; overflow-y: hidden; }
+    .line-nums {
+      padding: 12px 10px;
+      text-align: right;
+      color: #64748b;
+      user-select: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 12px 14px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      background: transparent !important;
+    }
+
+    /* Mermaid / Diagram Box */
+    .diagram-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+    .diagram-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .diagram-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    /* Section Checklist inside Chapter */
+    .checklist-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 28px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Sandbox & Interactive Simulator */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .code-editor {
+      width: 100%;
+      min-height: 240px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: #f8fafc;
+      resize: vertical;
+    }
+    .console-out {
+      min-height: 130px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .log-err { color: #fca5a5; }
+    .log-warn { color: #fcd34d; }
+    .log-sys { color: #93c5fd; }
+
+    .sim-queues {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .sim-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 120px;
+    }
+    .sim-col h4 { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); }
+    .sim-chip {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      margin-bottom: 6px;
+    }
+
+    .chapter-pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-flex; flex-shrink: 0; }
+      .topbar { height: auto; flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+      .topbar-left { width: 100%; }
+      .topbar-nav { width: 100%; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+      .sidebar {
+        position: fixed;
+        left: -320px;
+        top: 88px;
+        height: calc(100vh - 88px);
+        z-index: 50;
+        transition: left 0.2s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+      }
+      .sidebar.open { left: 0; }
+      .nav-pill { padding: 5px 8px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">本文へスキップ</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-btn" aria-label="目次を開閉">☰ 目次</button>
+      <div id="brand-home" class="brand" role="button" tabindex="0">JS/TS・Node.js 型安全Web参考書</div>
+    </div>
+    <nav class="topbar-nav" aria-label="メインナビゲーション">
+      <button class="nav-pill" data-view="home">ホーム</button>
+      <button class="nav-pill" data-view="reader">教材</button>
+      <button class="nav-pill" data-view="sandbox">実行環境</button>
+      <button class="nav-pill" data-view="progress">進捗</button>
+      <button class="nav-pill" data-view="data">データ</button>
+      <button class="nav-pill" data-view="refs">資料</button>
+      <button class="nav-pill" data-view="settings">設定</button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="目次と進捗">
+      <input id="toc-search" class="search-box" type="search" placeholder="章・節・キーワード検索..." aria-label="目次検索" />
+      <div class="progress-mini">
+        <div style="display:flex;justify-content:space-between;">
+          <span>全体の学習進捗</span>
+          <strong id="mini-progress-pct">0%</strong>
+        </div>
+        <div class="progress-bar-track"><div id="mini-progress-fill" class="progress-bar-fill" style="width:0%"></div></div>
+      </div>
+      <div id="toc-list"></div>
+    </aside>
+
+    <main id="main-content" class="main" tabindex="-1"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="application/json" id="book-data">{"title": "Python経験者のための JavaScript / TypeScript / Node.js 型安全Web開発 実践参考書", "subtitle": "ECMAScript 2026・TypeScript 6.0・Node.js 26 LTS・Zod v4・Hono 対応", "chapters": [{"id": "ch1", "number": 1, "title": "第1章：PythonからJavaScriptへの思考の切り替えと実行モデル", "sections": [{"id": "ch1-sec1", "title": "1.1 言語仕様（ECMAScript）と実行環境（ブラウザ / Node.js）の分離"}, {"id": "ch1-sec2", "title": "1.2 変数・データ型・等値比較・関数とクロージャ（Pythonとの対比）"}, {"id": "ch1-sec3", "title": "1.3 ES Modules（`import`/`export`）とパッケージ管理の仕組み"}, {"id": "ch1-sec4", "title": "1.4 シングルスレッドとイベントループ（Python `asyncio` との対比）"}, {"id": "ch1-sec5", "title": "1.5 公式資料リンク"}, {"id": "ch1-sec6", "title": "1.6 理解度確認"}], "markdown": "# 第1章：PythonからJavaScriptへの思考の切り替えと実行モデル\n\n**対象バージョン**: ECMAScript 2026（第17版） / Node.js 26.15.0 LTS / モダンブラウザ\n\nPythonを書いたことがある方がJavaScript（JS）に入門すると、「構文は似ているのに、なぜか挙動が違う」「ブラウザとNode.jsの境界が分かりにくい」と感じる場面が多くあります。本章では、言語仕様と実行環境の切り分けから始め、Pythonとの対比を通じてJavaScriptの設計思想と実行モデルを体系的に理解します。\n\n---\n\n## 1.1 言語仕様（ECMAScript）と実行環境（ブラウザ / Node.js）の分離\n\nPythonでは通常、言語仕様（Python文法）と標準ライブラリ（`os`, `pathlib`, `http.server` 等）と実行環境（CPython）が1つのセットとして提供されます。しかしJavaScriptの世界では、**「言語そのもの」と「それを動かすホスト環境」が明確に分離**されています。\n\n```mermaid\nflowchart TB\n    ECMA[\"ECMAScript 2026 言語仕様<br/>(変数・関数・Promise・Map/Set・構文)\"]\n    ECMA --> Browser[\"ブラウザ環境 (V8 / SpiderMonkey / JavaScriptCore)<br/>+ Web APIs (DOM, Fetch, localStorage, Timer)\"]\n    ECMA --> Node[\"Node.js 26 LTS (V8 + libuv)<br/>+ Node APIs (node:fs, node:http, process, Fetch)\"]\n```\n\n| 比較項目 | Python (CPython) | JavaScript (ブラウザ) | JavaScript (Node.js 26 LTS) |\n| :--- | :--- | :--- | :--- |\n| **言語仕様** | Python Language Reference | ECMAScript 2026 | ECMAScript 2026 |\n| **ファイル操作** | `open()`, `pathlib` | 原則不可（セキュリティ制約） | `node:fs/promises` |\n| **画面（DOM）操作** | なし（サーバー・CLI主体） | `document`, `window` | なし（`document` は未定義） |\n| **HTTP通信** | `urllib`, `httpx` 等 | `fetch()` (Web API) | `fetch()` (Undiciベース) / `node:http` |\n| **標準モジュール** | `import math` | ES Modules (`import` / `export`) | ES Modules / CommonJS |\n\n### よくある誤解\n- **`fetch` や `setTimeout` はECMAScriptの文法ではない**: これらはホスト環境（ブラウザやNode.js）が提供するAPIです。一方、`Promise` や `Map`、`Array.prototype.map` はECMAScript言語仕様の一部であるため、どちらの環境でも同じように動作します。\n\n---\n\n## 1.2 変数・データ型・等値比較・関数とクロージャ（Pythonとの対比）\n\nPython経験者が最初に踏みがちな落とし穴を、実務で重要なポイントに絞って比較します。\n\n### 1. 変数宣言：`const` を基本に、`let` は再代入が必要なときだけ使う\nPythonには「再代入禁止の変数宣言」がありませんが、JavaScriptには `const` と `let` があります（古い `var` は関数スコープであり巻き上げによるバグの原因となるため、現代のコードでは使用しません）。\n\n```js\n// ECMAScript 2026\nconst taxRate = 0.1;       // 再代入不可（基本はすべて const）\nlet total = 1000;          // 再代入が必要な場合のみ let\ntotal = total * (1 + taxRate);\n\n// 注意：const は「変数の再束縛」を禁止するだけで、オブジェクトの中身の変更は防がない\nconst user = { name: \"Yui\", score: 10 };\nuser.score = 20;           // OK（オブジェクトのプロパティ変更）\n// user = { name: \"Ken\" }; // TypeError: Assignment to constant variable.\n```\n\n### 2. `null` と `undefined`、そして厳密等値比較 `===`\nPythonの `None` に相当する「値がない」状態が、JavaScriptには2つあります。\n- `undefined`: 変数が宣言されたが値が未代入、またはオブジェクトに存在しないプロパティにアクセスしたときの「未定義」。\n- `null`: 開発者が意図的に「値が空である」ことを示す値。\n\nさらに重要なのが比較演算子です。`==` は暗黙の型変換（例：`0 == \"\"` が `true`、`null == undefined` が `true`）を行うためバグの温床になります。**比較には必ず `===` と `!==` を使用します。**\n\n```js\nconsole.log(0 == \"\");    // true  (危険：型変換が起きる)\nconsole.log(0 === \"\");   // false (安全：型も含めて比較)\nconsole.log(null === undefined); // false\n\n// 実務での定石：null と undefined の両方をまとめて弾きたいときだけ != null を使う\nfunction greet(name) {\n  if (name == null) { // name === null || name === undefined と等価\n    return \"Hello, Guest\";\n  }\n  return `Hello, ${name}`;\n}\n```\n\n### 3. Truthy / Falsy の違い\nPythonでは空リスト `[]` や空辞書 `{}` は `False`（Falsy）ですが、**JavaScriptでは空配列 `[]` も空オブジェクト `{}` も `true`（Truthy）** です。配列の空判定に `if (items)` と書いてしまうと意図せず真になるため、必ず `items.length > 0` と書きます。\n\n```js\nconst items = [];\nif (items) {\n  console.log(\"JSでは空配列も Truthy としてここが実行される！\");\n}\nif (items.length === 0) {\n  console.log(\"配列が空かどうかの正しい判定\");\n}\n```\n\n### 4. 関数・アロー関数・クロージャ\nJavaScriptの関数は第一級オブジェクトであり、アロー関数（`=>`）がよく使われます。また、Pythonと同じく**クロージャ（レキシカルスコープの束縛を関数が記憶する仕組み）**を持ちますが、JSの `let` / `const` はブロックスコープであるため、ループ内でのクロージャ生成も直感的に動作します。\n\n```js\n// Python の def create_counter(): count = 0 ... nonlocal count に相当\nfunction createCounter(initial = 0) {\n  let count = initial; // 外側の実行コンテキストが終了しても、返却された関数が束縛を保持する\n  return {\n    increment(step = 1) {\n      count += step;\n      return count;\n    },\n    current() {\n      return count;\n    },\n  };\n}\n\nconst counter = createCounter(10);\nconsole.log(counter.increment(5)); // 15\nconsole.log(counter.current());    // 15\n```\n\n---\n\n## 1.3 ES Modules（`import`/`export`）とパッケージ管理の仕組み\n\n現代のJavaScript（ブラウザ・Node.js 26 LTS共通）では、**ES Modules（ESM）** が標準のモジュールシステムです。Pythonの `import` と似ていますが、ファイル拡張子やエクスポートの明示方法に違いがあります。\n\n```js\n// math.js (名前付きエクスポートとデフォルトエクスポート)\nexport const PI = 3.14159;\nexport function circleArea(radius) {\n  return PI * radius ** 2;\n}\n\n// main.js (名前付きインポート)\nimport { PI, circleArea } from \"./math.js\";\nconsole.log(circleArea(2));\n```\n\n- **Node.jsでESMを有効にする方法**: プロジェクトの `package.json` に `\"type\": \"module\"` を記述するか、ファイル拡張子を `.mjs` にします。\n- **Pythonとの違い**:\n  - 相対パスには `./` や `../` が必須です（`import { x } from \"math.js\"` と書くと外部パッケージを探しにいきます）。\n  - ESMは静的解析可能な構造を持つため、循環参照の解決やツリーシェイキング（不要コードの削除）がビルド時に行えます。\n  - 動的インポート `const mod = await import(\"./heavy.js\")` を使うと、実行時に遅延読み込みも可能です。\n\n---\n\n## 1.4 シングルスレッドとイベントループ（Python `asyncio` との対比）\n\nPythonの `asyncio` ではイベントループを明示的に起動（`asyncio.run(main())`）しますが、**JavaScriptは言語・実行環境そのものが最初からイベントループ上で動作しています**。\n\n1つのJavaScript実行エージェント（スレッド）には、次の3つの要素があります。\n1. **コールスタック（Call Stack）**: 同期的に実行中の関数フレームが積まれる（LIFO）。\n2. **ヒープ（Heap）**: オブジェクトが確保されるメモリ領域。\n3. **タスクキュー / マイクロタスクキュー（Job Queue）**: 非同期処理の完了後に実行されるコールバックが並ぶ（FIFO）。\n\n```mermaid\nflowchart LR\n    CS[\"1. コールスタック<br/>(同期処理をすべて実行)\"] --> MT[\"2. マイクロタスクキュー<br/>(Promise.then / await の続き)<br/>空になるまで全実行\"]\n    MT --> T[\"3. タスクキュー (マクロタスク)<br/>(setTimeout / I/O / UIイベント)<br/>1つ取り出してコールスタックへ\"]\n    T --> CS\n```\n\n重要なルールは、**「コールスタックが空になると、次のタスク（`setTimeout` 等）に進む前に、マイクロタスクキュー（`Promise` の `.then` や `await` の後続処理）がすべて消化される」** という点です。\n\n```js\nconsole.log(\"1: 同期処理開始\");\n\nsetTimeout(() => {\n  console.log(\"4: setTimeout (タスクキュー)\");\n}, 0);\n\nPromise.resolve().then(() => {\n  console.log(\"3: Promise.then (マイクロタスクキュー)\");\n});\n\nconsole.log(\"2: 同期処理終了\");\n// 出力順: 1 -> 2 -> 3 -> 4\n```\n\n**実務上の鉄則（Never Blocking）**: コールスタックを重い同期計算（例：巨大なJSONの同期パースや無限に近いループ）で長時間占有すると、イベントループが回らず、ブラウザでは画面がフリーズし、Node.jsサーバーでは他のすべてのユーザーのリクエストが停止します。\n\n---\n\n## 1.5 公式資料リンク\n- [MDN: JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide)\n- [MDN: JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)\n- [MDN: JavaScript モジュール](https://developer.mozilla.org/ja/docs/Web/JavaScript/Guide/Modules)\n- [Node.js Learn: Differences between Node.js and the Browser](https://nodejs.org/learn/getting-started/differences-between-nodejs-and-the-browser)\n\n---\n\n## 1.6 理解度確認\n\n### 問題1：実行順序の予測\n次のJavaScriptコードを実行したとき、コンソールに出力される順番を答えてください。\n\n```js\nconsole.log(\"A\");\n\nsetTimeout(() => console.log(\"B\"), 0);\n\nPromise.resolve()\n  .then(() => console.log(\"C\"))\n  .then(() => console.log(\"D\"));\n\nconsole.log(\"E\");\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**: `A` → `E` → `C` → `D` → `B`\n\n**解説**:\n1. まず同期コードがすべて実行され、`A` と `E` が出力されます。この過程で `setTimeout` のコールバック（`B`）が**タスクキュー**に、最初の `.then`（`C`）が**マイクロタスクキュー**に積まれます。\n2. コールスタックが空になると、タスクキューより先にマイクロタスクキューが処理され、`C` が出力されます。\n3. `C` の `.then` が完了すると、連鎖している次の `.then`（`D`）が再びマイクロタスクキューに積まれます。マイクロタスクキューは空になるまで連続して処理されるため、`B` より先に `D` が出力されます。\n4. マイクロタスクキューが空になった後、タスクキューから `B` が取り出されて実行されます。\n\n</details>\n\n### 問題2：Python思考からの修正\n次のコードには、Python経験者が陥りやすいバグが2つ含まれています。問題点を指摘し、安全なコードに修正してください。\n\n```js\nfunction validateItems(items, limit) {\n  if (!items) {\n    return \"アイテムが空です\";\n  }\n  if (limit == \"0\") {\n    return \"上限が0です\";\n  }\n  return \"OK\";\n}\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**問題点**:\n1. `if (!items)` では、`items` が空配列 `[]` の場合に `true`（Truthy）と判定されるため、空配列を弾けません。\n2. `limit == \"0\"` は緩い等価比較（`==`）のため、数値 `0` を渡しても文字列 `\"0\"` と一致してしまいます。\n\n**修正例**:\n```js\nfunction validateItems(items, limit) {\n  if (!Array.isArray(items) || items.length === 0) {\n    return \"アイテムが空です\";\n  }\n  if (limit === 0) {\n    return \"上限が0です\";\n  }\n  return \"OK\";\n}\n```\n\n</details>\n", "html": "<h1>第1章：PythonからJavaScriptへの思考の切り替えと実行モデル</h1>\n<p><strong>対象バージョン</strong>: ECMAScript 2026（第17版） / Node.js 26.15.0 LTS / モダンブラウザ</p>\n<p>Pythonを書いたことがある方がJavaScript（JS）に入門すると、「構文は似ているのに、なぜか挙動が違う」「ブラウザとNode.jsの境界が分かりにくい」と感じる場面が多くあります。本章では、言語仕様と実行環境の切り分けから始め、Pythonとの対比を通じてJavaScriptの設計思想と実行モデルを体系的に理解します。</p>\n<hr />\n<h2>1.1 言語仕様（ECMAScript）と実行環境（ブラウザ / Node.js）の分離</h2>\n<p>Pythonでは通常、言語仕様（Python文法）と標準ライブラリ（<code>os</code>, <code>pathlib</code>, <code>http.server</code> 等）と実行環境（CPython）が1つのセットとして提供されます。しかしJavaScriptの世界では、<strong>「言語そのもの」と「それを動かすホスト環境」が明確に分離</strong>されています。</p>\n<pre><code class=\"language-mermaid\">flowchart TB\n    ECMA[&quot;ECMAScript 2026 言語仕様&lt;br/&gt;(変数・関数・Promise・Map/Set・構文)&quot;]\n    ECMA --&gt; Browser[&quot;ブラウザ環境 (V8 / SpiderMonkey / JavaScriptCore)&lt;br/&gt;+ Web APIs (DOM, Fetch, localStorage, Timer)&quot;]\n    ECMA --&gt; Node[&quot;Node.js 26 LTS (V8 + libuv)&lt;br/&gt;+ Node APIs (node:fs, node:http, process, Fetch)&quot;]\n</code></pre>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">比較項目</th>\n<th style=\"text-align: left;\">Python (CPython)</th>\n<th style=\"text-align: left;\">JavaScript (ブラウザ)</th>\n<th style=\"text-align: left;\">JavaScript (Node.js 26 LTS)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>言語仕様</strong></td>\n<td style=\"text-align: left;\">Python Language Reference</td>\n<td style=\"text-align: left;\">ECMAScript 2026</td>\n<td style=\"text-align: left;\">ECMAScript 2026</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>ファイル操作</strong></td>\n<td style=\"text-align: left;\"><code>open()</code>, <code>pathlib</code></td>\n<td style=\"text-align: left;\">原則不可（セキュリティ制約）</td>\n<td style=\"text-align: left;\"><code>node:fs/promises</code></td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>画面（DOM）操作</strong></td>\n<td style=\"text-align: left;\">なし（サーバー・CLI主体）</td>\n<td style=\"text-align: left;\"><code>document</code>, <code>window</code></td>\n<td style=\"text-align: left;\">なし（<code>document</code> は未定義）</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>HTTP通信</strong></td>\n<td style=\"text-align: left;\"><code>urllib</code>, <code>httpx</code> 等</td>\n<td style=\"text-align: left;\"><code>fetch()</code> (Web API)</td>\n<td style=\"text-align: left;\"><code>fetch()</code> (Undiciベース) / <code>node:http</code></td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>標準モジュール</strong></td>\n<td style=\"text-align: left;\"><code>import math</code></td>\n<td style=\"text-align: left;\">ES Modules (<code>import</code> / <code>export</code>)</td>\n<td style=\"text-align: left;\">ES Modules / CommonJS</td>\n</tr>\n</tbody>\n</table>\n<h3>よくある誤解</h3>\n<ul>\n<li><strong><code>fetch</code> や <code>setTimeout</code> はECMAScriptの文法ではない</strong>: これらはホスト環境（ブラウザやNode.js）が提供するAPIです。一方、<code>Promise</code> や <code>Map</code>、<code>Array.prototype.map</code> はECMAScript言語仕様の一部であるため、どちらの環境でも同じように動作します。</li>\n</ul>\n<hr />\n<h2>1.2 変数・データ型・等値比較・関数とクロージャ（Pythonとの対比）</h2>\n<p>Python経験者が最初に踏みがちな落とし穴を、実務で重要なポイントに絞って比較します。</p>\n<h3>1. 変数宣言：<code>const</code> を基本に、<code>let</code> は再代入が必要なときだけ使う</h3>\n<p>Pythonには「再代入禁止の変数宣言」がありませんが、JavaScriptには <code>const</code> と <code>let</code> があります（古い <code>var</code> は関数スコープであり巻き上げによるバグの原因となるため、現代のコードでは使用しません）。</p>\n<pre><code class=\"language-js\">// ECMAScript 2026\nconst taxRate = 0.1;       // 再代入不可（基本はすべて const）\nlet total = 1000;          // 再代入が必要な場合のみ let\ntotal = total * (1 + taxRate);\n\n// 注意：const は「変数の再束縛」を禁止するだけで、オブジェクトの中身の変更は防がない\nconst user = { name: &quot;Yui&quot;, score: 10 };\nuser.score = 20;           // OK（オブジェクトのプロパティ変更）\n// user = { name: &quot;Ken&quot; }; // TypeError: Assignment to constant variable.\n</code></pre>\n<h3>2. <code>null</code> と <code>undefined</code>、そして厳密等値比較 <code>===</code></h3>\n<p>Pythonの <code>None</code> に相当する「値がない」状態が、JavaScriptには2つあります。\n- <code>undefined</code>: 変数が宣言されたが値が未代入、またはオブジェクトに存在しないプロパティにアクセスしたときの「未定義」。\n- <code>null</code>: 開発者が意図的に「値が空である」ことを示す値。</p>\n<p>さらに重要なのが比較演算子です。<code>==</code> は暗黙の型変換（例：<code>0 == \"\"</code> が <code>true</code>、<code>null == undefined</code> が <code>true</code>）を行うためバグの温床になります。<strong>比較には必ず <code>===</code> と <code>!==</code> を使用します。</strong></p>\n<pre><code class=\"language-js\">console.log(0 == &quot;&quot;);    // true  (危険：型変換が起きる)\nconsole.log(0 === &quot;&quot;);   // false (安全：型も含めて比較)\nconsole.log(null === undefined); // false\n\n// 実務での定石：null と undefined の両方をまとめて弾きたいときだけ != null を使う\nfunction greet(name) {\n  if (name == null) { // name === null || name === undefined と等価\n    return &quot;Hello, Guest&quot;;\n  }\n  return `Hello, ${name}`;\n}\n</code></pre>\n<h3>3. Truthy / Falsy の違い</h3>\n<p>Pythonでは空リスト <code>[]</code> や空辞書 <code>{}</code> は <code>False</code>（Falsy）ですが、<strong>JavaScriptでは空配列 <code>[]</code> も空オブジェクト <code>{}</code> も <code>true</code>（Truthy）</strong> です。配列の空判定に <code>if (items)</code> と書いてしまうと意図せず真になるため、必ず <code>items.length &gt; 0</code> と書きます。</p>\n<pre><code class=\"language-js\">const items = [];\nif (items) {\n  console.log(&quot;JSでは空配列も Truthy としてここが実行される！&quot;);\n}\nif (items.length === 0) {\n  console.log(&quot;配列が空かどうかの正しい判定&quot;);\n}\n</code></pre>\n<h3>4. 関数・アロー関数・クロージャ</h3>\n<p>JavaScriptの関数は第一級オブジェクトであり、アロー関数（<code>=&gt;</code>）がよく使われます。また、Pythonと同じく<strong>クロージャ（レキシカルスコープの束縛を関数が記憶する仕組み）</strong>を持ちますが、JSの <code>let</code> / <code>const</code> はブロックスコープであるため、ループ内でのクロージャ生成も直感的に動作します。</p>\n<pre><code class=\"language-js\">// Python の def create_counter(): count = 0 ... nonlocal count に相当\nfunction createCounter(initial = 0) {\n  let count = initial; // 外側の実行コンテキストが終了しても、返却された関数が束縛を保持する\n  return {\n    increment(step = 1) {\n      count += step;\n      return count;\n    },\n    current() {\n      return count;\n    },\n  };\n}\n\nconst counter = createCounter(10);\nconsole.log(counter.increment(5)); // 15\nconsole.log(counter.current());    // 15\n</code></pre>\n<hr />\n<h2>1.3 ES Modules（<code>import</code>/<code>export</code>）とパッケージ管理の仕組み</h2>\n<p>現代のJavaScript（ブラウザ・Node.js 26 LTS共通）では、<strong>ES Modules（ESM）</strong> が標準のモジュールシステムです。Pythonの <code>import</code> と似ていますが、ファイル拡張子やエクスポートの明示方法に違いがあります。</p>\n<pre><code class=\"language-js\">// math.js (名前付きエクスポートとデフォルトエクスポート)\nexport const PI = 3.14159;\nexport function circleArea(radius) {\n  return PI * radius ** 2;\n}\n\n// main.js (名前付きインポート)\nimport { PI, circleArea } from &quot;./math.js&quot;;\nconsole.log(circleArea(2));\n</code></pre>\n<ul>\n<li><strong>Node.jsでESMを有効にする方法</strong>: プロジェクトの <code>package.json</code> に <code>\"type\": \"module\"</code> を記述するか、ファイル拡張子を <code>.mjs</code> にします。</li>\n<li><strong>Pythonとの違い</strong>:</li>\n<li>相対パスには <code>./</code> や <code>../</code> が必須です（<code>import { x } from \"math.js\"</code> と書くと外部パッケージを探しにいきます）。</li>\n<li>ESMは静的解析可能な構造を持つため、循環参照の解決やツリーシェイキング（不要コードの削除）がビルド時に行えます。</li>\n<li>動的インポート <code>const mod = await import(\"./heavy.js\")</code> を使うと、実行時に遅延読み込みも可能です。</li>\n</ul>\n<hr />\n<h2>1.4 シングルスレッドとイベントループ（Python <code>asyncio</code> との対比）</h2>\n<p>Pythonの <code>asyncio</code> ではイベントループを明示的に起動（<code>asyncio.run(main())</code>）しますが、<strong>JavaScriptは言語・実行環境そのものが最初からイベントループ上で動作しています</strong>。</p>\n<p>1つのJavaScript実行エージェント（スレッド）には、次の3つの要素があります。\n1. <strong>コールスタック（Call Stack）</strong>: 同期的に実行中の関数フレームが積まれる（LIFO）。\n2. <strong>ヒープ（Heap）</strong>: オブジェクトが確保されるメモリ領域。\n3. <strong>タスクキュー / マイクロタスクキュー（Job Queue）</strong>: 非同期処理の完了後に実行されるコールバックが並ぶ（FIFO）。</p>\n<pre><code class=\"language-mermaid\">flowchart LR\n    CS[&quot;1. コールスタック&lt;br/&gt;(同期処理をすべて実行)&quot;] --&gt; MT[&quot;2. マイクロタスクキュー&lt;br/&gt;(Promise.then / await の続き)&lt;br/&gt;空になるまで全実行&quot;]\n    MT --&gt; T[&quot;3. タスクキュー (マクロタスク)&lt;br/&gt;(setTimeout / I/O / UIイベント)&lt;br/&gt;1つ取り出してコールスタックへ&quot;]\n    T --&gt; CS\n</code></pre>\n<p>重要なルールは、<strong>「コールスタックが空になると、次のタスク（<code>setTimeout</code> 等）に進む前に、マイクロタスクキュー（<code>Promise</code> の <code>.then</code> や <code>await</code> の後続処理）がすべて消化される」</strong> という点です。</p>\n<pre><code class=\"language-js\">console.log(&quot;1: 同期処理開始&quot;);\n\nsetTimeout(() =&gt; {\n  console.log(&quot;4: setTimeout (タスクキュー)&quot;);\n}, 0);\n\nPromise.resolve().then(() =&gt; {\n  console.log(&quot;3: Promise.then (マイクロタスクキュー)&quot;);\n});\n\nconsole.log(&quot;2: 同期処理終了&quot;);\n// 出力順: 1 -&gt; 2 -&gt; 3 -&gt; 4\n</code></pre>\n<p><strong>実務上の鉄則（Never Blocking）</strong>: コールスタックを重い同期計算（例：巨大なJSONの同期パースや無限に近いループ）で長時間占有すると、イベントループが回らず、ブラウザでは画面がフリーズし、Node.jsサーバーでは他のすべてのユーザーのリクエストが停止します。</p>\n<hr />\n<h2>1.5 公式資料リンク</h2>\n<ul>\n<li><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide\">MDN: JavaScript Guide</a></li>\n<li><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model\">MDN: JavaScript execution model</a></li>\n<li><a href=\"https://developer.mozilla.org/ja/docs/Web/JavaScript/Guide/Modules\">MDN: JavaScript モジュール</a></li>\n<li><a href=\"https://nodejs.org/learn/getting-started/differences-between-nodejs-and-the-browser\">Node.js Learn: Differences between Node.js and the Browser</a></li>\n</ul>\n<hr />\n<h2>1.6 理解度確認</h2>\n<h3>問題1：実行順序の予測</h3>\n<p>次のJavaScriptコードを実行したとき、コンソールに出力される順番を答えてください。</p>\n<pre><code class=\"language-js\">console.log(&quot;A&quot;);\n\nsetTimeout(() =&gt; console.log(&quot;B&quot;), 0);\n\nPromise.resolve()\n  .then(() =&gt; console.log(&quot;C&quot;))\n  .then(() =&gt; console.log(&quot;D&quot;));\n\nconsole.log(&quot;E&quot;);\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**: `A` → `E` → `C` → `D` → `B`\n\n**解説**:\n1. まず同期コードがすべて実行され、`A` と `E` が出力されます。この過程で `setTimeout` のコールバック（`B`）が**タスクキュー**に、最初の `.then`（`C`）が**マイクロタスクキュー**に積まれます。\n2. コールスタックが空になると、タスクキューより先にマイクロタスクキューが処理され、`C` が出力されます。\n3. `C` の `.then` が完了すると、連鎖している次の `.then`（`D`）が再びマイクロタスクキューに積まれます。マイクロタスクキューは空になるまで連続して処理されるため、`B` より先に `D` が出力されます。\n4. マイクロタスクキューが空になった後、タスクキューから `B` が取り出されて実行されます。\n\n</details>\n\n<h3>問題2：Python思考からの修正</h3>\n<p>次のコードには、Python経験者が陥りやすいバグが2つ含まれています。問題点を指摘し、安全なコードに修正してください。</p>\n<pre><code class=\"language-js\">function validateItems(items, limit) {\n  if (!items) {\n    return &quot;アイテムが空です&quot;;\n  }\n  if (limit == &quot;0&quot;) {\n    return &quot;上限が0です&quot;;\n  }\n  return &quot;OK&quot;;\n}\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**問題点**:\n1. `if (!items)` では、`items` が空配列 `[]` の場合に `true`（Truthy）と判定されるため、空配列を弾けません。\n2. `limit == \"0\"` は緩い等価比較（`==`）のため、数値 `0` を渡しても文字列 `\"0\"` と一致してしまいます。\n\n**修正例**:\n\n<pre><code class=\"language-js\">function validateItems(items, limit) {\n  if (!Array.isArray(items) || items.length === 0) {\n    return &quot;アイテムが空です&quot;;\n  }\n  if (limit === 0) {\n    return &quot;上限が0です&quot;;\n  }\n  return &quot;OK&quot;;\n}\n</code></pre>\n\n\n</details>"}, {"id": "ch2", "number": 2, "title": "第2章：非同期JavaScriptとWeb標準APIの基礎", "sections": [{"id": "ch2-sec1", "title": "2.1 `Promise` と `async`/`await` の動作原理・並列実行"}, {"id": "ch2-sec2", "title": "2.2 Fetch APIによるHTTP通信とエラー境界"}, {"id": "ch2-sec3", "title": "2.3 ブラウザDOM操作とイベント駆動UIの基本"}, {"id": "ch2-sec4", "title": "2.4 公式資料リンク"}, {"id": "ch2-sec5", "title": "2.5 理解度確認"}], "markdown": "# 第2章：非同期JavaScriptとWeb標準APIの基礎\n\n**対象バージョン**: ECMAScript 2026 / Fetch API（WHATWG Fetch）/ DOM Living Standard\n\nWebアプリケーションは、サーバーとの通信（HTTPリクエスト）やユーザーのクリック操作など、完了までに時間がかかる非同期イベントの連続で成り立っています。本章では、非同期処理の中核である `Promise` と `async`/`await`、標準HTTPクライアントである `fetch()`、そしてブラウザ画面を制御するDOM操作の基本を学びます。\n\n---\n\n## 2.1 `Promise` と `async`/`await` の動作原理・並列実行\n\n`Promise` は「将来完了する非同期処理の結果（成功値または失敗理由）を表すプレースホルダーオブジェクト」です。内部的に次の3つの状態を持ち、一度 `Fulfilled` または `Rejected` になると状態は二度と変わりません。\n\n```mermaid\nstateDiagram-v2\n    [*] --> Pending: Promise生成\n    Pending --> Fulfilled: resolve(value)\n    Pending --> Rejected: reject(reason)\n```\n\n`async`/`await` は `Promise` を同期コードのような見た目で書ける構文糖衣（シンタックスシュガー）です。`async` 関数は**必ず `Promise` を返します**。\n\n### よくある間違い：独立した処理を直列に `await` してしまう\nPythonの `asyncio` と同様、互いに依存しない2つの通信を順番に `await` すると、待ち時間が足し算になってしまいます。並列実行には `Promise.all` または `Promise.allSettled` を使います。\n\n```js\n// 悪い例：直列実行（合計時間がかかる）\nasync function loadDashboardSlow() {\n  const user = await fetchUser();   // 200ms\n  const posts = await fetchPosts(); // 300ms -> 合計 500ms\n  return { user, posts };\n}\n\n// 良い例：Promise.all による並列実行（最長の300ms程度で完了）\nasync function loadDashboardFast() {\n  const [user, posts] = await Promise.all([\n    fetchUser(),\n    fetchPosts(),\n  ]);\n  return { user, posts };\n}\n\n// 一部が失敗しても他の結果を使いたい場合は Promise.allSettled を使う\nasync function loadWithFallback() {\n  const results = await Promise.allSettled([fetchUser(), fetchPosts()]);\n  for (const res of results) {\n    if (res.status === \"fulfilled\") {\n      console.log(\"成功:\", res.value);\n    } else {\n      console.warn(\"失敗:\", res.reason);\n    }\n  }\n}\n```\n\n---\n\n## 2.2 Fetch APIによるHTTP通信とエラー境界\n\n`fetch()` はブラウザとNode.js 26 LTSの両方で標準利用できるPromiseベースのHTTP通信APIです。\n\n### 最重要の注意点：`fetch()` は HTTP 404 / 500 で reject しない\n`fetch()` のPromiseがreject（`catch` ブロックに落ちる）のは、**ネットワーク切断やDNS解決失敗など、通信自体ができなかったときだけ**です。サーバーが `404 Not Found` や `500 Internal Server Error` を返した場合、通信自体は成功しているため Promise は Fulfilled になります。\n\nそのため、**必ず `response.ok`（ステータスコードが200〜299）を確認する**のが鉄則です。また、実務では無限待ちを防ぐため `AbortSignal.timeout()` を併用します。\n\n```js\n// Node.js 26 LTS / モダンブラウザ共通で動作する安全な fetch ラッパー\nasync function fetchJson(url, timeoutMs = 5000) {\n  const response = await fetch(url, {\n    headers: { Accept: \"application/json\" },\n    signal: AbortSignal.timeout(timeoutMs), // 指定ミリ秒で自動タイムアウト\n  });\n\n  if (!response.ok) {\n    throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);\n  }\n\n  // response.json() 自体も非同期（ストリーム読み取り）のため await が必要\n  return await response.json();\n}\n```\n\n### POSTリクエスト（JSON送信）の書き方\n```js\nasync function createTask(title) {\n  const response = await fetch(\"/api/tasks\", {\n    method: \"POST\",\n    headers: {\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({ title }), // オブジェクトを必ずJSON文字列に変換する\n  });\n\n  if (!response.ok) {\n    throw new Error(`登録失敗: ${response.status}`);\n  }\n  return await response.json();\n}\n```\n\n---\n\n## 2.3 ブラウザDOM操作とイベント駆動UIの基本\n\nブラウザ上で動作するJavaScriptは、`document` オブジェクトを通じてHTML要素（DOMツリー）を取得・変更し、ユーザーの操作（クリックやフォーム送信）に応じて画面を書き換えます。\n\n### セキュリティ上の鉄則：`innerHTML` ではなく `textContent` を使う\n外部データやユーザー入力を画面に表示するとき、`element.innerHTML = userInput` と書くと `<script>` や `<img onerror=...>` が解釈され、**XSS（クロスサイトスクリプティング）脆弱性**になります。テキストを表示するときは必ず `textContent` を使い、要素を組み立てるときは `document.createElement` を使用します。\n\n```js\n// ブラウザ環境で動作する安全なリスト描画例\nconst form = document.querySelector(\"#task-form\");\nconst input = document.querySelector(\"#task-input\");\nconst list = document.querySelector(\"#task-list\");\n\nform?.addEventListener(\"submit\", (event) => {\n  // フォーム送信によるページ全体のリロードを防止する\n  event.preventDefault();\n\n  const title = input.value.trim();\n  if (title.length === 0) return;\n\n  const li = document.createElement(\"li\");\n  li.textContent = title; // HTMLとして解釈されず安全にテキスト表示される\n  list.append(li);\n\n  input.value = \"\";\n});\n```\n\n---\n\n## 2.4 公式資料リンク\n- [MDN: 非同期 JavaScript](https://developer.mozilla.org/ja/docs/Learn_web_development/Extensions/Async_JS)\n- [MDN: Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)\n- [MDN: DOM scripting introduction](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting)\n\n---\n\n## 2.5 理解度確認\n\n### 問題1：Fetch APIのバグ修正\n次のコードは、APIからユーザー情報を取得しようとしていますが、実務上2つの重大な欠陥があります。問題点を挙げて修正してください。\n\n```js\nasync function getUser(id) {\n  try {\n    const res = await fetch(`https://api.example.com/users/${id}`);\n    return res.json();\n  } catch (err) {\n    console.error(\"取得に失敗しました\", err);\n    return null;\n  }\n}\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**問題点**:\n1. `res.ok` をチェックしていないため、404や500エラーが返ってきても `res.json()` を実行してしまい、エラーページ（HTML等）のパース失敗や不正なエラーオブジェクトの返却につながります。\n2. タイムアウト設定（`AbortSignal.timeout`）がないため、サーバー応答が返らない場合に永遠に待ち続ける可能性があります。\n（※なお、`return await res.json()` にすることで、`res.json()` が失敗した場合も確実にこの関数の `try/catch` 内で捕捉できるようになります）\n\n**修正例**:\n```js\nasync function getUser(id) {\n  try {\n    const res = await fetch(`https://api.example.com/users/${id}`, {\n      signal: AbortSignal.timeout(5000),\n    });\n    if (!res.ok) {\n      throw new Error(`HTTP ${res.status}`);\n    }\n    return await res.json();\n  } catch (err) {\n    console.error(\"取得に失敗しました\", err);\n    return null;\n  }\n}\n```\n\n</details>\n\n### 問題2：DOM操作のセキュリティ\nユーザー名 `username` を `<div id=\"welcome\"></div>` に表示する際、`welcome.innerHTML = \"ようこそ、\" + username + \"さん\"` と書くべきでない理由と、正しい書き方を答えてください。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**理由**: `username` に `<img src=x onerror=alert(1)>` のような悪意あるHTML文字列が含まれていた場合、`innerHTML` はそれをHTMLタグとして解釈・実行してしまい、XSS（クロスサイトスクリプティング）攻撃を受けるためです。\n\n**正しい書き方**:\n```js\nconst welcome = document.querySelector(\"#welcome\");\nif (welcome) {\n  welcome.textContent = `ようこそ、${username}さん`;\n}\n```\n\n</details>\n", "html": "<h1>第2章：非同期JavaScriptとWeb標準APIの基礎</h1>\n<p><strong>対象バージョン</strong>: ECMAScript 2026 / Fetch API（WHATWG Fetch）/ DOM Living Standard</p>\n<p>Webアプリケーションは、サーバーとの通信（HTTPリクエスト）やユーザーのクリック操作など、完了までに時間がかかる非同期イベントの連続で成り立っています。本章では、非同期処理の中核である <code>Promise</code> と <code>async</code>/<code>await</code>、標準HTTPクライアントである <code>fetch()</code>、そしてブラウザ画面を制御するDOM操作の基本を学びます。</p>\n<hr />\n<h2>2.1 <code>Promise</code> と <code>async</code>/<code>await</code> の動作原理・並列実行</h2>\n<p><code>Promise</code> は「将来完了する非同期処理の結果（成功値または失敗理由）を表すプレースホルダーオブジェクト」です。内部的に次の3つの状態を持ち、一度 <code>Fulfilled</code> または <code>Rejected</code> になると状態は二度と変わりません。</p>\n<pre><code class=\"language-mermaid\">stateDiagram-v2\n    [*] --&gt; Pending: Promise生成\n    Pending --&gt; Fulfilled: resolve(value)\n    Pending --&gt; Rejected: reject(reason)\n</code></pre>\n<p><code>async</code>/<code>await</code> は <code>Promise</code> を同期コードのような見た目で書ける構文糖衣（シンタックスシュガー）です。<code>async</code> 関数は<strong>必ず <code>Promise</code> を返します</strong>。</p>\n<h3>よくある間違い：独立した処理を直列に <code>await</code> してしまう</h3>\n<p>Pythonの <code>asyncio</code> と同様、互いに依存しない2つの通信を順番に <code>await</code> すると、待ち時間が足し算になってしまいます。並列実行には <code>Promise.all</code> または <code>Promise.allSettled</code> を使います。</p>\n<pre><code class=\"language-js\">// 悪い例：直列実行（合計時間がかかる）\nasync function loadDashboardSlow() {\n  const user = await fetchUser();   // 200ms\n  const posts = await fetchPosts(); // 300ms -&gt; 合計 500ms\n  return { user, posts };\n}\n\n// 良い例：Promise.all による並列実行（最長の300ms程度で完了）\nasync function loadDashboardFast() {\n  const [user, posts] = await Promise.all([\n    fetchUser(),\n    fetchPosts(),\n  ]);\n  return { user, posts };\n}\n\n// 一部が失敗しても他の結果を使いたい場合は Promise.allSettled を使う\nasync function loadWithFallback() {\n  const results = await Promise.allSettled([fetchUser(), fetchPosts()]);\n  for (const res of results) {\n    if (res.status === &quot;fulfilled&quot;) {\n      console.log(&quot;成功:&quot;, res.value);\n    } else {\n      console.warn(&quot;失敗:&quot;, res.reason);\n    }\n  }\n}\n</code></pre>\n<hr />\n<h2>2.2 Fetch APIによるHTTP通信とエラー境界</h2>\n<p><code>fetch()</code> はブラウザとNode.js 26 LTSの両方で標準利用できるPromiseベースのHTTP通信APIです。</p>\n<h3>最重要の注意点：<code>fetch()</code> は HTTP 404 / 500 で reject しない</h3>\n<p><code>fetch()</code> のPromiseがreject（<code>catch</code> ブロックに落ちる）のは、<strong>ネットワーク切断やDNS解決失敗など、通信自体ができなかったときだけ</strong>です。サーバーが <code>404 Not Found</code> や <code>500 Internal Server Error</code> を返した場合、通信自体は成功しているため Promise は Fulfilled になります。</p>\n<p>そのため、<strong>必ず <code>response.ok</code>（ステータスコードが200〜299）を確認する</strong>のが鉄則です。また、実務では無限待ちを防ぐため <code>AbortSignal.timeout()</code> を併用します。</p>\n<pre><code class=\"language-js\">// Node.js 26 LTS / モダンブラウザ共通で動作する安全な fetch ラッパー\nasync function fetchJson(url, timeoutMs = 5000) {\n  const response = await fetch(url, {\n    headers: { Accept: &quot;application/json&quot; },\n    signal: AbortSignal.timeout(timeoutMs), // 指定ミリ秒で自動タイムアウト\n  });\n\n  if (!response.ok) {\n    throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);\n  }\n\n  // response.json() 自体も非同期（ストリーム読み取り）のため await が必要\n  return await response.json();\n}\n</code></pre>\n<h3>POSTリクエスト（JSON送信）の書き方</h3>\n<pre><code class=\"language-js\">async function createTask(title) {\n  const response = await fetch(&quot;/api/tasks&quot;, {\n    method: &quot;POST&quot;,\n    headers: {\n      &quot;Content-Type&quot;: &quot;application/json&quot;,\n    },\n    body: JSON.stringify({ title }), // オブジェクトを必ずJSON文字列に変換する\n  });\n\n  if (!response.ok) {\n    throw new Error(`登録失敗: ${response.status}`);\n  }\n  return await response.json();\n}\n</code></pre>\n<hr />\n<h2>2.3 ブラウザDOM操作とイベント駆動UIの基本</h2>\n<p>ブラウザ上で動作するJavaScriptは、<code>document</code> オブジェクトを通じてHTML要素（DOMツリー）を取得・変更し、ユーザーの操作（クリックやフォーム送信）に応じて画面を書き換えます。</p>\n<h3>セキュリティ上の鉄則：<code>innerHTML</code> ではなく <code>textContent</code> を使う</h3>\n<p>外部データやユーザー入力を画面に表示するとき、<code>element.innerHTML = userInput</code> と書くと <code>&lt;script&gt;</code> や <code>&lt;img onerror=...&gt;</code> が解釈され、<strong>XSS（クロスサイトスクリプティング）脆弱性</strong>になります。テキストを表示するときは必ず <code>textContent</code> を使い、要素を組み立てるときは <code>document.createElement</code> を使用します。</p>\n<pre><code class=\"language-js\">// ブラウザ環境で動作する安全なリスト描画例\nconst form = document.querySelector(&quot;#task-form&quot;);\nconst input = document.querySelector(&quot;#task-input&quot;);\nconst list = document.querySelector(&quot;#task-list&quot;);\n\nform?.addEventListener(&quot;submit&quot;, (event) =&gt; {\n  // フォーム送信によるページ全体のリロードを防止する\n  event.preventDefault();\n\n  const title = input.value.trim();\n  if (title.length === 0) return;\n\n  const li = document.createElement(&quot;li&quot;);\n  li.textContent = title; // HTMLとして解釈されず安全にテキスト表示される\n  list.append(li);\n\n  input.value = &quot;&quot;;\n});\n</code></pre>\n<hr />\n<h2>2.4 公式資料リンク</h2>\n<ul>\n<li><a href=\"https://developer.mozilla.org/ja/docs/Learn_web_development/Extensions/Async_JS\">MDN: 非同期 JavaScript</a></li>\n<li><a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch\">MDN: Using the Fetch API</a></li>\n<li><a href=\"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting\">MDN: DOM scripting introduction</a></li>\n</ul>\n<hr />\n<h2>2.5 理解度確認</h2>\n<h3>問題1：Fetch APIのバグ修正</h3>\n<p>次のコードは、APIからユーザー情報を取得しようとしていますが、実務上2つの重大な欠陥があります。問題点を挙げて修正してください。</p>\n<pre><code class=\"language-js\">async function getUser(id) {\n  try {\n    const res = await fetch(`https://api.example.com/users/${id}`);\n    return res.json();\n  } catch (err) {\n    console.error(&quot;取得に失敗しました&quot;, err);\n    return null;\n  }\n}\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**問題点**:\n1. `res.ok` をチェックしていないため、404や500エラーが返ってきても `res.json()` を実行してしまい、エラーページ（HTML等）のパース失敗や不正なエラーオブジェクトの返却につながります。\n2. タイムアウト設定（`AbortSignal.timeout`）がないため、サーバー応答が返らない場合に永遠に待ち続ける可能性があります。\n（※なお、`return await res.json()` にすることで、`res.json()` が失敗した場合も確実にこの関数の `try/catch` 内で捕捉できるようになります）\n\n**修正例**:\n\n<pre><code class=\"language-js\">async function getUser(id) {\n  try {\n    const res = await fetch(`https://api.example.com/users/${id}`, {\n      signal: AbortSignal.timeout(5000),\n    });\n    if (!res.ok) {\n      throw new Error(`HTTP ${res.status}`);\n    }\n    return await res.json();\n  } catch (err) {\n    console.error(&quot;取得に失敗しました&quot;, err);\n    return null;\n  }\n}\n</code></pre>\n\n\n</details>\n\n<h3>問題2：DOM操作のセキュリティ</h3>\n<p>ユーザー名 <code>username</code> を <code>&lt;div id=\"welcome\"&gt;&lt;/div&gt;</code> に表示する際、<code>welcome.innerHTML = \"ようこそ、\" + username + \"さん\"</code> と書くべきでない理由と、正しい書き方を答えてください。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**理由**: `username` に `<img src=x onerror=alert(1)>` のような悪意あるHTML文字列が含まれていた場合、`innerHTML` はそれをHTMLタグとして解釈・実行してしまい、XSS（クロスサイトスクリプティング）攻撃を受けるためです。\n\n**正しい書き方**:\n\n<pre><code class=\"language-js\">const welcome = document.querySelector(&quot;#welcome&quot;);\nif (welcome) {\n  welcome.textContent = `ようこそ、${username}さん`;\n}\n</code></pre>\n\n\n</details>"}, {"id": "ch3", "number": 3, "title": "第3章：TypeScriptの型システム基礎と tsconfig.json", "sections": [{"id": "ch3-sec1", "title": "3.1 なぜTypeScriptを使うのか（型消去と構造的部分型）"}, {"id": "ch3-sec2", "title": "3.2 基本型・リテラル型・ユニオン型と `any` vs `unknown`"}, {"id": "ch3-sec3", "title": "3.3 型の絞り込み（Narrowing）と判別可能なユニオン型"}, {"id": "ch3-sec4", "title": "3.4 `tsconfig.json` 厳格設定とTypeScript 6.0の重要仕様"}, {"id": "ch3-sec5", "title": "3.5 公式資料リンク"}, {"id": "ch3-sec6", "title": "3.6 理解度確認"}], "markdown": "# 第3章：TypeScriptの型システム基礎と `tsconfig.json`\n\n**対象バージョン**: TypeScript 6.0\n\nPython 3.10以降で型ヒント（`def greet(name: str) -> str:`）を書いたことがある方は、TypeScriptの構文にすぐ馴染めます。しかし、**TypeScriptとPythonの型ヒントには「実行時の扱い」と「型の互換性ルール」に決定的な違い**があります。本章では、その違いを正確に理解し、バグをコンパイル時に食い止める基礎を身につけます。\n\n---\n\n## 3.1 なぜTypeScriptを使うのか（型消去と構造的部分型）\n\n### 1. 型消去（Type Erasure）\nTypeScriptは「静的型チェックを行うJavaScriptのスーパーセット」です。コンパイル（またはNode.jsの型ストリッピング）を行うと、**すべての型注釈・`interface`・`type` エイリアスは完全に消去され、純粋なJavaScriptになります**。\nつまり、実行時には `typeof` 以外の「TypeScriptの型情報」は一切残りません（第6章で学ぶZodが必要な理由がここにあります）。\n\n### 2. 構造的部分型（Structural Subtyping）\nPythonのクラス型チェック（主に公称的型付け：同じクラスまたは継承関係にあるか）と異なり、TypeScriptは**「持っているプロパティの形（構造）が一致すれば同じ型として扱う」**（ダックタイピングを静的に検査する仕組み）を採用しています。\n\n```ts\n// TypeScript 6.0\ninterface Point2D {\n  x: number;\n  y: number;\n}\n\nfunction logPoint(p: Point2D): void {\n  console.log(`(${p.x}, ${p.y})`);\n}\n\n// Point2D を明示的に継承・実装していなくても、x と y があれば渡せる\nconst point3D = { x: 10, y: 20, z: 30 };\nlogPoint(point3D); // OK!\n```\n\n---\n\n## 3.2 基本型・リテラル型・ユニオン型と `any` vs `unknown`\n\n### 基本型とリテラル型・ユニオン型\n文字列や数値だけでなく、**特定の値そのものを型にするリテラル型**と、**「AまたはB」を表すユニオン型（`|`）**を組み合わせるのがTypeScriptの真骨頂です。\n\n```ts\n// プリミティブ型\nconst userName: string = \"Yui\";\nconst retryCount: number = 3;\nconst isActive: boolean = true;\n\n// リテラル型 + ユニオン型（Pythonの Literal[\"pending\", \"done\"] に相当）\ntype TaskStatus = \"todo\" | \"doing\" | \"done\";\n\nfunction updateStatus(id: number, status: TaskStatus): void {\n  console.log(id, status);\n}\nupdateStatus(1, \"doing\"); // OK\n// updateStatus(1, \"finished\"); // コンパイルエラー！タイポを即座に検出\n```\n\n### 絶対に混同してはいけない：`any` vs `unknown`\n- **`any`（型チェックの放棄）**: どんなプロパティアクセスも関数呼び出しもコンパイルエラーにならなくなります。`any` を1か所に書くと周囲の型安全が連鎖的に崩壊するため、原則禁止です。\n- **`unknown`（型安全な「何でも入りうる値」）**: 外部からの入力や `JSON.parse()` の結果など、型が未確定な値に使います。`unknown` 型の値は、**型を絞り込む（Narrowingする）までメソッド呼び出しやプロパティアクセスが禁止**されます。\n\n```ts\nfunction parseUnsafe(raw: string): any {\n  return JSON.parse(raw);\n}\nconst a = parseUnsafe('{\"name\":\"Yui\"}');\n// a.nonExistentMethod(); // エラーが出ない！実行時にクラッシュする\n\nfunction parseSafe(raw: string): unknown {\n  return JSON.parse(raw);\n}\nconst b = parseSafe('{\"name\":\"Yui\"}');\n// b.toUpperCase(); // コンパイルエラー: 'b' is of type 'unknown'.\n```\n\n---\n\n## 3.3 型の絞り込み（Narrowing）と判別可能なユニオン型\n\nTypeScriptコンパイラは `if` 文や `switch` 文の制御フローを解析し、分岐内で変数の型を自動的に狭めます（Narrowing）。\n\n### 基本的なNarrowing（`typeof` / `in` / `!= null`）\n```ts\nfunction formatInput(input: string | number | null): string {\n  if (input == null) {\n    return \"(空)\";\n  }\n  if (typeof input === \"string\") {\n    // このブロック内では input は string 型として扱われる\n    return input.trim().toUpperCase();\n  }\n  // ここでは input は自動的に number 型に絞り込まれる\n  return input.toFixed(2);\n}\n```\n\n### 実務の最重要パターン：判別可能なユニオン型（Discriminated Unions）\n共通のリテラル型プロパティ（タグ、例：`status` や `kind`）を持たせることで、`switch` 文だけで安全にすべてのケースを分岐できます。さらに `never` 型を使った**網羅性チェック（Exhaustiveness Checking）**を入れると、将来新しい状態を追加したときの分岐漏れをコンパイルエラーにできます。\n\n```ts\ntype ApiResult =\n  | { status: \"loading\" }\n  | { status: \"success\"; data: string[] }\n  | { status: \"error\"; message: string };\n\nfunction renderResult(result: ApiResult): string {\n  switch (result.status) {\n    case \"loading\":\n      return \"読み込み中...\";\n    case \"success\":\n      // result は { status: \"success\"; data: string[] } に絞り込まれる\n      return `件数: ${result.data.length}`;\n    case \"error\":\n      // result は { status: \"error\"; message: string } に絞り込まれる\n      return `エラー: ${result.message}`;\n    default: {\n      // すべてのケースを処理していれば result は never 型になる\n      const _exhaustive: never = result;\n      return _exhaustive;\n    }\n  }\n}\n```\n\n---\n\n## 3.4 `tsconfig.json` 厳格設定とTypeScript 6.0の重要仕様\n\nTypeScriptの型安全は `tsconfig.json` の設定に大きく依存します。特に `\"strict\": true` は必須です（`noImplicitAny` や `strictNullChecks` などが一括で有効になります）。\n\nさらに **TypeScript 6.0** では、パフォーマンスと将来（TypeScript 7.0ネイティブ移植）への移行を見据えてデフォルト値が変更されています。Node.js 26 LTSプロジェクトで推奨される `tsconfig.json` は次の通りです。\n\n```json\n{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"exactOptionalPropertyTypes\": true,\n    \"target\": \"es2025\",\n    \"module\": \"nodenext\",\n    \"types\": [\"node\"],\n    \"verbatimModuleSyntax\": true,\n    \"erasableSyntaxOnly\": true,\n    \"rewriteRelativeImportExtensions\": true,\n    \"noEmit\": true\n  }\n}\n```\n\n### TypeScript 6.0 および実務で押さえるべき設定ポイント\n1. **`types: [\"node\"]` の明示（TS 6.0の重要な変更）**: TS 6.0から `types` のデフォルトが空配列 `[]` になりました（以前は `node_modules/@types` 配下をすべて自動読み込みしていたためビルドが遅くなっていました）。Node.jsのAPIを使う場合は `\"types\": [\"node\"]` を明示します。\n2. **`noUncheckedIndexedAccess: true`**: 配列アクセス `arr[0]` や辞書アクセス `obj[key]` の型に自動的に `| undefined` を付与し、範囲外アクセスによる実行時エラーを防ぎます。\n3. **`verbatimModuleSyntax` と `erasableSyntaxOnly`**: 型だけのインポートには `import type` を強制し、Node.js 26のネイティブ型ストリッピングでそのまま実行できる構文のみを許可します。\n\n---\n\n## 3.5 公式資料リンク\n- [TypeScript Handbook: Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html)\n- [TypeScript Handbook: Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)\n- [TypeScript TSConfig Reference](https://www.typescriptlang.org/tsconfig/)\n- [TypeScript 6.0 Release Notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html)\n\n---\n\n## 3.6 理解度確認\n\n### 問題1：型の絞り込みと `unknown`\n次のコードにはコンパイルエラーが発生します。`any` を使わずに安全に動作するよう修正してください。\n\n```ts\nfunction printUpper(value: unknown): void {\n  console.log(value.toUpperCase());\n}\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答例**:\n```ts\nfunction printUpper(value: unknown): void {\n  if (typeof value === \"string\") {\n    console.log(value.toUpperCase());\n  } else {\n    console.log(\"文字列ではありません\");\n  }\n}\n```\n**解説**: `unknown` 型のままではプロパティやメソッドにアクセスできません。`typeof value === \"string\"` によって `string` 型へNarrowingすることで、安全に `.toUpperCase()` を呼べるようになります。\n\n</details>\n\n### 問題2：Discriminated Union の網羅性チェック\n第3.3節の `ApiResult` に `{ status: \"idle\" }` を追加したとき、`renderResult` の `switch` 文で何が起こるか説明してください。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n`default` 節にある `const _exhaustive: never = result;` の行で **コンパイルエラー**（`Type '{ status: \"idle\" }' is not assignable to type 'never'`）が発生します。これにより、新しい状態の画面表示処理（`case \"idle\":`）の書き忘れをリリース前に確実に検知できます。\n\n</details>\n", "html": "<h1>第3章：TypeScriptの型システム基礎と <code>tsconfig.json</code></h1>\n<p><strong>対象バージョン</strong>: TypeScript 6.0</p>\n<p>Python 3.10以降で型ヒント（<code>def greet(name: str) -&gt; str:</code>）を書いたことがある方は、TypeScriptの構文にすぐ馴染めます。しかし、<strong>TypeScriptとPythonの型ヒントには「実行時の扱い」と「型の互換性ルール」に決定的な違い</strong>があります。本章では、その違いを正確に理解し、バグをコンパイル時に食い止める基礎を身につけます。</p>\n<hr />\n<h2>3.1 なぜTypeScriptを使うのか（型消去と構造的部分型）</h2>\n<h3>1. 型消去（Type Erasure）</h3>\n<p>TypeScriptは「静的型チェックを行うJavaScriptのスーパーセット」です。コンパイル（またはNode.jsの型ストリッピング）を行うと、<strong>すべての型注釈・<code>interface</code>・<code>type</code> エイリアスは完全に消去され、純粋なJavaScriptになります</strong>。\nつまり、実行時には <code>typeof</code> 以外の「TypeScriptの型情報」は一切残りません（第6章で学ぶZodが必要な理由がここにあります）。</p>\n<h3>2. 構造的部分型（Structural Subtyping）</h3>\n<p>Pythonのクラス型チェック（主に公称的型付け：同じクラスまたは継承関係にあるか）と異なり、TypeScriptは<strong>「持っているプロパティの形（構造）が一致すれば同じ型として扱う」</strong>（ダックタイピングを静的に検査する仕組み）を採用しています。</p>\n<pre><code class=\"language-ts\">// TypeScript 6.0\ninterface Point2D {\n  x: number;\n  y: number;\n}\n\nfunction logPoint(p: Point2D): void {\n  console.log(`(${p.x}, ${p.y})`);\n}\n\n// Point2D を明示的に継承・実装していなくても、x と y があれば渡せる\nconst point3D = { x: 10, y: 20, z: 30 };\nlogPoint(point3D); // OK!\n</code></pre>\n<hr />\n<h2>3.2 基本型・リテラル型・ユニオン型と <code>any</code> vs <code>unknown</code></h2>\n<h3>基本型とリテラル型・ユニオン型</h3>\n<p>文字列や数値だけでなく、<strong>特定の値そのものを型にするリテラル型</strong>と、<strong>「AまたはB」を表すユニオン型（<code>|</code>）</strong>を組み合わせるのがTypeScriptの真骨頂です。</p>\n<pre><code class=\"language-ts\">// プリミティブ型\nconst userName: string = &quot;Yui&quot;;\nconst retryCount: number = 3;\nconst isActive: boolean = true;\n\n// リテラル型 + ユニオン型（Pythonの Literal[&quot;pending&quot;, &quot;done&quot;] に相当）\ntype TaskStatus = &quot;todo&quot; | &quot;doing&quot; | &quot;done&quot;;\n\nfunction updateStatus(id: number, status: TaskStatus): void {\n  console.log(id, status);\n}\nupdateStatus(1, &quot;doing&quot;); // OK\n// updateStatus(1, &quot;finished&quot;); // コンパイルエラー！タイポを即座に検出\n</code></pre>\n<h3>絶対に混同してはいけない：<code>any</code> vs <code>unknown</code></h3>\n<ul>\n<li><strong><code>any</code>（型チェックの放棄）</strong>: どんなプロパティアクセスも関数呼び出しもコンパイルエラーにならなくなります。<code>any</code> を1か所に書くと周囲の型安全が連鎖的に崩壊するため、原則禁止です。</li>\n<li><strong><code>unknown</code>（型安全な「何でも入りうる値」）</strong>: 外部からの入力や <code>JSON.parse()</code> の結果など、型が未確定な値に使います。<code>unknown</code> 型の値は、<strong>型を絞り込む（Narrowingする）までメソッド呼び出しやプロパティアクセスが禁止</strong>されます。</li>\n</ul>\n<pre><code class=\"language-ts\">function parseUnsafe(raw: string): any {\n  return JSON.parse(raw);\n}\nconst a = parseUnsafe('{&quot;name&quot;:&quot;Yui&quot;}');\n// a.nonExistentMethod(); // エラーが出ない！実行時にクラッシュする\n\nfunction parseSafe(raw: string): unknown {\n  return JSON.parse(raw);\n}\nconst b = parseSafe('{&quot;name&quot;:&quot;Yui&quot;}');\n// b.toUpperCase(); // コンパイルエラー: 'b' is of type 'unknown'.\n</code></pre>\n<hr />\n<h2>3.3 型の絞り込み（Narrowing）と判別可能なユニオン型</h2>\n<p>TypeScriptコンパイラは <code>if</code> 文や <code>switch</code> 文の制御フローを解析し、分岐内で変数の型を自動的に狭めます（Narrowing）。</p>\n<h3>基本的なNarrowing（<code>typeof</code> / <code>in</code> / <code>!= null</code>）</h3>\n<pre><code class=\"language-ts\">function formatInput(input: string | number | null): string {\n  if (input == null) {\n    return &quot;(空)&quot;;\n  }\n  if (typeof input === &quot;string&quot;) {\n    // このブロック内では input は string 型として扱われる\n    return input.trim().toUpperCase();\n  }\n  // ここでは input は自動的に number 型に絞り込まれる\n  return input.toFixed(2);\n}\n</code></pre>\n<h3>実務の最重要パターン：判別可能なユニオン型（Discriminated Unions）</h3>\n<p>共通のリテラル型プロパティ（タグ、例：<code>status</code> や <code>kind</code>）を持たせることで、<code>switch</code> 文だけで安全にすべてのケースを分岐できます。さらに <code>never</code> 型を使った<strong>網羅性チェック（Exhaustiveness Checking）</strong>を入れると、将来新しい状態を追加したときの分岐漏れをコンパイルエラーにできます。</p>\n<pre><code class=\"language-ts\">type ApiResult =\n  | { status: &quot;loading&quot; }\n  | { status: &quot;success&quot;; data: string[] }\n  | { status: &quot;error&quot;; message: string };\n\nfunction renderResult(result: ApiResult): string {\n  switch (result.status) {\n    case &quot;loading&quot;:\n      return &quot;読み込み中...&quot;;\n    case &quot;success&quot;:\n      // result は { status: &quot;success&quot;; data: string[] } に絞り込まれる\n      return `件数: ${result.data.length}`;\n    case &quot;error&quot;:\n      // result は { status: &quot;error&quot;; message: string } に絞り込まれる\n      return `エラー: ${result.message}`;\n    default: {\n      // すべてのケースを処理していれば result は never 型になる\n      const _exhaustive: never = result;\n      return _exhaustive;\n    }\n  }\n}\n</code></pre>\n<hr />\n<h2>3.4 <code>tsconfig.json</code> 厳格設定とTypeScript 6.0の重要仕様</h2>\n<p>TypeScriptの型安全は <code>tsconfig.json</code> の設定に大きく依存します。特に <code>\"strict\": true</code> は必須です（<code>noImplicitAny</code> や <code>strictNullChecks</code> などが一括で有効になります）。</p>\n<p>さらに <strong>TypeScript 6.0</strong> では、パフォーマンスと将来（TypeScript 7.0ネイティブ移植）への移行を見据えてデフォルト値が変更されています。Node.js 26 LTSプロジェクトで推奨される <code>tsconfig.json</code> は次の通りです。</p>\n<pre><code class=\"language-json\">{\n  &quot;compilerOptions&quot;: {\n    &quot;strict&quot;: true,\n    &quot;noUncheckedIndexedAccess&quot;: true,\n    &quot;exactOptionalPropertyTypes&quot;: true,\n    &quot;target&quot;: &quot;es2025&quot;,\n    &quot;module&quot;: &quot;nodenext&quot;,\n    &quot;types&quot;: [&quot;node&quot;],\n    &quot;verbatimModuleSyntax&quot;: true,\n    &quot;erasableSyntaxOnly&quot;: true,\n    &quot;rewriteRelativeImportExtensions&quot;: true,\n    &quot;noEmit&quot;: true\n  }\n}\n</code></pre>\n<h3>TypeScript 6.0 および実務で押さえるべき設定ポイント</h3>\n<ol>\n<li><strong><code>types: [\"node\"]</code> の明示（TS 6.0の重要な変更）</strong>: TS 6.0から <code>types</code> のデフォルトが空配列 <code>[]</code> になりました（以前は <code>node_modules/@types</code> 配下をすべて自動読み込みしていたためビルドが遅くなっていました）。Node.jsのAPIを使う場合は <code>\"types\": [\"node\"]</code> を明示します。</li>\n<li><strong><code>noUncheckedIndexedAccess: true</code></strong>: 配列アクセス <code>arr[0]</code> や辞書アクセス <code>obj[key]</code> の型に自動的に <code>| undefined</code> を付与し、範囲外アクセスによる実行時エラーを防ぎます。</li>\n<li><strong><code>verbatimModuleSyntax</code> と <code>erasableSyntaxOnly</code></strong>: 型だけのインポートには <code>import type</code> を強制し、Node.js 26のネイティブ型ストリッピングでそのまま実行できる構文のみを許可します。</li>\n</ol>\n<hr />\n<h2>3.5 公式資料リンク</h2>\n<ul>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/2/everyday-types.html\">TypeScript Handbook: Everyday Types</a></li>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/2/narrowing.html\">TypeScript Handbook: Narrowing</a></li>\n<li><a href=\"https://www.typescriptlang.org/tsconfig/\">TypeScript TSConfig Reference</a></li>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html\">TypeScript 6.0 Release Notes</a></li>\n</ul>\n<hr />\n<h2>3.6 理解度確認</h2>\n<h3>問題1：型の絞り込みと <code>unknown</code></h3>\n<p>次のコードにはコンパイルエラーが発生します。<code>any</code> を使わずに安全に動作するよう修正してください。</p>\n<pre><code class=\"language-ts\">function printUpper(value: unknown): void {\n  console.log(value.toUpperCase());\n}\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答例**:\n\n<pre><code class=\"language-ts\">function printUpper(value: unknown): void {\n  if (typeof value === &quot;string&quot;) {\n    console.log(value.toUpperCase());\n  } else {\n    console.log(&quot;文字列ではありません&quot;);\n  }\n}\n</code></pre>\n\n**解説**: `unknown` 型のままではプロパティやメソッドにアクセスできません。`typeof value === \"string\"` によって `string` 型へNarrowingすることで、安全に `.toUpperCase()` を呼べるようになります。\n\n</details>\n\n<h3>問題2：Discriminated Union の網羅性チェック</h3>\n<p>第3.3節の <code>ApiResult</code> に <code>{ status: \"idle\" }</code> を追加したとき、<code>renderResult</code> の <code>switch</code> 文で何が起こるか説明してください。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n`default` 節にある `const _exhaustive: never = result;` の行で **コンパイルエラー**（`Type '{ status: \"idle\" }' is not assignable to type 'never'`）が発生します。これにより、新しい状態の画面表示処理（`case \"idle\":`）の書き忘れをリリース前に確実に検知できます。\n\n</details>"}, {"id": "ch4", "number": 4, "title": "第4章：TypeScriptの高度な型設計と型安全パターン", "sections": [{"id": "ch4-sec1", "title": "4.1 関数型・オブジェクト型・`readonly` と不変性"}, {"id": "ch4-sec2", "title": "4.2 ジェネリクス（Generics）による汎用処理と型制約"}, {"id": "ch4-sec3", "title": "4.3 型演算子とユーティリティ型"}, {"id": "ch4-sec4", "title": "4.4 型安全なエラー処理（`catch` の `unknown` と Result 型パターン）"}, {"id": "ch4-sec5", "title": "4.5 公式資料リンク"}, {"id": "ch4-sec6", "title": "4.6 理解度確認"}], "markdown": "# 第4章：TypeScriptの高度な型設計と型安全パターン\n\n**対象バージョン**: TypeScript 6.0 / ECMAScript 2026\n\n基本的な型注釈が書けるようになった次のステップは、**「同じ型定義を何度もコピペせず、かつ意図しない状態変化や例外漏れを型レベルで防ぐ設計」**です。本章では、不変性（`readonly` / `as const`）、ジェネリクス、ユーティリティ型、そして実務で強力な Result パターンを学びます。\n\n---\n\n## 4.1 関数型・オブジェクト型・`readonly` と不変性\n\nオブジェクトや配列のプロパティを不用意に書き換えるバグを防ぐため、変更してほしくないデータには `readonly` を付けます。また、オブジェクトリテラルの末尾に `as const` を付けると、すべてのプロパティが `readonly` かつ最も狭いリテラル型として推論されます。\n\n```ts\n// TypeScript 6.0\ninterface Task {\n  readonly id: string;\n  title: string;\n  done: boolean;\n}\n\n// 配列自体を変更させない readonly string[]\nfunction printTags(tags: readonly string[]): void {\n  // tags.push(\"new\"); // コンパイルエラー: push は存在しない\n  for (const tag of tags) {\n    console.log(tag);\n  }\n}\n\n// as const による定数オブジェクト（Enumの代替としてNode.js型ストリッピングでも安全）\nconst ROLES = {\n  ADMIN: \"admin\",\n  MEMBER: \"member\",\n  GUEST: \"guest\",\n} as const;\n\n// ROLES の値からユニオン型 \"admin\" | \"member\" | \"guest\" を自動生成\ntype Role = (typeof ROLES)[keyof typeof ROLES];\n```\n\n---\n\n## 4.2 ジェネリクス（Generics）による汎用処理と型制約\n\nPythonの `TypeVar` / `Generic[T]` に相当するのが TypeScript のジェネリクス `<T>` です。**「入力と出力の型の対応関係を保ったまま、汎用的な関数やデータ構造を書く」**ために使います。\n\n```ts\n// 汎用的なAPIレスポンスラッパー型\ninterface ApiResponse<T> {\n  data: T;\n  fetchedAt: string;\n}\n\n// 型制約（extends）：id: string を持つオブジェクトだけを受け付ける関数\nfunction findById<T extends { id: string }>(items: readonly T[], targetId: string): T | undefined {\n  return items.find((item) => item.id === targetId);\n}\n\nconst users = [\n  { id: \"u1\", name: \"Yui\", role: \"admin\" as const },\n  { id: \"u2\", name: \"Ken\", role: \"member\" as const },\n];\n\n// found の型は自動的に { id: string; name: string; role: \"admin\" | \"member\" } | undefined と推論される\nconst found = findById(users, \"u1\");\n```\n\n---\n\n## 4.3 型演算子とユーティリティ型\n\n既存の型から新しい型を導出することで、データ構造が変更された際の修正漏れをなくします。\n\n| ユーティリティ型 / 演算子 | 役割 | 実務での主な用途 |\n| :--- | :--- | :--- |\n| `keyof T` | `T` のキー名のユニオン型を取得 | オブジェクトのキーを安全に指定する引数 |\n| `typeof value` | 変数・定数から型を抽出 | 定数オブジェクトや関数から型を導出 |\n| `Partial<T>` | 全プロパティを省略可能（`?`）にする | 更新用（PATCH）リクエストのペイロード |\n| `Pick<T, K>` | 指定したプロパティだけを抽出 | 一覧表示用の軽量DTO |\n| `Omit<T, K>` | 指定したプロパティを除外 | 新規作成時（`id` や `createdAt` を除く） |\n| `Record<K, V>` | キー `K` と値 `V` の辞書型 | ステータスごとのラベル定義など |\n| `Awaited<T>` | `Promise<T>` の中身 `T` を再帰的に取り出す | 非同期関数の戻り値型の抽出 |\n\n```ts\ninterface UserRecord {\n  id: string;\n  email: string;\n  displayName: string;\n  createdAt: Date;\n}\n\n// 新規作成フォームでは id と createdAt は不要\ntype CreateUserInput = Omit<UserRecord, \"id\" | \"createdAt\">;\n\n// 部分更新ではすべてのフィールドが任意\ntype UpdateUserInput = Partial<CreateUserInput>;\n\n// キーの網羅を強制する Record\nconst STATUS_LABELS: Record<\"todo\" | \"doing\" | \"done\", string> = {\n  todo: \"未着手\",\n  doing: \"進行中\",\n  done: \"完了\",\n};\n```\n\n---\n\n## 4.4 型安全なエラー処理（`catch` の `unknown` と Result 型パターン）\n\nJavaScriptでは `throw \"文字列\"` のように `Error` オブジェクト以外も投げられるため、`strict: true`（`useUnknownInCatchVariables`）環境では `catch (err)` の `err` は自動的に **`unknown` 型**になります。\n\n```ts\ntry {\n  JSON.parse(\"{broken\");\n} catch (err) {\n  // ECMAScript 2026 の Error.isError() または instanceof Error で絞り込む\n  if (Error.isError(err)) {\n    console.error(\"パースエラー:\", err.message);\n  } else {\n    console.error(\"予期せぬエラー値:\", String(err));\n  }\n}\n```\n\n### 例外を投げない設計：Result 型パターン\nビジネスロジックで「想定内の失敗（入力不正、残高不足など）」を `throw` すると、関数のシグネチャから「失敗しうる」ことが見えなくなります。そこで、成功と失敗を判別可能なユニオン型（Discriminated Union）で返す **Result 型** が実務で広く使われます。\n\n```ts\nexport type Result<T, E = Error> =\n  | { ok: true; value: T }\n  | { ok: false; error: E };\n\nexport function divide(a: number, b: number): Result<number, string> {\n  if (b === 0) {\n    return { ok: false, error: \"0で割ることはできません\" };\n  }\n  return { ok: true, value: a / b };\n}\n\nconst res = divide(10, 0);\nif (res.ok) {\n  console.log(\"結果:\", res.value);\n} else {\n  // res.ok === false の分岐では確実に res.error にアクセスできる\n  console.warn(\"計算失敗:\", res.error);\n}\n```\n\n---\n\n## 4.5 公式資料リンク\n- [TypeScript Handbook: Object Types](https://www.typescriptlang.org/docs/handbook/2/objects.html)\n- [TypeScript Handbook: Generics](https://www.typescriptlang.org/docs/handbook/2/generics.html)\n- [TypeScript Handbook: Creating Types from Types](https://www.typescriptlang.org/docs/handbook/2/types-from-types.html)\n- [TypeScript Reference: Utility Types](https://www.typescriptlang.org/docs/handbook/utility-types.html)\n\n---\n\n## 4.6 理解度確認\n\n### 問題1：ユーティリティ型による型導出\n次の `Product` 型から、`id` と `updatedAt` を除外し、残りのプロパティをすべて省略可能にした `ProductPatch` 型を1行で定義してください。\n\n```ts\ninterface Product {\n  id: string;\n  name: string;\n  price: number;\n  updatedAt: string;\n}\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n```ts\ntype ProductPatch = Partial<Omit<Product, \"id\" | \"updatedAt\">>;\n```\n**解説**: `Omit<Product, \"id\" | \"updatedAt\">` で更新不可のフィールドを取り除き、その結果を `Partial<...>` で包むことで `{ name?: string; price?: number }` を導出できます。元の `Product` に新フィールド（例：`stock: number`）を追加しても自動的に追従します。\n\n</details>\n\n### 問題2：ジェネリクスと型制約\n任意のオブジェクト `obj` と、そのオブジェクトが持つ有効なキー `key` を受け取り、対応する値を返す関数 `getProperty` を型安全に実装してください（存在しないキー名を渡したらコンパイルエラーになるようにすること）。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答例**:\n```ts\nfunction getProperty<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}\n\nconst config = { host: \"localhost\", port: 3000 };\nconst port = getProperty(config, \"port\"); // number型として推論\n// getProperty(config, \"timeout\"); // コンパイルエラー！\n```\n**解説**: `K extends keyof T` により、`K` は必ず `T` のキーのいずれかに制約され、戻り値型 `T[K]`（Indexed Access Type）によってキーに応じた正確な値の型が推論されます。\n\n</details>\n", "html": "<h1>第4章：TypeScriptの高度な型設計と型安全パターン</h1>\n<p><strong>対象バージョン</strong>: TypeScript 6.0 / ECMAScript 2026</p>\n<p>基本的な型注釈が書けるようになった次のステップは、<strong>「同じ型定義を何度もコピペせず、かつ意図しない状態変化や例外漏れを型レベルで防ぐ設計」</strong>です。本章では、不変性（<code>readonly</code> / <code>as const</code>）、ジェネリクス、ユーティリティ型、そして実務で強力な Result パターンを学びます。</p>\n<hr />\n<h2>4.1 関数型・オブジェクト型・<code>readonly</code> と不変性</h2>\n<p>オブジェクトや配列のプロパティを不用意に書き換えるバグを防ぐため、変更してほしくないデータには <code>readonly</code> を付けます。また、オブジェクトリテラルの末尾に <code>as const</code> を付けると、すべてのプロパティが <code>readonly</code> かつ最も狭いリテラル型として推論されます。</p>\n<pre><code class=\"language-ts\">// TypeScript 6.0\ninterface Task {\n  readonly id: string;\n  title: string;\n  done: boolean;\n}\n\n// 配列自体を変更させない readonly string[]\nfunction printTags(tags: readonly string[]): void {\n  // tags.push(&quot;new&quot;); // コンパイルエラー: push は存在しない\n  for (const tag of tags) {\n    console.log(tag);\n  }\n}\n\n// as const による定数オブジェクト（Enumの代替としてNode.js型ストリッピングでも安全）\nconst ROLES = {\n  ADMIN: &quot;admin&quot;,\n  MEMBER: &quot;member&quot;,\n  GUEST: &quot;guest&quot;,\n} as const;\n\n// ROLES の値からユニオン型 &quot;admin&quot; | &quot;member&quot; | &quot;guest&quot; を自動生成\ntype Role = (typeof ROLES)[keyof typeof ROLES];\n</code></pre>\n<hr />\n<h2>4.2 ジェネリクス（Generics）による汎用処理と型制約</h2>\n<p>Pythonの <code>TypeVar</code> / <code>Generic[T]</code> に相当するのが TypeScript のジェネリクス <code>&lt;T&gt;</code> です。<strong>「入力と出力の型の対応関係を保ったまま、汎用的な関数やデータ構造を書く」</strong>ために使います。</p>\n<pre><code class=\"language-ts\">// 汎用的なAPIレスポンスラッパー型\ninterface ApiResponse&lt;T&gt; {\n  data: T;\n  fetchedAt: string;\n}\n\n// 型制約（extends）：id: string を持つオブジェクトだけを受け付ける関数\nfunction findById&lt;T extends { id: string }&gt;(items: readonly T[], targetId: string): T | undefined {\n  return items.find((item) =&gt; item.id === targetId);\n}\n\nconst users = [\n  { id: &quot;u1&quot;, name: &quot;Yui&quot;, role: &quot;admin&quot; as const },\n  { id: &quot;u2&quot;, name: &quot;Ken&quot;, role: &quot;member&quot; as const },\n];\n\n// found の型は自動的に { id: string; name: string; role: &quot;admin&quot; | &quot;member&quot; } | undefined と推論される\nconst found = findById(users, &quot;u1&quot;);\n</code></pre>\n<hr />\n<h2>4.3 型演算子とユーティリティ型</h2>\n<p>既存の型から新しい型を導出することで、データ構造が変更された際の修正漏れをなくします。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">ユーティリティ型 / 演算子</th>\n<th style=\"text-align: left;\">役割</th>\n<th style=\"text-align: left;\">実務での主な用途</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><code>keyof T</code></td>\n<td style=\"text-align: left;\"><code>T</code> のキー名のユニオン型を取得</td>\n<td style=\"text-align: left;\">オブジェクトのキーを安全に指定する引数</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>typeof value</code></td>\n<td style=\"text-align: left;\">変数・定数から型を抽出</td>\n<td style=\"text-align: left;\">定数オブジェクトや関数から型を導出</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>Partial&lt;T&gt;</code></td>\n<td style=\"text-align: left;\">全プロパティを省略可能（<code>?</code>）にする</td>\n<td style=\"text-align: left;\">更新用（PATCH）リクエストのペイロード</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>Pick&lt;T, K&gt;</code></td>\n<td style=\"text-align: left;\">指定したプロパティだけを抽出</td>\n<td style=\"text-align: left;\">一覧表示用の軽量DTO</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>Omit&lt;T, K&gt;</code></td>\n<td style=\"text-align: left;\">指定したプロパティを除外</td>\n<td style=\"text-align: left;\">新規作成時（<code>id</code> や <code>createdAt</code> を除く）</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>Record&lt;K, V&gt;</code></td>\n<td style=\"text-align: left;\">キー <code>K</code> と値 <code>V</code> の辞書型</td>\n<td style=\"text-align: left;\">ステータスごとのラベル定義など</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>Awaited&lt;T&gt;</code></td>\n<td style=\"text-align: left;\"><code>Promise&lt;T&gt;</code> の中身 <code>T</code> を再帰的に取り出す</td>\n<td style=\"text-align: left;\">非同期関数の戻り値型の抽出</td>\n</tr>\n</tbody>\n</table>\n<pre><code class=\"language-ts\">interface UserRecord {\n  id: string;\n  email: string;\n  displayName: string;\n  createdAt: Date;\n}\n\n// 新規作成フォームでは id と createdAt は不要\ntype CreateUserInput = Omit&lt;UserRecord, &quot;id&quot; | &quot;createdAt&quot;&gt;;\n\n// 部分更新ではすべてのフィールドが任意\ntype UpdateUserInput = Partial&lt;CreateUserInput&gt;;\n\n// キーの網羅を強制する Record\nconst STATUS_LABELS: Record&lt;&quot;todo&quot; | &quot;doing&quot; | &quot;done&quot;, string&gt; = {\n  todo: &quot;未着手&quot;,\n  doing: &quot;進行中&quot;,\n  done: &quot;完了&quot;,\n};\n</code></pre>\n<hr />\n<h2>4.4 型安全なエラー処理（<code>catch</code> の <code>unknown</code> と Result 型パターン）</h2>\n<p>JavaScriptでは <code>throw \"文字列\"</code> のように <code>Error</code> オブジェクト以外も投げられるため、<code>strict: true</code>（<code>useUnknownInCatchVariables</code>）環境では <code>catch (err)</code> の <code>err</code> は自動的に <strong><code>unknown</code> 型</strong>になります。</p>\n<pre><code class=\"language-ts\">try {\n  JSON.parse(&quot;{broken&quot;);\n} catch (err) {\n  // ECMAScript 2026 の Error.isError() または instanceof Error で絞り込む\n  if (Error.isError(err)) {\n    console.error(&quot;パースエラー:&quot;, err.message);\n  } else {\n    console.error(&quot;予期せぬエラー値:&quot;, String(err));\n  }\n}\n</code></pre>\n<h3>例外を投げない設計：Result 型パターン</h3>\n<p>ビジネスロジックで「想定内の失敗（入力不正、残高不足など）」を <code>throw</code> すると、関数のシグネチャから「失敗しうる」ことが見えなくなります。そこで、成功と失敗を判別可能なユニオン型（Discriminated Union）で返す <strong>Result 型</strong> が実務で広く使われます。</p>\n<pre><code class=\"language-ts\">export type Result&lt;T, E = Error&gt; =\n  | { ok: true; value: T }\n  | { ok: false; error: E };\n\nexport function divide(a: number, b: number): Result&lt;number, string&gt; {\n  if (b === 0) {\n    return { ok: false, error: &quot;0で割ることはできません&quot; };\n  }\n  return { ok: true, value: a / b };\n}\n\nconst res = divide(10, 0);\nif (res.ok) {\n  console.log(&quot;結果:&quot;, res.value);\n} else {\n  // res.ok === false の分岐では確実に res.error にアクセスできる\n  console.warn(&quot;計算失敗:&quot;, res.error);\n}\n</code></pre>\n<hr />\n<h2>4.5 公式資料リンク</h2>\n<ul>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/2/objects.html\">TypeScript Handbook: Object Types</a></li>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/2/generics.html\">TypeScript Handbook: Generics</a></li>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/2/types-from-types.html\">TypeScript Handbook: Creating Types from Types</a></li>\n<li><a href=\"https://www.typescriptlang.org/docs/handbook/utility-types.html\">TypeScript Reference: Utility Types</a></li>\n</ul>\n<hr />\n<h2>4.6 理解度確認</h2>\n<h3>問題1：ユーティリティ型による型導出</h3>\n<p>次の <code>Product</code> 型から、<code>id</code> と <code>updatedAt</code> を除外し、残りのプロパティをすべて省略可能にした <code>ProductPatch</code> 型を1行で定義してください。</p>\n<pre><code class=\"language-ts\">interface Product {\n  id: string;\n  name: string;\n  price: number;\n  updatedAt: string;\n}\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n\n<pre><code class=\"language-ts\">type ProductPatch = Partial&lt;Omit&lt;Product, &quot;id&quot; | &quot;updatedAt&quot;&gt;&gt;;\n</code></pre>\n\n**解説**: `Omit<Product, \"id\" | \"updatedAt\">` で更新不可のフィールドを取り除き、その結果を `Partial<...>` で包むことで `{ name?: string; price?: number }` を導出できます。元の `Product` に新フィールド（例：`stock: number`）を追加しても自動的に追従します。\n\n</details>\n\n<h3>問題2：ジェネリクスと型制約</h3>\n<p>任意のオブジェクト <code>obj</code> と、そのオブジェクトが持つ有効なキー <code>key</code> を受け取り、対応する値を返す関数 <code>getProperty</code> を型安全に実装してください（存在しないキー名を渡したらコンパイルエラーになるようにすること）。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答例**:\n\n<pre><code class=\"language-ts\">function getProperty&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {\n  return obj[key];\n}\n\nconst config = { host: &quot;localhost&quot;, port: 3000 };\nconst port = getProperty(config, &quot;port&quot;); // number型として推論\n// getProperty(config, &quot;timeout&quot;); // コンパイルエラー！\n</code></pre>\n\n**解説**: `K extends keyof T` により、`K` は必ず `T` のキーのいずれかに制約され、戻り値型 `T[K]`（Indexed Access Type）によってキーに応じた正確な値の型が推論されます。\n\n</details>"}, {"id": "ch5", "number": 5, "title": "第5章：Node.js 26 LTSの仕組みと実践", "sections": [{"id": "ch5-sec1", "title": "5.1 Node.jsのアーキテクチャとブラウザとの決定的な違い"}, {"id": "ch5-sec2", "title": "5.2 Node.jsでのTypeScript実行（ネイティブ型ストリッピング）"}, {"id": "ch5-sec3", "title": "5.3 ビルトインAPI実践（`node:fs/promises`・`.env`・`node:http`）"}, {"id": "ch5-sec4", "title": "5.4 Node.jsイベントループとブロッキング回避"}, {"id": "ch5-sec5", "title": "5.5 公式資料リンク"}, {"id": "ch5-sec6", "title": "5.6 理解度確認"}], "markdown": "# 第5章：Node.js 26 LTSの仕組みと実践\n\n**対象バージョン**: Node.js 26.15.0 'Lithium' (LTS) / TypeScript 6.0\n\nここまで学んだJavaScriptとTypeScriptを、ブラウザの外（サーバーサイドやCLIツール）で動かすのが **Node.js** です。特に Node.js 26 LTS では、外部ビルドツールなしで `.ts` ファイルを直接実行できる「型ストリッピング」が安定機能として標準搭載されており、Pythonのような手軽さでTypeScriptを実行できます。\n\n---\n\n## 5.1 Node.jsのアーキテクチャとブラウザとの決定的な違い\n\nNode.jsは、ChromeのJavaScriptエンジン **V8** と、非同期I/Oを扱うCライブラリ **libuv** を中核としています。\n\n| 観点 | ブラウザ | Node.js 26 LTS |\n| :--- | :--- | :--- |\n| **主な目的** | UI描画・ユーザー操作への応答 | HTTPサーバー・CLI・ファイル/DB処理 |\n| **グローバルオブジェクト** | `window`, `document` | `process`, `Buffer`（`globalThis` は共通） |\n| **モジュール形式** | ES Modules (`import`/`export`) | ES Modules（推奨）および CommonJS (`require`) |\n| **OSアクセス** | 厳しく制限（サンドボックス） | ファイル・ネットワーク・プロセスを直接操作可能 |\n| **標準ライブラリ** | Web APIs (`fetch`, `DOM`, `Storage`) | `node:` プレフィックス付きモジュール + `fetch` |\n\n**重要ルール**: Node.jsのビルトインモジュールをインポートするときは、サードパーティ製パッケージとの名前衝突を防ぐため、必ず `node:` プレフィックス（例：`import fs from \"node:fs/promises\"`）を付けます。\n\n---\n\n## 5.2 Node.jsでのTypeScript実行（ネイティブ型ストリッピング）\n\n従来のNode.jsでは、`.ts` ファイルを事前に `tsc` やバンドラで `.js` に変換してから実行する必要がありました。しかし **Node.js 26 LTS** では、型ストリッピング（Type Stripping）がデフォルトで有効になっており、以下のコマンドだけで実行できます。\n\n```bash\n# ビルド不要で TypeScript ファイルを直接実行できる\nnode server.ts\n```\n\n### 型ストリッピングの仕組みと2つの重要な制約\nNode.jsは内部パーサー（Amaro）を使い、コード内の「型注釈や `interface`、`type` エイリアス」を**同じ文字数の空白に置き換えて（Stripして）**からV8に渡します。これによりソースマップなしでも行番号がずれません。\n\nただし、以下の制約があります。\n\n1. **実行時に型チェックは行われない**: `node server.ts` は型エラーがあっても構わず実行します。開発中やCIでは必ず **`npx tsc --noEmit`** を併用して型を検査します。\n2. **「消去可能な構文（Erasable Syntax）」しか使えない**: コンパイルによってJavaScriptコードを生成する必要がある構文はエラーになります。\n\n| 構文 | 型ストリッピングでの可否 | 代替手段（推奨） |\n| :--- | :--- | :--- |\n| 型注釈・`interface`・`type` | **可能** | そのまま使用可 |\n| `import type { User } from ...` | **可能**（必須） | 値と型の混在時は `type` を明記 |\n| `enum` | **不可**（JSコード生成が必要） | `as const` オブジェクト + ユニオン型 |\n| Parameter Properties (`constructor(public x: number)`) | **不可** | 通常のフィールド宣言と代入で書く |\n| ランタイムコードを持つ `namespace` | **不可** | ES Modules（ファイル分割）を使う |\n\n```ts\n// NG: 型ストリッピングでエラーになる書き方\n// enum Status { Todo, Done }\n\n// OK: Node.js 26 LTS でそのまま実行できる推奨パターン\nexport const Status = {\n  Todo: \"TODO\",\n  Done: \"DONE\",\n} as const;\n\nexport type Status = (typeof Status)[keyof typeof Status];\n```\n\n`tsconfig.json` で `\"erasableSyntaxOnly\": true` を設定しておくと、型ストリッピング非対応の構文を書いた瞬間にエディタ上でエラーとして教えてくれます。\n\n---\n\n## 5.3 ビルトインAPI実践（`node:fs/promises`・`.env`・`node:http`）\n\n外部ライブラリを一切入れずに、Node.js 26 LTSの標準機能だけで実用的な処理が書けます。\n\n### 1. ファイル読み書き（`node:fs/promises` と `node:path`）\nPythonの `pathlib.Path.read_text()` に相当するのが `readFile` です。同期版（`readFileSync`）はサーバーのイベントループを止めるため、サーバー内では必ず Promise 版（`node:fs/promises`）を使います。\n\n```ts\n// file-demo.ts (Node.js 26 LTS)\nimport { readFile, writeFile } from \"node:fs/promises\";\nimport path from \"node:path\";\n\ninterface Config {\n  port: number;\n  appName: string;\n}\n\nconst configPath = path.join(import.meta.dirname, \"config.json\");\nconst raw = await readFile(configPath, \"utf-8\");\nconst config = JSON.parse(raw) as Config; // ※外部入力の厳密検証は第6章のZodで行う\nconsole.log(`Starting ${config.appName} on port ${config.port}`);\n\nawait writeFile(\n  path.join(import.meta.dirname, \"last-run.txt\"),\n  new Date().toISOString(),\n  \"utf-8\",\n);\n```\n\n### 2. 環境変数（`.env` のネイティブ読み込み）\nNode.js 26 LTSでは `dotenv` パッケージがなくても、`--env-file` フラグで `.env` を読み込めます。\n\n```bash\nnode --env-file=.env server.ts\n```\n\n### 3. 最小のHTTPサーバー（`node:http`）\n```ts\nimport http from \"node:http\";\n\nconst server = http.createServer((req, res) => {\n  if (req.url === \"/health\" && req.method === \"GET\") {\n    res.writeHead(200, { \"Content-Type\": \"application/json; charset=utf-8\" });\n    res.end(JSON.stringify({ status: \"ok\" }));\n    return;\n  }\n  res.writeHead(404, { \"Content-Type\": \"text/plain; charset=utf-8\" });\n  res.end(\"Not Found\");\n});\n\nserver.listen(3000, \"127.0.0.1\", () => {\n  console.log(\"Listening on http://127.0.0.1:3000\");\n});\n```\n\n---\n\n## 5.4 Node.jsイベントループとブロッキング回避\n\nNode.jsのイベントループは libuv によって管理され、主に以下のフェーズを順番に巡回します。\n\n```mermaid\nflowchart LR\n    T[\"1. timers<br/>(setTimeout / setInterval)\"] --> PC[\"2. pending callbacks<br/>(遅延I/Oコールバック)\"]\n    PC --> P[\"3. poll<br/>(新規I/Oイベント取得・コールバック実行)\"]\n    P --> C[\"4. check<br/>(setImmediate)\"]\n    C --> CL[\"5. close callbacks<br/>(socket.on('close'))\"]\n    CL --> T\n```\n\nさらに、各フェーズの切り替え時や現在の処理の直後に、`process.nextTick()` キューとマイクロタスクキュー（`Promise`）が割り込んで処理されます。\n\n### サーバーで絶対に避けるべき「イベントループ・ブロッキング」\nNode.jsは多数のクライアントからのHTTPリクエストを**1つのメインスレッド**でさばきます。もし1つのリクエストハンドラ内で `fs.readFileSync` や重たいCPU計算（例：暗号化・画像処理・巨大な配列の同期ソート）を同期的に行うと、その間ほかのすべてのリクエストが停止します。\n- **I/O処理**: 必ず `node:fs/promises` や `fetch()` などの非同期APIを使う。\n- **重いCPU計算**: `node:worker_threads` にオフロードする。\n\n---\n\n## 5.5 公式資料リンク\n- [Node.js Learn: Introduction to Node.js](https://nodejs.org/learn/getting-started/introduction-to-nodejs)\n- [Node.js Learn: Running TypeScript Natively](https://nodejs.org/learn/typescript/run-natively)\n- [Node.js API: Modules - TypeScript](https://nodejs.org/api/typescript.html)\n- [Node.js API: HTTP](https://nodejs.org/api/http.html)\n- [Node.js Learn: The Node.js Event Loop](https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick)\n\n---\n\n## 5.6 理解度確認\n\n### 問題1：Node.js 型ストリッピングの制約\n次のTypeScriptコードを `node app.ts` で直接実行しようとするとエラーになります。原因を2つ指摘し、Node.js 26 LTSでそのまま実行できるコードに書き換えてください。\n\n```ts\nenum Color {\n  Red = \"RED\",\n  Blue = \"BLUE\",\n}\n\nclass Paint {\n  constructor(public color: Color) {}\n}\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**原因**:\n1. `enum Color` は実行時にJavaScriptオブジェクトを生成する構文であり、型を消去するだけでは動作しないため。\n2. `constructor(public color: Color)`（Parameter Properties）も、コンストラクタ内で `this.color = color` を自動生成する構文であるため、型ストリッピングでは非対応。\n\n**修正例**:\n```ts\nconst Color = {\n  Red: \"RED\",\n  Blue: \"BLUE\",\n} as const;\n\ntype Color = (typeof Color)[keyof typeof Color];\n\nclass Paint {\n  color: Color;\n  constructor(color: Color) {\n    this.color = color;\n  }\n}\n```\n\n</details>\n\n### 問題2：イベントループの非同期設計\nHTTPサーバーのリクエストハンドラ内で `fs.readFileSync(\"./data.json\", \"utf-8\")` を使うべきでない理由を説明してください。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n`readFileSync` はファイル読み込みが完了するまでメインスレッド（イベントループ）を完全に停止（ブロック）させます。その結果、読み込み中に到着した他のユーザーのリクエストやタイマー処理が一切進めなくなり、サーバー全体のスループットが著しく低下するためです。代わりに `await fs.readFile(\"./data.json\", \"utf-8\")`（`node:fs/promises`）を使用します。\n\n</details>\n", "html": "<h1>第5章：Node.js 26 LTSの仕組みと実践</h1>\n<p><strong>対象バージョン</strong>: Node.js 26.15.0 'Lithium' (LTS) / TypeScript 6.0</p>\n<p>ここまで学んだJavaScriptとTypeScriptを、ブラウザの外（サーバーサイドやCLIツール）で動かすのが <strong>Node.js</strong> です。特に Node.js 26 LTS では、外部ビルドツールなしで <code>.ts</code> ファイルを直接実行できる「型ストリッピング」が安定機能として標準搭載されており、Pythonのような手軽さでTypeScriptを実行できます。</p>\n<hr />\n<h2>5.1 Node.jsのアーキテクチャとブラウザとの決定的な違い</h2>\n<p>Node.jsは、ChromeのJavaScriptエンジン <strong>V8</strong> と、非同期I/Oを扱うCライブラリ <strong>libuv</strong> を中核としています。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">観点</th>\n<th style=\"text-align: left;\">ブラウザ</th>\n<th style=\"text-align: left;\">Node.js 26 LTS</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>主な目的</strong></td>\n<td style=\"text-align: left;\">UI描画・ユーザー操作への応答</td>\n<td style=\"text-align: left;\">HTTPサーバー・CLI・ファイル/DB処理</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>グローバルオブジェクト</strong></td>\n<td style=\"text-align: left;\"><code>window</code>, <code>document</code></td>\n<td style=\"text-align: left;\"><code>process</code>, <code>Buffer</code>（<code>globalThis</code> は共通）</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>モジュール形式</strong></td>\n<td style=\"text-align: left;\">ES Modules (<code>import</code>/<code>export</code>)</td>\n<td style=\"text-align: left;\">ES Modules（推奨）および CommonJS (<code>require</code>)</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>OSアクセス</strong></td>\n<td style=\"text-align: left;\">厳しく制限（サンドボックス）</td>\n<td style=\"text-align: left;\">ファイル・ネットワーク・プロセスを直接操作可能</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>標準ライブラリ</strong></td>\n<td style=\"text-align: left;\">Web APIs (<code>fetch</code>, <code>DOM</code>, <code>Storage</code>)</td>\n<td style=\"text-align: left;\"><code>node:</code> プレフィックス付きモジュール + <code>fetch</code></td>\n</tr>\n</tbody>\n</table>\n<p><strong>重要ルール</strong>: Node.jsのビルトインモジュールをインポートするときは、サードパーティ製パッケージとの名前衝突を防ぐため、必ず <code>node:</code> プレフィックス（例：<code>import fs from \"node:fs/promises\"</code>）を付けます。</p>\n<hr />\n<h2>5.2 Node.jsでのTypeScript実行（ネイティブ型ストリッピング）</h2>\n<p>従来のNode.jsでは、<code>.ts</code> ファイルを事前に <code>tsc</code> やバンドラで <code>.js</code> に変換してから実行する必要がありました。しかし <strong>Node.js 26 LTS</strong> では、型ストリッピング（Type Stripping）がデフォルトで有効になっており、以下のコマンドだけで実行できます。</p>\n<pre><code class=\"language-bash\"># ビルド不要で TypeScript ファイルを直接実行できる\nnode server.ts\n</code></pre>\n<h3>型ストリッピングの仕組みと2つの重要な制約</h3>\n<p>Node.jsは内部パーサー（Amaro）を使い、コード内の「型注釈や <code>interface</code>、<code>type</code> エイリアス」を<strong>同じ文字数の空白に置き換えて（Stripして）</strong>からV8に渡します。これによりソースマップなしでも行番号がずれません。</p>\n<p>ただし、以下の制約があります。</p>\n<ol>\n<li><strong>実行時に型チェックは行われない</strong>: <code>node server.ts</code> は型エラーがあっても構わず実行します。開発中やCIでは必ず <strong><code>npx tsc --noEmit</code></strong> を併用して型を検査します。</li>\n<li><strong>「消去可能な構文（Erasable Syntax）」しか使えない</strong>: コンパイルによってJavaScriptコードを生成する必要がある構文はエラーになります。</li>\n</ol>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">構文</th>\n<th style=\"text-align: left;\">型ストリッピングでの可否</th>\n<th style=\"text-align: left;\">代替手段（推奨）</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">型注釈・<code>interface</code>・<code>type</code></td>\n<td style=\"text-align: left;\"><strong>可能</strong></td>\n<td style=\"text-align: left;\">そのまま使用可</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>import type { User } from ...</code></td>\n<td style=\"text-align: left;\"><strong>可能</strong>（必須）</td>\n<td style=\"text-align: left;\">値と型の混在時は <code>type</code> を明記</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><code>enum</code></td>\n<td style=\"text-align: left;\"><strong>不可</strong>（JSコード生成が必要）</td>\n<td style=\"text-align: left;\"><code>as const</code> オブジェクト + ユニオン型</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">Parameter Properties (<code>constructor(public x: number)</code>)</td>\n<td style=\"text-align: left;\"><strong>不可</strong></td>\n<td style=\"text-align: left;\">通常のフィールド宣言と代入で書く</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">ランタイムコードを持つ <code>namespace</code></td>\n<td style=\"text-align: left;\"><strong>不可</strong></td>\n<td style=\"text-align: left;\">ES Modules（ファイル分割）を使う</td>\n</tr>\n</tbody>\n</table>\n<pre><code class=\"language-ts\">// NG: 型ストリッピングでエラーになる書き方\n// enum Status { Todo, Done }\n\n// OK: Node.js 26 LTS でそのまま実行できる推奨パターン\nexport const Status = {\n  Todo: &quot;TODO&quot;,\n  Done: &quot;DONE&quot;,\n} as const;\n\nexport type Status = (typeof Status)[keyof typeof Status];\n</code></pre>\n<p><code>tsconfig.json</code> で <code>\"erasableSyntaxOnly\": true</code> を設定しておくと、型ストリッピング非対応の構文を書いた瞬間にエディタ上でエラーとして教えてくれます。</p>\n<hr />\n<h2>5.3 ビルトインAPI実践（<code>node:fs/promises</code>・<code>.env</code>・<code>node:http</code>）</h2>\n<p>外部ライブラリを一切入れずに、Node.js 26 LTSの標準機能だけで実用的な処理が書けます。</p>\n<h3>1. ファイル読み書き（<code>node:fs/promises</code> と <code>node:path</code>）</h3>\n<p>Pythonの <code>pathlib.Path.read_text()</code> に相当するのが <code>readFile</code> です。同期版（<code>readFileSync</code>）はサーバーのイベントループを止めるため、サーバー内では必ず Promise 版（<code>node:fs/promises</code>）を使います。</p>\n<pre><code class=\"language-ts\">// file-demo.ts (Node.js 26 LTS)\nimport { readFile, writeFile } from &quot;node:fs/promises&quot;;\nimport path from &quot;node:path&quot;;\n\ninterface Config {\n  port: number;\n  appName: string;\n}\n\nconst configPath = path.join(import.meta.dirname, &quot;config.json&quot;);\nconst raw = await readFile(configPath, &quot;utf-8&quot;);\nconst config = JSON.parse(raw) as Config; // ※外部入力の厳密検証は第6章のZodで行う\nconsole.log(`Starting ${config.appName} on port ${config.port}`);\n\nawait writeFile(\n  path.join(import.meta.dirname, &quot;last-run.txt&quot;),\n  new Date().toISOString(),\n  &quot;utf-8&quot;,\n);\n</code></pre>\n<h3>2. 環境変数（<code>.env</code> のネイティブ読み込み）</h3>\n<p>Node.js 26 LTSでは <code>dotenv</code> パッケージがなくても、<code>--env-file</code> フラグで <code>.env</code> を読み込めます。</p>\n<pre><code class=\"language-bash\">node --env-file=.env server.ts\n</code></pre>\n<h3>3. 最小のHTTPサーバー（<code>node:http</code>）</h3>\n<pre><code class=\"language-ts\">import http from &quot;node:http&quot;;\n\nconst server = http.createServer((req, res) =&gt; {\n  if (req.url === &quot;/health&quot; &amp;&amp; req.method === &quot;GET&quot;) {\n    res.writeHead(200, { &quot;Content-Type&quot;: &quot;application/json; charset=utf-8&quot; });\n    res.end(JSON.stringify({ status: &quot;ok&quot; }));\n    return;\n  }\n  res.writeHead(404, { &quot;Content-Type&quot;: &quot;text/plain; charset=utf-8&quot; });\n  res.end(&quot;Not Found&quot;);\n});\n\nserver.listen(3000, &quot;127.0.0.1&quot;, () =&gt; {\n  console.log(&quot;Listening on http://127.0.0.1:3000&quot;);\n});\n</code></pre>\n<hr />\n<h2>5.4 Node.jsイベントループとブロッキング回避</h2>\n<p>Node.jsのイベントループは libuv によって管理され、主に以下のフェーズを順番に巡回します。</p>\n<pre><code class=\"language-mermaid\">flowchart LR\n    T[&quot;1. timers&lt;br/&gt;(setTimeout / setInterval)&quot;] --&gt; PC[&quot;2. pending callbacks&lt;br/&gt;(遅延I/Oコールバック)&quot;]\n    PC --&gt; P[&quot;3. poll&lt;br/&gt;(新規I/Oイベント取得・コールバック実行)&quot;]\n    P --&gt; C[&quot;4. check&lt;br/&gt;(setImmediate)&quot;]\n    C --&gt; CL[&quot;5. close callbacks&lt;br/&gt;(socket.on('close'))&quot;]\n    CL --&gt; T\n</code></pre>\n<p>さらに、各フェーズの切り替え時や現在の処理の直後に、<code>process.nextTick()</code> キューとマイクロタスクキュー（<code>Promise</code>）が割り込んで処理されます。</p>\n<h3>サーバーで絶対に避けるべき「イベントループ・ブロッキング」</h3>\n<p>Node.jsは多数のクライアントからのHTTPリクエストを<strong>1つのメインスレッド</strong>でさばきます。もし1つのリクエストハンドラ内で <code>fs.readFileSync</code> や重たいCPU計算（例：暗号化・画像処理・巨大な配列の同期ソート）を同期的に行うと、その間ほかのすべてのリクエストが停止します。\n- <strong>I/O処理</strong>: 必ず <code>node:fs/promises</code> や <code>fetch()</code> などの非同期APIを使う。\n- <strong>重いCPU計算</strong>: <code>node:worker_threads</code> にオフロードする。</p>\n<hr />\n<h2>5.5 公式資料リンク</h2>\n<ul>\n<li><a href=\"https://nodejs.org/learn/getting-started/introduction-to-nodejs\">Node.js Learn: Introduction to Node.js</a></li>\n<li><a href=\"https://nodejs.org/learn/typescript/run-natively\">Node.js Learn: Running TypeScript Natively</a></li>\n<li><a href=\"https://nodejs.org/api/typescript.html\">Node.js API: Modules - TypeScript</a></li>\n<li><a href=\"https://nodejs.org/api/http.html\">Node.js API: HTTP</a></li>\n<li><a href=\"https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick\">Node.js Learn: The Node.js Event Loop</a></li>\n</ul>\n<hr />\n<h2>5.6 理解度確認</h2>\n<h3>問題1：Node.js 型ストリッピングの制約</h3>\n<p>次のTypeScriptコードを <code>node app.ts</code> で直接実行しようとするとエラーになります。原因を2つ指摘し、Node.js 26 LTSでそのまま実行できるコードに書き換えてください。</p>\n<pre><code class=\"language-ts\">enum Color {\n  Red = &quot;RED&quot;,\n  Blue = &quot;BLUE&quot;,\n}\n\nclass Paint {\n  constructor(public color: Color) {}\n}\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**原因**:\n1. `enum Color` は実行時にJavaScriptオブジェクトを生成する構文であり、型を消去するだけでは動作しないため。\n2. `constructor(public color: Color)`（Parameter Properties）も、コンストラクタ内で `this.color = color` を自動生成する構文であるため、型ストリッピングでは非対応。\n\n**修正例**:\n\n<pre><code class=\"language-ts\">const Color = {\n  Red: &quot;RED&quot;,\n  Blue: &quot;BLUE&quot;,\n} as const;\n\ntype Color = (typeof Color)[keyof typeof Color];\n\nclass Paint {\n  color: Color;\n  constructor(color: Color) {\n    this.color = color;\n  }\n}\n</code></pre>\n\n\n</details>\n\n<h3>問題2：イベントループの非同期設計</h3>\n<p>HTTPサーバーのリクエストハンドラ内で <code>fs.readFileSync(\"./data.json\", \"utf-8\")</code> を使うべきでない理由を説明してください。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n`readFileSync` はファイル読み込みが完了するまでメインスレッド（イベントループ）を完全に停止（ブロック）させます。その結果、読み込み中に到着した他のユーザーのリクエストやタイマー処理が一切進めなくなり、サーバー全体のスループットが著しく低下するためです。代わりに `await fs.readFile(\"./data.json\", \"utf-8\")`（`node:fs/promises`）を使用します。\n\n</details>"}, {"id": "ch6", "number": 6, "title": "第6章：ランタイム境界の型安全（Zod v4によるスキーマ検証）", "sections": [{"id": "ch6-sec1", "title": "6.1 コンパイル時型チェックの限界（「信頼できない外部データ」問題）"}, {"id": "ch6-sec2", "title": "6.2 Zod v4の基本（スキーマ定義・`z.infer`・`parse` と `safeParse`）"}, {"id": "ch6-sec3", "title": "6.3 実践パターン（環境変数・API境界・JSON Schema連携）"}, {"id": "ch6-sec4", "title": "6.4 公式資料リンク・参照ソースコード"}, {"id": "ch6-sec5", "title": "6.5 理解度確認"}], "markdown": "# 第6章：ランタイム境界の型安全（Zod v4によるスキーマ検証）\n\n**対象バージョン**: Zod v4（4.6.7） / TypeScript 6.0（`strict: true` 必須）\n\n第3章で学んだ通り、**TypeScriptの型チェックはコンパイル時（ビルド時）にしか存在せず、実行時には消えてしまいます**。しかしWebアプリでは、APIリクエスト・外部APIのレスポンス・環境変数・フォーム入力など、「実行時にならないと中身が分からないデータ」を大量に扱います。本章では **Zod v4** を使い、実行時の安全性と静的型定義を1つに統合する方法を学びます。\n\n---\n\n## 6.1 コンパイル時型チェックの限界（「信頼できない外部データ」問題）\n\n次のコードはTypeScriptのコンパイルを通過しますが、極めて危険です。\n\n```ts\ninterface User {\n  id: number;\n  name: string;\n}\n\n// 危険な例：as User は「中身を検査せずに、開発者がコンパイラを黙らせているだけ」\nasync function fetchUserUnsafe(url: string): Promise<User> {\n  const res = await fetch(url);\n  const data = (await res.json()) as User;\n  // もしサーバーが { id: \"123\", name: null } を返しても、ここではエラーにならない\n  return data;\n}\n```\n\n外部から来るデータは本質的に **`unknown`** です。必要なのは「単なる型付け」ではなく、**「実行時にデータの形を検証し、通ったものだけを型付きの値として返す（Parse, don't validate）」**仕組みです。\n\n```mermaid\nflowchart LR\n    Ext[\"外部データ (unknown)<br/>JSON / フォーム / 環境変数\"] --> Zod[\"Zod スキーマ (境界の門番)<br/>safeParse(input)\"]\n    Zod -->|検証成功 ok: true| Safe[\"型安全なデータ (z.infer&lt;typeof Schema&gt;)<br/>アプリ内部はコンパイル時型安全を100%信頼できる\"]\n    Zod -->|検証失敗 ok: false| Err[\"構造化された ZodError<br/>400 Bad Request 等を返却\"]\n```\n\n---\n\n## 6.2 Zod v4の基本（スキーマ定義・`z.infer`・`parse` と `safeParse`）\n\nPythonで **Pydantic** を使ったことがある方なら、ZodはそのTypeScript版と考えると直感的に理解できます。最大の違いは、**スキーマ定義を1回書くだけで、TypeScriptの型定義を二重に書く必要がない（Single Source of Truth）**点です。\n\n```ts\n// Zod v4 (npm install zod) / tsconfig.json の strict: true が前提\nimport * as z from \"zod\";\n\n// 1. スキーマを定義する（実行時の検証ルール）\nconst TaskSchema = z.object({\n  id: z.string().uuid(),\n  title: z.string().min(1, \"タイトルは必須です\").max(100),\n  priority: z.enum([\"low\", \"medium\", \"high\"]).default(\"medium\"),\n  done: z.boolean().default(false),\n});\n\n// 2. スキーマから TypeScript の静的型を自動抽出する\ntype Task = z.infer<typeof TaskSchema>;\n// 推論される型: { id: string; title: string; priority: \"low\" | \"medium\" | \"high\"; done: boolean }\n```\n\n### `parse` と `safeParse` の使い分け\n実際の `colinhacks/zod` ソースコード（`packages/zod/src/v4/classic/parse.ts`）では、`safeParse` の戻り値は第3章・第4章で学んだ **Discriminated Union（判別可能なユニオン型）** として定義されています。\n\n```ts\n// colinhacks/zod/packages/zod/src/v4/classic/parse.ts の型定義構造\nexport type ZodSafeParseSuccess<T> = { success: true; data: T; error?: never };\nexport type ZodSafeParseError<T> = { success: false; data?: never; error: ZodError<T> };\n```\n\n- **`parse(input)`**: 検証に失敗すると例外（`ZodError`）を `throw` します。起動時の環境変数チェックなど「失敗したら即クラッシュさせたい」場面に向いています。\n- **`safeParse(input)`**: 例外を投げず、`{ success: true, data }` または `{ success: false, error }` を返します。APIの入力検証など「想定内のユーザーエラー」を扱う場面で推奨されます。\n\n```ts\nconst rawInput: unknown = {\n  id: \"550e8400-e29b-41d4-a716-446655440000\",\n  title: \"Zodの学習\",\n};\n\nconst result = TaskSchema.safeParse(rawInput);\n\nif (result.success) {\n  // result.data は確実に Task 型（priority: \"medium\", done: false が補完済み）\n  console.log(\"検証済みタスク:\", result.data.title, result.data.priority);\n} else {\n  // result.error.issues にフィールドごとの詳細な失敗理由が入る\n  console.error(\"入力エラー:\", z.flattenError(result.error));\n}\n```\n\n---\n\n## 6.3 実践パターン（環境変数・API境界・JSON Schema連携）\n\n### パターン1：起動時の環境変数バリデーション\n「環境変数を設定し忘れて本番でリクエストを受けた瞬間に落ちる」事故を防ぐため、サーバー起動時に `process.env` をZodで検証します。\n\n```ts\nimport * as z from \"zod\";\n\nconst EnvSchema = z.object({\n  NODE_ENV: z.enum([\"development\", \"production\", \"test\"]).default(\"development\"),\n  PORT: z.coerce.number().int().min(1).max(65535).default(3000), // 文字列を数値へ強制変換\n  API_KEY: z.string().min(10, \"API_KEYが短すぎるか未設定です\"),\n});\n\n// 起動時に不備があれば即座に明確なエラーで停止する\nexport const env = EnvSchema.parse(process.env);\n```\n\n### パターン2：Zod v4標準の JSON Schema 変換\nZod v4では外部パッケージなしにスキーマを標準の JSON Schema に変換できます。OpenAPI仕様書の生成やAIのStructured Outputs連携にもそのまま活用できます。\n\n```ts\nconst jsonSchema = z.toJSONSchema(TaskSchema);\nconsole.log(JSON.stringify(jsonSchema, null, 2));\n```\n\n---\n\n## 6.4 公式資料リンク・参照ソースコード\n- [Zod v4 Official Documentation](https://zod.dev/)\n- [GitHub: colinhacks/zod](https://github.com/colinhacks/zod)\n  - 参照箇所: [`packages/zod/src/v4/classic/parse.ts`](https://github.com/colinhacks/zod/blob/main/packages/zod/src/v4/classic/parse.ts)（`ZodSafeParseSuccess` / `ZodSafeParseError` 型定義）\n\n---\n\n## 6.5 理解度確認\n\n### 問題1：型アサーションからZodへの置き換え\n次の危険なコードを、Zod v4の `safeParse` を使って実行時も型安全なコードに書き換えてください。\n\n```ts\ninterface LoginInput {\n  email: string;\n  password: string; // 8文字以上必須にしたい\n}\n\nfunction handleLogin(rawBody: unknown) {\n  const body = rawBody as LoginInput;\n  return `ログイン試行: ${body.email}`;\n}\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答例**:\n```ts\nimport * as z from \"zod\";\n\nconst LoginInputSchema = z.object({\n  email: z.string().email(\"有効なメールアドレスを入力してください\"),\n  password: z.string().min(8, \"パスワードは8文字以上必要です\"),\n});\n\ntype LoginInput = z.infer<typeof LoginInputSchema>;\n\nfunction handleLogin(rawBody: unknown): { ok: true; message: string } | { ok: false; errors: unknown } {\n  const parsed = LoginInputSchema.safeParse(rawBody);\n  if (!parsed.success) {\n    return { ok: false, errors: z.flattenError(parsed.error) };\n  }\n  const body: LoginInput = parsed.data;\n  return { ok: true, message: `ログイン試行: ${body.email}` };\n}\n```\n**解説**: `as LoginInput` を廃止し、`LoginInputSchema.safeParse(rawBody)` を通すことで、実行時に `email` 形式と `password` 長が保証され、かつ `LoginInput` 型も二重定義せずに自動導出できます。\n\n</details>\n\n### 問題2：`z.coerce.number()` が必要な理由\n環境変数 `process.env.PORT` を検証する際、`z.number()` ではなく `z.coerce.number()` を使う理由を答えてください。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\nOSの環境変数（`process.env`）の値はすべて**文字列（`string`）または `undefined`** として渡されるため、`PORT=3000` と設定しても `process.env.PORT` の値は `\"3000\"`（文字列）になります。`z.number()` では型不一致でバリデーションエラーになるため、入力を数値に変換してから検証する `z.coerce.number()` を使用します。\n\n</details>\n", "html": "<h1>第6章：ランタイム境界の型安全（Zod v4によるスキーマ検証）</h1>\n<p><strong>対象バージョン</strong>: Zod v4（4.6.7） / TypeScript 6.0（<code>strict: true</code> 必須）</p>\n<p>第3章で学んだ通り、<strong>TypeScriptの型チェックはコンパイル時（ビルド時）にしか存在せず、実行時には消えてしまいます</strong>。しかしWebアプリでは、APIリクエスト・外部APIのレスポンス・環境変数・フォーム入力など、「実行時にならないと中身が分からないデータ」を大量に扱います。本章では <strong>Zod v4</strong> を使い、実行時の安全性と静的型定義を1つに統合する方法を学びます。</p>\n<hr />\n<h2>6.1 コンパイル時型チェックの限界（「信頼できない外部データ」問題）</h2>\n<p>次のコードはTypeScriptのコンパイルを通過しますが、極めて危険です。</p>\n<pre><code class=\"language-ts\">interface User {\n  id: number;\n  name: string;\n}\n\n// 危険な例：as User は「中身を検査せずに、開発者がコンパイラを黙らせているだけ」\nasync function fetchUserUnsafe(url: string): Promise&lt;User&gt; {\n  const res = await fetch(url);\n  const data = (await res.json()) as User;\n  // もしサーバーが { id: &quot;123&quot;, name: null } を返しても、ここではエラーにならない\n  return data;\n}\n</code></pre>\n<p>外部から来るデータは本質的に <strong><code>unknown</code></strong> です。必要なのは「単なる型付け」ではなく、<strong>「実行時にデータの形を検証し、通ったものだけを型付きの値として返す（Parse, don't validate）」</strong>仕組みです。</p>\n<pre><code class=\"language-mermaid\">flowchart LR\n    Ext[&quot;外部データ (unknown)&lt;br/&gt;JSON / フォーム / 環境変数&quot;] --&gt; Zod[&quot;Zod スキーマ (境界の門番)&lt;br/&gt;safeParse(input)&quot;]\n    Zod --&gt;|検証成功 ok: true| Safe[&quot;型安全なデータ (z.infer&amp;lt;typeof Schema&amp;gt;)&lt;br/&gt;アプリ内部はコンパイル時型安全を100%信頼できる&quot;]\n    Zod --&gt;|検証失敗 ok: false| Err[&quot;構造化された ZodError&lt;br/&gt;400 Bad Request 等を返却&quot;]\n</code></pre>\n<hr />\n<h2>6.2 Zod v4の基本（スキーマ定義・<code>z.infer</code>・<code>parse</code> と <code>safeParse</code>）</h2>\n<p>Pythonで <strong>Pydantic</strong> を使ったことがある方なら、ZodはそのTypeScript版と考えると直感的に理解できます。最大の違いは、<strong>スキーマ定義を1回書くだけで、TypeScriptの型定義を二重に書く必要がない（Single Source of Truth）</strong>点です。</p>\n<pre><code class=\"language-ts\">// Zod v4 (npm install zod) / tsconfig.json の strict: true が前提\nimport * as z from &quot;zod&quot;;\n\n// 1. スキーマを定義する（実行時の検証ルール）\nconst TaskSchema = z.object({\n  id: z.string().uuid(),\n  title: z.string().min(1, &quot;タイトルは必須です&quot;).max(100),\n  priority: z.enum([&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;]).default(&quot;medium&quot;),\n  done: z.boolean().default(false),\n});\n\n// 2. スキーマから TypeScript の静的型を自動抽出する\ntype Task = z.infer&lt;typeof TaskSchema&gt;;\n// 推論される型: { id: string; title: string; priority: &quot;low&quot; | &quot;medium&quot; | &quot;high&quot;; done: boolean }\n</code></pre>\n<h3><code>parse</code> と <code>safeParse</code> の使い分け</h3>\n<p>実際の <code>colinhacks/zod</code> ソースコード（<code>packages/zod/src/v4/classic/parse.ts</code>）では、<code>safeParse</code> の戻り値は第3章・第4章で学んだ <strong>Discriminated Union（判別可能なユニオン型）</strong> として定義されています。</p>\n<pre><code class=\"language-ts\">// colinhacks/zod/packages/zod/src/v4/classic/parse.ts の型定義構造\nexport type ZodSafeParseSuccess&lt;T&gt; = { success: true; data: T; error?: never };\nexport type ZodSafeParseError&lt;T&gt; = { success: false; data?: never; error: ZodError&lt;T&gt; };\n</code></pre>\n<ul>\n<li><strong><code>parse(input)</code></strong>: 検証に失敗すると例外（<code>ZodError</code>）を <code>throw</code> します。起動時の環境変数チェックなど「失敗したら即クラッシュさせたい」場面に向いています。</li>\n<li><strong><code>safeParse(input)</code></strong>: 例外を投げず、<code>{ success: true, data }</code> または <code>{ success: false, error }</code> を返します。APIの入力検証など「想定内のユーザーエラー」を扱う場面で推奨されます。</li>\n</ul>\n<pre><code class=\"language-ts\">const rawInput: unknown = {\n  id: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,\n  title: &quot;Zodの学習&quot;,\n};\n\nconst result = TaskSchema.safeParse(rawInput);\n\nif (result.success) {\n  // result.data は確実に Task 型（priority: &quot;medium&quot;, done: false が補完済み）\n  console.log(&quot;検証済みタスク:&quot;, result.data.title, result.data.priority);\n} else {\n  // result.error.issues にフィールドごとの詳細な失敗理由が入る\n  console.error(&quot;入力エラー:&quot;, z.flattenError(result.error));\n}\n</code></pre>\n<hr />\n<h2>6.3 実践パターン（環境変数・API境界・JSON Schema連携）</h2>\n<h3>パターン1：起動時の環境変数バリデーション</h3>\n<p>「環境変数を設定し忘れて本番でリクエストを受けた瞬間に落ちる」事故を防ぐため、サーバー起動時に <code>process.env</code> をZodで検証します。</p>\n<pre><code class=\"language-ts\">import * as z from &quot;zod&quot;;\n\nconst EnvSchema = z.object({\n  NODE_ENV: z.enum([&quot;development&quot;, &quot;production&quot;, &quot;test&quot;]).default(&quot;development&quot;),\n  PORT: z.coerce.number().int().min(1).max(65535).default(3000), // 文字列を数値へ強制変換\n  API_KEY: z.string().min(10, &quot;API_KEYが短すぎるか未設定です&quot;),\n});\n\n// 起動時に不備があれば即座に明確なエラーで停止する\nexport const env = EnvSchema.parse(process.env);\n</code></pre>\n<h3>パターン2：Zod v4標準の JSON Schema 変換</h3>\n<p>Zod v4では外部パッケージなしにスキーマを標準の JSON Schema に変換できます。OpenAPI仕様書の生成やAIのStructured Outputs連携にもそのまま活用できます。</p>\n<pre><code class=\"language-ts\">const jsonSchema = z.toJSONSchema(TaskSchema);\nconsole.log(JSON.stringify(jsonSchema, null, 2));\n</code></pre>\n<hr />\n<h2>6.4 公式資料リンク・参照ソースコード</h2>\n<ul>\n<li><a href=\"https://zod.dev/\">Zod v4 Official Documentation</a></li>\n<li><a href=\"https://github.com/colinhacks/zod\">GitHub: colinhacks/zod</a></li>\n<li>参照箇所: <a href=\"https://github.com/colinhacks/zod/blob/main/packages/zod/src/v4/classic/parse.ts\"><code>packages/zod/src/v4/classic/parse.ts</code></a>（<code>ZodSafeParseSuccess</code> / <code>ZodSafeParseError</code> 型定義）</li>\n</ul>\n<hr />\n<h2>6.5 理解度確認</h2>\n<h3>問題1：型アサーションからZodへの置き換え</h3>\n<p>次の危険なコードを、Zod v4の <code>safeParse</code> を使って実行時も型安全なコードに書き換えてください。</p>\n<pre><code class=\"language-ts\">interface LoginInput {\n  email: string;\n  password: string; // 8文字以上必須にしたい\n}\n\nfunction handleLogin(rawBody: unknown) {\n  const body = rawBody as LoginInput;\n  return `ログイン試行: ${body.email}`;\n}\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答例**:\n\n<pre><code class=\"language-ts\">import * as z from &quot;zod&quot;;\n\nconst LoginInputSchema = z.object({\n  email: z.string().email(&quot;有効なメールアドレスを入力してください&quot;),\n  password: z.string().min(8, &quot;パスワードは8文字以上必要です&quot;),\n});\n\ntype LoginInput = z.infer&lt;typeof LoginInputSchema&gt;;\n\nfunction handleLogin(rawBody: unknown): { ok: true; message: string } | { ok: false; errors: unknown } {\n  const parsed = LoginInputSchema.safeParse(rawBody);\n  if (!parsed.success) {\n    return { ok: false, errors: z.flattenError(parsed.error) };\n  }\n  const body: LoginInput = parsed.data;\n  return { ok: true, message: `ログイン試行: ${body.email}` };\n}\n</code></pre>\n\n**解説**: `as LoginInput` を廃止し、`LoginInputSchema.safeParse(rawBody)` を通すことで、実行時に `email` 形式と `password` 長が保証され、かつ `LoginInput` 型も二重定義せずに自動導出できます。\n\n</details>\n\n<h3>問題2：<code>z.coerce.number()</code> が必要な理由</h3>\n<p>環境変数 <code>process.env.PORT</code> を検証する際、<code>z.number()</code> ではなく <code>z.coerce.number()</code> を使う理由を答えてください。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\nOSの環境変数（`process.env`）の値はすべて**文字列（`string`）または `undefined`** として渡されるため、`PORT=3000` と設定しても `process.env.PORT` の値は `\"3000\"`（文字列）になります。`z.number()` では型不一致でバリデーションエラーになるため、入力を数値に変換してから検証する `z.coerce.number()` を使用します。\n\n</details>"}, {"id": "ch7", "number": 7, "title": "第7章：型安全なWebアプリケーション開発（Hono + フロントエンド連携）", "sections": [{"id": "ch7-sec1", "title": "7.1 Web標準ベースのサーバー設計（Expressとの比較）"}, {"id": "ch7-sec2", "title": "7.2 Hono + Zod による型安全なREST API実装"}, {"id": "ch7-sec3", "title": "7.3 Hono RPC（`hc<AppType>`）によるEnd-to-End型共有の仕組み"}, {"id": "ch7-sec4", "title": "7.4 ブラウザ側TypeScriptアプリからの呼び出し"}, {"id": "ch7-sec5", "title": "7.5 公式資料リンク・参照ソースコード"}, {"id": "ch7-sec6", "title": "7.6 理解度確認"}], "markdown": "# 第7章：型安全なWebアプリケーション開発（Hono + フロントエンド連携）\n\n**対象バージョン**: Hono / Zod v4 / TypeScript 6.0 / Node.js 26.15.0 LTS\n\nWebアプリ開発で最もバグが起きやすいのは**「バックエンド（サーバー）とフロントエンド（ブラウザ）の通信のつなぎ目」**です。サーバー側でAPIのURLやレスポンスのフィールド名を少し変えただけで、ブラウザ側のコードが気づかずに壊れる——この問題を根本から解決するのが、**Hono + Zod による End-to-End 型安全**です。\n\n---\n\n## 7.1 Web標準ベースのサーバー設計（Expressとの比較）\n\nNode.jsのWebフレームワークとして長年使われてきた **Express**（`expressjs/express`）は、Node.js固有の `req` / `res` オブジェクト（`lib/router/route.js` 等）を前提に設計されています。\n\n一方、現代の **Hono**（`honojs/hono`）は、ブラウザやNode.js 26で共通の **Web標準API（`Request` / `Response`）** のみを使って構築されています。\n\n| 比較項目 | Express（従来型） | Hono（Web標準ベース） |\n| :--- | :--- | :--- |\n| **基盤API** | Node.js固有 (`IncomingMessage`, `ServerResponse`) | Web標準 (`Request`, `Response`, `URL`) |\n| **TypeScript対応** | `@types/express` が別途必要、型推論が限定的 | TypeScriptファースト設計、パスパラメータもリテラル型推論 |\n| **クライアントとの型共有** | 別途OpenAPI生成や手動型定義が必要 | **`hc<AppType>` によるゼロビルドRPC型共有** |\n| **マルチランタイム** | Node.js中心 | Node.js / Deno / Bun / Cloudflare Workers で同一コードが動作 |\n\n---\n\n## 7.2 Hono + Zod による型安全なREST API実装\n\nここでは、タスク管理アプリ（サンプルデータ `sample_tasks.json` を参照）を題材に、Node.js 26 LTS上で動作するHono APIサーバーを構築します。\n\n**必要な依存関係**:\n```bash\nnpm install hono @hono/node-server @hono/zod-validator zod\n```\n\n### サーバー実装（`src/server.ts`）\n重要なポイントは、**ルート定義をメソッドチェーンで繋ぎ、その変数の型 `typeof routes` を `export type AppType` として公開する**ことです。\n\n```ts\n// src/server.ts (Node.js 26 LTS + Hono + Zod v4)\nimport { Hono } from \"hono\";\nimport { cors } from \"hono/cors\";\nimport { serve } from \"@hono/node-server\";\nimport { zValidator } from \"@hono/zod-validator\";\nimport * as z from \"zod\";\n\nconst CreateTaskSchema = z.object({\n  title: z.string().min(1).max(100),\n  priority: z.enum([\"low\", \"medium\", \"high\"]).default(\"medium\"),\n});\n\nexport interface TaskItem {\n  id: string;\n  title: string;\n  priority: \"low\" | \"medium\" | \"high\";\n  done: boolean;\n}\n\nconst tasks: TaskItem[] = [\n  { id: \"t-1\", title: \"TypeScript 6.0のtsconfigを設定する\", priority: \"high\", done: true },\n  { id: \"t-2\", title: \"ZodスキーマでAPI境界を検証する\", priority: \"medium\", done: false },\n];\n\nconst app = new Hono();\n\n// ブラウザからのクロスオリジン通信を許可（開発用）\napp.use(\"/api/*\", cors());\n\n// 重要：RPC型推論のため、ルートをメソッドチェーンで定義して変数に保持する\nconst routes = app\n  .get(\"/api/tasks\", (c) => {\n    return c.json({ tasks }, 200);\n  })\n  .post(\"/api/tasks\", zValidator(\"json\", CreateTaskSchema), (c) => {\n    // c.req.valid(\"json\") は CreateTaskSchema から推論された型になる！\n    const input = c.req.valid(\"json\");\n    const created: TaskItem = {\n      id: `t-${Date.now()}`,\n      title: input.title,\n      priority: input.priority,\n      done: false,\n    };\n    tasks.push(created);\n    return c.json({ task: created }, 201);\n  });\n\n// クライアント側に共有する「型だけ」のエクスポート（実行時コードはゼロ）\nexport type AppType = typeof routes;\n\nserve({ fetch: app.fetch, port: 3000 }, () => {\n  console.log(\"Hono server running at http://localhost:3000\");\n});\n```\n\n---\n\n## 7.3 Hono RPC（`hc<AppType>`）によるEnd-to-End型共有の仕組み\n\nなぜ `export type AppType = typeof routes` だけでクライアント側がすべてのAPIのパス・引数・戻り値を知ることができるのでしょうか？\n\n実際の `honojs/hono` のソースコードを見ると、2つの仕組みが組み合わさっています。\n1. **`src/types.ts`（コンパイル時）**: `.get()` や `.post()` をメソッドチェーンで呼ぶたびに、TypeScriptのジェネリクスが累積的にルート情報（パス・HTTPメソッド・バリデーション済み入力型・`c.json()` の戻り値型）を型レベルで蓄積します。\n2. **`src/client/client.ts`（実行時）**: `hc<AppType>(baseUrl)` は内部で JavaScript の `Proxy` を使っており、`client.api.tasks.$post(...)` のようなプロパティアクセスを動的にURLパス `/api/tasks` と `fetch()` 呼び出しに変換します。\n\n```mermaid\nsequenceDiagram\n    participant S as サーバー (src/server.ts)\n    participant T as 型定義 (export type AppType)\n    participant C as ブラウザ (src/client.ts)\n    S->>T: メソッドチェーンの型を自動抽出\n    T-->>C: import type { AppType } (実行時コード0バイト)\n    Note over C: client.api.tasks.$post({ json: { title } })<br/>パスや引数がズレると即コンパイルエラー\n    C->>S: 実行時は通常の fetch() でHTTP通信\n    S-->>C: Zod検証済みJSONレスポンス\n```\n\n---\n\n## 7.4 ブラウザ側TypeScriptアプリからの呼び出し\n\nブラウザ側では `import type { AppType }` だけを読み込みます（サーバーの実装コードは一切バンドルされません）。\n\n```ts\n// src/client.ts (ブラウザ側 TypeScript)\nimport { hc } from \"hono/client\";\nimport type { AppType } from \"./server.ts\";\n\nconst client = hc<AppType>(\"http://localhost:3000\");\n\nasync function loadAndRenderTasks(listEl: HTMLElement): Promise<void> {\n  const res = await client.api.tasks.$get();\n  if (!res.ok) {\n    throw new Error(`一覧取得失敗: ${res.status}`);\n  }\n\n  // data の型は自動的に { tasks: TaskItem[] } として補完される！\n  const data = await res.json();\n  listEl.replaceChildren();\n\n  for (const task of data.tasks) {\n    const li = document.createElement(\"li\");\n    li.textContent = `[${task.priority}] ${task.title}`;\n    listEl.append(li);\n  }\n}\n\nasync function addNewTask(title: string): Promise<void> {\n  // json の中身が CreateTaskSchema と一致しないとコンパイルエラーになる\n  const res = await client.api.tasks.$post({\n    json: { title, priority: \"high\" },\n  });\n  if (!res.ok) {\n    throw new Error(`追加失敗: ${res.status}`);\n  }\n  const { task } = await res.json();\n  console.log(\"作成成功:\", task.id);\n}\n```\n\n### よくある間違い：ルートをチェーンせず別々の文で書いてしまう\n```ts\n// 悪い例：これでは AppType にルート情報が蓄積されない！\napp.get(\"/api/tasks\", (c) => c.json({ tasks }));\napp.post(\"/api/tasks\", (c) => c.json({ ok: true }));\nexport type AppType = typeof app; // ルート情報が空になる\n```\nTypeScriptは代入後のミューテーション（元の変数への破壊的メソッド呼び出し）を型に反映できないため、必ず `const routes = app.get(...).post(...)` のように**戻り値を受け取るチェーン**で書きます。\n\n---\n\n## 7.5 公式資料リンク・参照ソースコード\n- [Hono Official Documentation](https://hono.dev/docs/)\n- [GitHub: honojs/hono](https://github.com/honojs/hono)\n  - 参照箇所: [`src/client/client.ts`](https://github.com/honojs/hono/blob/main/src/client/client.ts)（`Proxy` によるRPCクライアント）、`src/types.ts`（ルート型蓄積）\n- [GitHub: expressjs/express](https://github.com/expressjs/express)\n  - 参照箇所: `lib/router/route.js`（Node.js固有HTTPオブジェクトベースのルーティング対比）\n- 同梱サンプルデータ: `sample_tasks.json`（タスク管理API用初期データ）\n\n---\n\n## 7.6 理解度確認\n\n### 問題1：End-to-End型安全の検知タイミング\n`src/server.ts` の `GET /api/tasks` のレスポンスを `c.json({ items: tasks }, 200)`（`tasks` から `items` に変更）に書き換えた場合、`src/client.ts` では何が起きますか？\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\nブラウザを起動してAPIを叩く**前**に、`src/client.ts` の `for (const task of data.tasks)` の行で **TypeScriptのコンパイルエラー**（`Property 'tasks' does not exist on type '{ items: TaskItem[] }'`）が発生します。サーバー側の変更が即座にフロントエンドの修正箇所を教えてくれます。\n\n</details>\n\n### 問題2：`import type` を使う理由\n`src/client.ts` で `import { AppType } from \"./server.ts\"` ではなく `import type { AppType } from \"./server.ts\"` と書くべき理由を2つ挙げてください。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n1. **バンドルサイズとセキュリティ**: 値としてインポートすると、サーバー側のコード（`serve()` やNode.js専用モジュール）がブラウザ側のバンドルに混入してエラーや情報漏洩の原因になります。`import type` ならコンパイル時に完全に消去されます。\n2. **TS設定（`verbatimModuleSyntax`）への準拠**: 第3章で設定した `verbatimModuleSyntax: true` 環境では、型のみのインポートに `import type` を付けることが必須です。\n\n</details>\n", "html": "<h1>第7章：型安全なWebアプリケーション開発（Hono + フロントエンド連携）</h1>\n<p><strong>対象バージョン</strong>: Hono / Zod v4 / TypeScript 6.0 / Node.js 26.15.0 LTS</p>\n<p>Webアプリ開発で最もバグが起きやすいのは<strong>「バックエンド（サーバー）とフロントエンド（ブラウザ）の通信のつなぎ目」</strong>です。サーバー側でAPIのURLやレスポンスのフィールド名を少し変えただけで、ブラウザ側のコードが気づかずに壊れる——この問題を根本から解決するのが、<strong>Hono + Zod による End-to-End 型安全</strong>です。</p>\n<hr />\n<h2>7.1 Web標準ベースのサーバー設計（Expressとの比較）</h2>\n<p>Node.jsのWebフレームワークとして長年使われてきた <strong>Express</strong>（<code>expressjs/express</code>）は、Node.js固有の <code>req</code> / <code>res</code> オブジェクト（<code>lib/router/route.js</code> 等）を前提に設計されています。</p>\n<p>一方、現代の <strong>Hono</strong>（<code>honojs/hono</code>）は、ブラウザやNode.js 26で共通の <strong>Web標準API（<code>Request</code> / <code>Response</code>）</strong> のみを使って構築されています。</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">比較項目</th>\n<th style=\"text-align: left;\">Express（従来型）</th>\n<th style=\"text-align: left;\">Hono（Web標準ベース）</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><strong>基盤API</strong></td>\n<td style=\"text-align: left;\">Node.js固有 (<code>IncomingMessage</code>, <code>ServerResponse</code>)</td>\n<td style=\"text-align: left;\">Web標準 (<code>Request</code>, <code>Response</code>, <code>URL</code>)</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>TypeScript対応</strong></td>\n<td style=\"text-align: left;\"><code>@types/express</code> が別途必要、型推論が限定的</td>\n<td style=\"text-align: left;\">TypeScriptファースト設計、パスパラメータもリテラル型推論</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>クライアントとの型共有</strong></td>\n<td style=\"text-align: left;\">別途OpenAPI生成や手動型定義が必要</td>\n<td style=\"text-align: left;\"><strong><code>hc&lt;AppType&gt;</code> によるゼロビルドRPC型共有</strong></td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><strong>マルチランタイム</strong></td>\n<td style=\"text-align: left;\">Node.js中心</td>\n<td style=\"text-align: left;\">Node.js / Deno / Bun / Cloudflare Workers で同一コードが動作</td>\n</tr>\n</tbody>\n</table>\n<hr />\n<h2>7.2 Hono + Zod による型安全なREST API実装</h2>\n<p>ここでは、タスク管理アプリ（サンプルデータ <code>sample_tasks.json</code> を参照）を題材に、Node.js 26 LTS上で動作するHono APIサーバーを構築します。</p>\n<p><strong>必要な依存関係</strong>:</p>\n<pre><code class=\"language-bash\">npm install hono @hono/node-server @hono/zod-validator zod\n</code></pre>\n<h3>サーバー実装（<code>src/server.ts</code>）</h3>\n<p>重要なポイントは、<strong>ルート定義をメソッドチェーンで繋ぎ、その変数の型 <code>typeof routes</code> を <code>export type AppType</code> として公開する</strong>ことです。</p>\n<pre><code class=\"language-ts\">// src/server.ts (Node.js 26 LTS + Hono + Zod v4)\nimport { Hono } from &quot;hono&quot;;\nimport { cors } from &quot;hono/cors&quot;;\nimport { serve } from &quot;@hono/node-server&quot;;\nimport { zValidator } from &quot;@hono/zod-validator&quot;;\nimport * as z from &quot;zod&quot;;\n\nconst CreateTaskSchema = z.object({\n  title: z.string().min(1).max(100),\n  priority: z.enum([&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;]).default(&quot;medium&quot;),\n});\n\nexport interface TaskItem {\n  id: string;\n  title: string;\n  priority: &quot;low&quot; | &quot;medium&quot; | &quot;high&quot;;\n  done: boolean;\n}\n\nconst tasks: TaskItem[] = [\n  { id: &quot;t-1&quot;, title: &quot;TypeScript 6.0のtsconfigを設定する&quot;, priority: &quot;high&quot;, done: true },\n  { id: &quot;t-2&quot;, title: &quot;ZodスキーマでAPI境界を検証する&quot;, priority: &quot;medium&quot;, done: false },\n];\n\nconst app = new Hono();\n\n// ブラウザからのクロスオリジン通信を許可（開発用）\napp.use(&quot;/api/*&quot;, cors());\n\n// 重要：RPC型推論のため、ルートをメソッドチェーンで定義して変数に保持する\nconst routes = app\n  .get(&quot;/api/tasks&quot;, (c) =&gt; {\n    return c.json({ tasks }, 200);\n  })\n  .post(&quot;/api/tasks&quot;, zValidator(&quot;json&quot;, CreateTaskSchema), (c) =&gt; {\n    // c.req.valid(&quot;json&quot;) は CreateTaskSchema から推論された型になる！\n    const input = c.req.valid(&quot;json&quot;);\n    const created: TaskItem = {\n      id: `t-${Date.now()}`,\n      title: input.title,\n      priority: input.priority,\n      done: false,\n    };\n    tasks.push(created);\n    return c.json({ task: created }, 201);\n  });\n\n// クライアント側に共有する「型だけ」のエクスポート（実行時コードはゼロ）\nexport type AppType = typeof routes;\n\nserve({ fetch: app.fetch, port: 3000 }, () =&gt; {\n  console.log(&quot;Hono server running at http://localhost:3000&quot;);\n});\n</code></pre>\n<hr />\n<h2>7.3 Hono RPC（<code>hc&lt;AppType&gt;</code>）によるEnd-to-End型共有の仕組み</h2>\n<p>なぜ <code>export type AppType = typeof routes</code> だけでクライアント側がすべてのAPIのパス・引数・戻り値を知ることができるのでしょうか？</p>\n<p>実際の <code>honojs/hono</code> のソースコードを見ると、2つの仕組みが組み合わさっています。\n1. <strong><code>src/types.ts</code>（コンパイル時）</strong>: <code>.get()</code> や <code>.post()</code> をメソッドチェーンで呼ぶたびに、TypeScriptのジェネリクスが累積的にルート情報（パス・HTTPメソッド・バリデーション済み入力型・<code>c.json()</code> の戻り値型）を型レベルで蓄積します。\n2. <strong><code>src/client/client.ts</code>（実行時）</strong>: <code>hc&lt;AppType&gt;(baseUrl)</code> は内部で JavaScript の <code>Proxy</code> を使っており、<code>client.api.tasks.$post(...)</code> のようなプロパティアクセスを動的にURLパス <code>/api/tasks</code> と <code>fetch()</code> 呼び出しに変換します。</p>\n<pre><code class=\"language-mermaid\">sequenceDiagram\n    participant S as サーバー (src/server.ts)\n    participant T as 型定義 (export type AppType)\n    participant C as ブラウザ (src/client.ts)\n    S-&gt;&gt;T: メソッドチェーンの型を自動抽出\n    T--&gt;&gt;C: import type { AppType } (実行時コード0バイト)\n    Note over C: client.api.tasks.$post({ json: { title } })&lt;br/&gt;パスや引数がズレると即コンパイルエラー\n    C-&gt;&gt;S: 実行時は通常の fetch() でHTTP通信\n    S--&gt;&gt;C: Zod検証済みJSONレスポンス\n</code></pre>\n<hr />\n<h2>7.4 ブラウザ側TypeScriptアプリからの呼び出し</h2>\n<p>ブラウザ側では <code>import type { AppType }</code> だけを読み込みます（サーバーの実装コードは一切バンドルされません）。</p>\n<pre><code class=\"language-ts\">// src/client.ts (ブラウザ側 TypeScript)\nimport { hc } from &quot;hono/client&quot;;\nimport type { AppType } from &quot;./server.ts&quot;;\n\nconst client = hc&lt;AppType&gt;(&quot;http://localhost:3000&quot;);\n\nasync function loadAndRenderTasks(listEl: HTMLElement): Promise&lt;void&gt; {\n  const res = await client.api.tasks.$get();\n  if (!res.ok) {\n    throw new Error(`一覧取得失敗: ${res.status}`);\n  }\n\n  // data の型は自動的に { tasks: TaskItem[] } として補完される！\n  const data = await res.json();\n  listEl.replaceChildren();\n\n  for (const task of data.tasks) {\n    const li = document.createElement(&quot;li&quot;);\n    li.textContent = `[${task.priority}] ${task.title}`;\n    listEl.append(li);\n  }\n}\n\nasync function addNewTask(title: string): Promise&lt;void&gt; {\n  // json の中身が CreateTaskSchema と一致しないとコンパイルエラーになる\n  const res = await client.api.tasks.$post({\n    json: { title, priority: &quot;high&quot; },\n  });\n  if (!res.ok) {\n    throw new Error(`追加失敗: ${res.status}`);\n  }\n  const { task } = await res.json();\n  console.log(&quot;作成成功:&quot;, task.id);\n}\n</code></pre>\n<h3>よくある間違い：ルートをチェーンせず別々の文で書いてしまう</h3>\n<pre><code class=\"language-ts\">// 悪い例：これでは AppType にルート情報が蓄積されない！\napp.get(&quot;/api/tasks&quot;, (c) =&gt; c.json({ tasks }));\napp.post(&quot;/api/tasks&quot;, (c) =&gt; c.json({ ok: true }));\nexport type AppType = typeof app; // ルート情報が空になる\n</code></pre>\n<p>TypeScriptは代入後のミューテーション（元の変数への破壊的メソッド呼び出し）を型に反映できないため、必ず <code>const routes = app.get(...).post(...)</code> のように<strong>戻り値を受け取るチェーン</strong>で書きます。</p>\n<hr />\n<h2>7.5 公式資料リンク・参照ソースコード</h2>\n<ul>\n<li><a href=\"https://hono.dev/docs/\">Hono Official Documentation</a></li>\n<li><a href=\"https://github.com/honojs/hono\">GitHub: honojs/hono</a></li>\n<li>参照箇所: <a href=\"https://github.com/honojs/hono/blob/main/src/client/client.ts\"><code>src/client/client.ts</code></a>（<code>Proxy</code> によるRPCクライアント）、<code>src/types.ts</code>（ルート型蓄積）</li>\n<li><a href=\"https://github.com/expressjs/express\">GitHub: expressjs/express</a></li>\n<li>参照箇所: <code>lib/router/route.js</code>（Node.js固有HTTPオブジェクトベースのルーティング対比）</li>\n<li>同梱サンプルデータ: <code>sample_tasks.json</code>（タスク管理API用初期データ）</li>\n</ul>\n<hr />\n<h2>7.6 理解度確認</h2>\n<h3>問題1：End-to-End型安全の検知タイミング</h3>\n<p><code>src/server.ts</code> の <code>GET /api/tasks</code> のレスポンスを <code>c.json({ items: tasks }, 200)</code>（<code>tasks</code> から <code>items</code> に変更）に書き換えた場合、<code>src/client.ts</code> では何が起きますか？</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\nブラウザを起動してAPIを叩く**前**に、`src/client.ts` の `for (const task of data.tasks)` の行で **TypeScriptのコンパイルエラー**（`Property 'tasks' does not exist on type '{ items: TaskItem[] }'`）が発生します。サーバー側の変更が即座にフロントエンドの修正箇所を教えてくれます。\n\n</details>\n\n<h3>問題2：<code>import type</code> を使う理由</h3>\n<p><code>src/client.ts</code> で <code>import { AppType } from \"./server.ts\"</code> ではなく <code>import type { AppType } from \"./server.ts\"</code> と書くべき理由を2つ挙げてください。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n1. **バンドルサイズとセキュリティ**: 値としてインポートすると、サーバー側のコード（`serve()` やNode.js専用モジュール）がブラウザ側のバンドルに混入してエラーや情報漏洩の原因になります。`import type` ならコンパイル時に完全に消去されます。\n2. **TS設定（`verbatimModuleSyntax`）への準拠**: 第3章で設定した `verbatimModuleSyntax: true` 環境では、型のみのインポートに `import type` を付けることが必須です。\n\n</details>"}, {"id": "ch8", "number": 8, "title": "第8章：テスト・セキュリティ・実務の設計判断", "sections": [{"id": "ch8-sec1", "title": "8.1 Node.js標準テストランナー（`node:test` / `node:assert`）"}, {"id": "ch8-sec2", "title": "8.2 WebアプリとNode.jsのセキュリティベストプラクティス"}, {"id": "ch8-sec3", "title": "8.3 実務での設計判断ガイド"}, {"id": "ch8-sec4", "title": "8.4 公式資料リンク・参照ソースコード"}, {"id": "ch8-sec5", "title": "8.5 理解度確認"}], "markdown": "# 第8章：テスト・セキュリティ・実務の設計判断\n\n**対象バージョン**: Node.js 26.15.0 LTS / TypeScript 6.0 / Hono / Zod v4\n\n動くWebアプリケーションが作れるようになったら、最後に**「壊れないことを自動で確認する（テスト）」「攻撃から守る（セキュリティ）」「技術を目的に応じて選び分ける（設計判断）」**力を身につけます。これで学習は実務レベルに到達します。\n\n---\n\n## 8.1 Node.js標準テストランナー（`node:test` / `node:assert`）\n\nPythonで標準の `unittest` や `pytest` を使うように、Node.js 26 LTSでは外部ライブラリをインストールせずに **`node:test`** と **`node:assert/strict`** で本格的な単体テスト・統合テストが書けます。しかも型ストリッピングにより `.test.ts` をそのまま実行できます。\n\n```ts\n// task-service.test.ts (Node.js 26 LTS)\nimport { describe, it } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { divide } from \"./math.ts\";\n\ndescribe(\"divide (Result型パターン)\", () => {\n  it(\"正常な割り算で ok: true と商を返す\", () => {\n    const res = divide(10, 2);\n    assert.deepEqual(res, { ok: true, value: 5 });\n  });\n\n  it(\"0除算では例外を投げず ok: false を返す\", () => {\n    const res = divide(10, 0);\n    assert.equal(res.ok, false);\n    if (!res.ok) {\n      assert.match(res.error, /0で割る/);\n    }\n  });\n});\n```\n\n### Hono APIの統合テスト（HTTPサーバーを起動せずにテストする）\nHonoの `app.request()` メソッドを使うと、ポートを開かずにメモリ上で直接 `Request` を渡してレスポンスを検証できるため、高速で並列実行に強いテストが書けます。\n\n```ts\nimport { describe, it } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { Hono } from \"hono\";\n\nconst app = new Hono().get(\"/ping\", (c) => c.json({ pong: true }));\n\ndescribe(\"Hono API\", () => {\n  it(\"GET /ping が 200 と JSON を返す\", async () => {\n    const res = await app.request(\"/ping\");\n    assert.equal(res.status, 200);\n    assert.deepEqual(await res.json(), { pong: true });\n  });\n});\n```\n\n```bash\n# 実行コマンド\nnode --test\n```\n\n---\n\n## 8.2 WebアプリとNode.jsのセキュリティベストプラクティス\n\nNode.js公式のセキュリティガイドに基づき、Webアプリ公開前に必ず確認すべき4つの防衛線を示します。\n\n1. **XSS（クロスサイトスクリプティング）の防止**:\n   - ブラウザでユーザー入力やAPIレスポンスを描画する際、`innerHTML` は使わず **`textContent`** を使う（第2章）。\n2. **境界での入力検証（インジェクション・異常値対策）**:\n   - クライアント側のバリデーションは容易にバイパスされるため、**必ずサーバー側のAPI入口でZod等によるスキーマ検証を行う**（第6章・第7章）。\n3. **CORS（オリジン間リソース共有）の最小許可**:\n   - 本番環境では `cors()` を無制限（`*`）にせず、フロントエンドの正確なオリジン（例：`https://app.example.com`）のみを許可する。\n4. **秘密情報（シークレット）の保護**:\n   - APIキーやDBパスワードをソースコードやフロントエンドの `.ts` ファイルに直書きしない（ブラウザに配信されるコードは誰でも中身を読める）。サーバー側の環境変数（`--env-file=.env`）に閉じ込め、`.env` は必ず `.gitignore` に登録する。\n\n---\n\n## 8.3 実務での設計判断ガイド\n\n「常に最新の派手な技術を使う」のではなく、要件に合わせて最適な構成を選ぶのが実務のエンジニアリングです。\n\n### 判断1：Node.js 型ストリッピング vs ビルドツール（`tsc` / Vite）\n- **型ストリッピング（`node app.ts`）が向く場面**: バックエンドAPI、CLIツール、バッチ処理、学習用プロトタイプ。ビルド待ち時間ゼロでシンプル。\n- **ビルド（`tsc` / Vite / `tsdown`）が必要な場面**: ブラウザ向けコードのバンドル（`vitejs/vite` の `packages/vite/src/node/server/index.ts` が開発サーバーとビルドを担う）、npmパッケージとしての公開（`.d.ts` 型定義ファイルの出力が必要）、`enum` 等の非消去構文を使う既存コードベース。\n\n### 判断2：Webフレームワークの選定\n- **Hono**: 軽量API、TypeScriptによるEnd-to-End型安全（RPC）、マルチランタイム対応を求める新規プロジェクト。\n- **Express**: 既存のレガシー資産や豊富な既存ミドルウェアをそのまま活かしたい保守案件。\n- **NestJS / Next.js**: 大規模チームでの厳格なDIアーキテクチャや、ReactのSSR（サーバーサイドレンダリング）を統合したいフルスタック案件。\n\n### 判断3：型安全の投資対効果\nTypeScriptの型定義をパズルのように過度に複雑化させる必要はありません。**「外部境界をZodで固める」「`any` を禁止し `unknown` + Narrowing を使う」「`strict: true` をオンにする」**の3点だけで、実務で起きるランタイムエラーの大半は防ぐことができます。\n\n---\n\n## 8.4 公式資料リンク・参照ソースコード\n- [Node.js API: Test runner (`node:test`)](https://nodejs.org/api/test.html)\n- [Node.js Learn: Using Node.js's test runner](https://nodejs.org/learn/test-runner/using-test-runner)\n- [Node.js Learn: Security Best Practices](https://nodejs.org/learn/getting-started/security-best-practices)\n- [GitHub: vitejs/vite](https://github.com/vitejs/vite)（参照箇所: [`packages/vite/src/node/server/index.ts`](https://github.com/vitejs/vite/blob/main/packages/vite/src/node/server/index.ts)）\n\n---\n\n## 8.5 理解度確認\n\n### 問題1：テスト設計とセキュリティレビュー\n次のAPIハンドラには、セキュリティ上およびテスト上の問題があります。問題点を2つ指摘し、改善案を示してください。\n\n```ts\napp.post(\"/api/profile\", async (c) => {\n  const body = await c.req.json();\n  const apiKey = \"sk-live-secret-12345\";\n  return c.json({ greeting: `<b>${body.name}</b>`, keyUsed: true });\n});\n```\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**問題点**:\n1. **入力検証の欠如**: `c.req.json()` の結果を検証せずに `body.name` にアクセスしているため、不正なデータ型や巨大文字列、未定義エラーを防げません（`zValidator` を使うべき）。またレスポンスにHTMLタグ `<b>` を混ぜて返す設計は、クライアント側でのXSS誤用を招きます。\n2. **シークレットのハードコード**: `apiKey` をソースコードに直接記述しているため、Gitリポジトリに漏洩するリスクがあります（環境変数 `process.env` とZod検証で読み込むべき）。\n\n</details>\n\n### 問題2：構成選定のケーススタディ\n「社内のCSVデータを夜間バッチで集計し、Slackに通知するNode.jsスクリプトをTypeScriptで書きたい」という要件に対し、ビルドツール（Viteや`tsc`出力）とNode.js 26 LTSの型ストリッピングのどちらを選ぶべきか、理由とともに答えてください。\n\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n**Node.js 26 LTSのネイティブ型ストリッピング**を選ぶべきです。\n**理由**: ブラウザ向けのバンドルやnpmパッケージ公開（`.d.ts`出力）が不要な単体サーバーサイドスクリプトであり、ビルド工程を省いて `node batch.ts` で直接実行できるため保守コストが最も低く抑えられます（型安全性はCIや開発時に `npx tsc --noEmit` を実行して担保します）。\n\n</details>\n", "html": "<h1>第8章：テスト・セキュリティ・実務の設計判断</h1>\n<p><strong>対象バージョン</strong>: Node.js 26.15.0 LTS / TypeScript 6.0 / Hono / Zod v4</p>\n<p>動くWebアプリケーションが作れるようになったら、最後に<strong>「壊れないことを自動で確認する（テスト）」「攻撃から守る（セキュリティ）」「技術を目的に応じて選び分ける（設計判断）」</strong>力を身につけます。これで学習は実務レベルに到達します。</p>\n<hr />\n<h2>8.1 Node.js標準テストランナー（<code>node:test</code> / <code>node:assert</code>）</h2>\n<p>Pythonで標準の <code>unittest</code> や <code>pytest</code> を使うように、Node.js 26 LTSでは外部ライブラリをインストールせずに <strong><code>node:test</code></strong> と <strong><code>node:assert/strict</code></strong> で本格的な単体テスト・統合テストが書けます。しかも型ストリッピングにより <code>.test.ts</code> をそのまま実行できます。</p>\n<pre><code class=\"language-ts\">// task-service.test.ts (Node.js 26 LTS)\nimport { describe, it } from &quot;node:test&quot;;\nimport assert from &quot;node:assert/strict&quot;;\nimport { divide } from &quot;./math.ts&quot;;\n\ndescribe(&quot;divide (Result型パターン)&quot;, () =&gt; {\n  it(&quot;正常な割り算で ok: true と商を返す&quot;, () =&gt; {\n    const res = divide(10, 2);\n    assert.deepEqual(res, { ok: true, value: 5 });\n  });\n\n  it(&quot;0除算では例外を投げず ok: false を返す&quot;, () =&gt; {\n    const res = divide(10, 0);\n    assert.equal(res.ok, false);\n    if (!res.ok) {\n      assert.match(res.error, /0で割る/);\n    }\n  });\n});\n</code></pre>\n<h3>Hono APIの統合テスト（HTTPサーバーを起動せずにテストする）</h3>\n<p>Honoの <code>app.request()</code> メソッドを使うと、ポートを開かずにメモリ上で直接 <code>Request</code> を渡してレスポンスを検証できるため、高速で並列実行に強いテストが書けます。</p>\n<pre><code class=\"language-ts\">import { describe, it } from &quot;node:test&quot;;\nimport assert from &quot;node:assert/strict&quot;;\nimport { Hono } from &quot;hono&quot;;\n\nconst app = new Hono().get(&quot;/ping&quot;, (c) =&gt; c.json({ pong: true }));\n\ndescribe(&quot;Hono API&quot;, () =&gt; {\n  it(&quot;GET /ping が 200 と JSON を返す&quot;, async () =&gt; {\n    const res = await app.request(&quot;/ping&quot;);\n    assert.equal(res.status, 200);\n    assert.deepEqual(await res.json(), { pong: true });\n  });\n});\n</code></pre>\n<pre><code class=\"language-bash\"># 実行コマンド\nnode --test\n</code></pre>\n<hr />\n<h2>8.2 WebアプリとNode.jsのセキュリティベストプラクティス</h2>\n<p>Node.js公式のセキュリティガイドに基づき、Webアプリ公開前に必ず確認すべき4つの防衛線を示します。</p>\n<ol>\n<li><strong>XSS（クロスサイトスクリプティング）の防止</strong>:</li>\n<li>ブラウザでユーザー入力やAPIレスポンスを描画する際、<code>innerHTML</code> は使わず <strong><code>textContent</code></strong> を使う（第2章）。</li>\n<li><strong>境界での入力検証（インジェクション・異常値対策）</strong>:</li>\n<li>クライアント側のバリデーションは容易にバイパスされるため、<strong>必ずサーバー側のAPI入口でZod等によるスキーマ検証を行う</strong>（第6章・第7章）。</li>\n<li><strong>CORS（オリジン間リソース共有）の最小許可</strong>:</li>\n<li>本番環境では <code>cors()</code> を無制限（<code>*</code>）にせず、フロントエンドの正確なオリジン（例：<code>https://app.example.com</code>）のみを許可する。</li>\n<li><strong>秘密情報（シークレット）の保護</strong>:</li>\n<li>APIキーやDBパスワードをソースコードやフロントエンドの <code>.ts</code> ファイルに直書きしない（ブラウザに配信されるコードは誰でも中身を読める）。サーバー側の環境変数（<code>--env-file=.env</code>）に閉じ込め、<code>.env</code> は必ず <code>.gitignore</code> に登録する。</li>\n</ol>\n<hr />\n<h2>8.3 実務での設計判断ガイド</h2>\n<p>「常に最新の派手な技術を使う」のではなく、要件に合わせて最適な構成を選ぶのが実務のエンジニアリングです。</p>\n<h3>判断1：Node.js 型ストリッピング vs ビルドツール（<code>tsc</code> / Vite）</h3>\n<ul>\n<li><strong>型ストリッピング（<code>node app.ts</code>）が向く場面</strong>: バックエンドAPI、CLIツール、バッチ処理、学習用プロトタイプ。ビルド待ち時間ゼロでシンプル。</li>\n<li><strong>ビルド（<code>tsc</code> / Vite / <code>tsdown</code>）が必要な場面</strong>: ブラウザ向けコードのバンドル（<code>vitejs/vite</code> の <code>packages/vite/src/node/server/index.ts</code> が開発サーバーとビルドを担う）、npmパッケージとしての公開（<code>.d.ts</code> 型定義ファイルの出力が必要）、<code>enum</code> 等の非消去構文を使う既存コードベース。</li>\n</ul>\n<h3>判断2：Webフレームワークの選定</h3>\n<ul>\n<li><strong>Hono</strong>: 軽量API、TypeScriptによるEnd-to-End型安全（RPC）、マルチランタイム対応を求める新規プロジェクト。</li>\n<li><strong>Express</strong>: 既存のレガシー資産や豊富な既存ミドルウェアをそのまま活かしたい保守案件。</li>\n<li><strong>NestJS / Next.js</strong>: 大規模チームでの厳格なDIアーキテクチャや、ReactのSSR（サーバーサイドレンダリング）を統合したいフルスタック案件。</li>\n</ul>\n<h3>判断3：型安全の投資対効果</h3>\n<p>TypeScriptの型定義をパズルのように過度に複雑化させる必要はありません。<strong>「外部境界をZodで固める」「<code>any</code> を禁止し <code>unknown</code> + Narrowing を使う」「<code>strict: true</code> をオンにする」</strong>の3点だけで、実務で起きるランタイムエラーの大半は防ぐことができます。</p>\n<hr />\n<h2>8.4 公式資料リンク・参照ソースコード</h2>\n<ul>\n<li><a href=\"https://nodejs.org/api/test.html\">Node.js API: Test runner (<code>node:test</code>)</a></li>\n<li><a href=\"https://nodejs.org/learn/test-runner/using-test-runner\">Node.js Learn: Using Node.js's test runner</a></li>\n<li><a href=\"https://nodejs.org/learn/getting-started/security-best-practices\">Node.js Learn: Security Best Practices</a></li>\n<li><a href=\"https://github.com/vitejs/vite\">GitHub: vitejs/vite</a>（参照箇所: <a href=\"https://github.com/vitejs/vite/blob/main/packages/vite/src/node/server/index.ts\"><code>packages/vite/src/node/server/index.ts</code></a>）</li>\n</ul>\n<hr />\n<h2>8.5 理解度確認</h2>\n<h3>問題1：テスト設計とセキュリティレビュー</h3>\n<p>次のAPIハンドラには、セキュリティ上およびテスト上の問題があります。問題点を2つ指摘し、改善案を示してください。</p>\n<pre><code class=\"language-ts\">app.post(&quot;/api/profile&quot;, async (c) =&gt; {\n  const body = await c.req.json();\n  const apiKey = &quot;sk-live-secret-12345&quot;;\n  return c.json({ greeting: `&lt;b&gt;${body.name}&lt;/b&gt;`, keyUsed: true });\n});\n</code></pre>\n<details>\n<summary>解答と解説を見る</summary>\n\n**問題点**:\n1. **入力検証の欠如**: `c.req.json()` の結果を検証せずに `body.name` にアクセスしているため、不正なデータ型や巨大文字列、未定義エラーを防げません（`zValidator` を使うべき）。またレスポンスにHTMLタグ `<b>` を混ぜて返す設計は、クライアント側でのXSS誤用を招きます。\n2. **シークレットのハードコード**: `apiKey` をソースコードに直接記述しているため、Gitリポジトリに漏洩するリスクがあります（環境変数 `process.env` とZod検証で読み込むべき）。\n\n</details>\n\n<h3>問題2：構成選定のケーススタディ</h3>\n<p>「社内のCSVデータを夜間バッチで集計し、Slackに通知するNode.jsスクリプトをTypeScriptで書きたい」という要件に対し、ビルドツール（Viteや<code>tsc</code>出力）とNode.js 26 LTSの型ストリッピングのどちらを選ぶべきか、理由とともに答えてください。</p>\n<details>\n<summary>解答と解説を見る</summary>\n\n**解答**:\n**Node.js 26 LTSのネイティブ型ストリッピング**を選ぶべきです。\n**理由**: ブラウザ向けのバンドルやnpmパッケージ公開（`.d.ts`出力）が不要な単体サーバーサイドスクリプトであり、ビルド工程を省いて `node batch.ts` で直接実行できるため保守コストが最も低く抑えられます（型安全性はCIや開発時に `npx tsc --noEmit` を実行して担保します）。\n\n</details>"}], "sampleData": {"_meta": {"description": "第7章の型安全Webアプリ（Hono + Zod + TypeScript）および第2章・第6章の演習で使用するサンプルデータ", "source": "本参考書オリジナルの学習用サンプルデータ（MIT相当・自由利用可）", "schema": {"id": "string (タスクID)", "title": "string (タスク名・1〜100文字)", "priority": "'low' | 'medium' | 'high'", "done": "boolean (完了フラグ)"}}, "tasks": [{"id": "t-101", "title": "Node.js 26 LTSでTypeScript型ストリッピングを試す", "priority": "high", "done": true}, {"id": "t-102", "title": "tsconfig.jsonにstrictとnoUncheckedIndexedAccessを設定する", "priority": "high", "done": true}, {"id": "t-103", "title": "Zod v4のsafeParseでAPI境界の入力検証を書く", "priority": "medium", "done": false}, {"id": "t-104", "title": "Hono RPC (hc<AppType>) でフロントエンドと型を共有する", "priority": "low", "done": false}]}, "references": [{"category": "JavaScript / Web標準", "title": "MDN: JavaScript Guide", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"}, {"category": "JavaScript / Web標準", "title": "MDN: JavaScript execution model", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"}, {"category": "JavaScript / Web標準", "title": "MDN: Using the Fetch API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"}, {"category": "TypeScript 6.0", "title": "The TypeScript Handbook", "url": "https://www.typescriptlang.org/docs/handbook/intro.html"}, {"category": "TypeScript 6.0", "title": "TypeScript: Narrowing", "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"}, {"category": "TypeScript 6.0", "title": "TypeScript: TSConfig Reference", "url": "https://www.typescriptlang.org/tsconfig/"}, {"category": "TypeScript 6.0", "title": "TypeScript 6.0 Release Notes", "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html"}, {"category": "Node.js 26 LTS", "title": "Node.js: Running TypeScript Natively", "url": "https://nodejs.org/learn/typescript/run-natively"}, {"category": "Node.js 26 LTS", "title": "Node.js API: Modules - TypeScript", "url": "https://nodejs.org/api/typescript.html"}, {"category": "Node.js 26 LTS", "title": "Node.js API: Test runner (node:test)", "url": "https://nodejs.org/api/test.html"}, {"category": "Node.js 26 LTS", "title": "Node.js: Security Best Practices", "url": "https://nodejs.org/learn/getting-started/security-best-practices"}, {"category": "型安全・Web FW", "title": "Zod v4 Official Documentation", "url": "https://zod.dev/"}, {"category": "型安全・Web FW", "title": "Hono Official Documentation", "url": "https://hono.dev/docs/"}, {"category": "OSSソースコード", "title": "honojs/hono (src/client/client.ts)", "url": "https://github.com/honojs/hono/blob/main/src/client/client.ts"}, {"category": "OSSソースコード", "title": "colinhacks/zod (packages/zod/src/v4/classic/parse.ts)", "url": "https://github.com/colinhacks/zod/blob/main/packages/zod/src/v4/classic/parse.ts"}, {"category": "OSSソースコード", "title": "vitejs/vite (packages/vite/src/node/server/index.ts)", "url": "https://github.com/vitejs/vite/blob/main/packages/vite/src/node/server/index.ts"}]}</script>
+
+  <script>
+    (function () {
+      const BOOK = JSON.parse(document.getElementById("book-data").textContent);
+      const STORAGE_KEY = "ts_web_textbook_state_v1";
+
+      const defaultState = {
+        view: "home",
+        chapterIndex: 0,
+        completedSections: {},
+        theme: "light",
+        fontSize: "medium",
+        searchQuery: "",
+        sandboxLang: "ts",
+        sandboxCode: `// TypeScript 6.0 / ECMAScript 2026 サンドボックス\ninterface Task {\n  id: string;\n  title: string;\n  done: boolean;\n}\n\nconst tasks: readonly Task[] = [\n  { id: "t1", title: "Narrowingを理解する", done: true },\n  { id: "t2", title: "Zodで境界を守る", done: false }\n];\n\nconst pending = tasks.filter((t) => !t.done);\nconsole.log("未完了タスク数:", pending.length);\nconsole.log("次のタスク:", pending[0]?.title ?? "なし");`
+      };
+
+      let state = { ...defaultState };
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...defaultState, ...JSON.parse(saved) };
+      } catch (_) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function applyPreferences() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.documentElement.setAttribute("data-font", state.fontSize);
+      }
+
+      function getAllSections() {
+        const list = [];
+        BOOK.chapters.forEach((ch, idx) => {
+          ch.sections.forEach((s) => list.push({ ...s, chapterIndex: idx, chapterTitle: ch.title }));
+        });
+        return list;
+      }
+
+      function calcProgress() {
+        const all = getAllSections();
+        const done = all.filter((s) => state.completedSections[s.id]).length;
+        const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+        return { total: all.length, done, pct };
+      }
+
+      function isChapterDone(ch) {
+        return ch.sections.length > 0 && ch.sections.every((s) => state.completedSections[s.id]);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("コードをコピーしました")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("コードをコピーしました"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function renderToc() {
+        const prog = calcProgress();
+        document.getElementById("mini-progress-pct").textContent = `${prog.pct}%`;
+        document.getElementById("mini-progress-fill").style.width = `${prog.pct}%`;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const tocEl = document.getElementById("toc-list");
+        tocEl.replaceChildren();
+
+        BOOK.chapters.forEach((ch, idx) => {
+          const matchesChapter = !q || ch.title.toLowerCase().includes(q) || ch.markdown.toLowerCase().includes(q);
+          if (!matchesChapter) return;
+
+          const group = document.createElement("div");
+          group.className = "toc-group";
+
+          const btn = document.createElement("button");
+          btn.className = "toc-chapter-btn" + (state.view === "reader" && state.chapterIndex === idx ? " active" : "");
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = ch.title;
+
+          const doneCount = ch.sections.filter((s) => state.completedSections[s.id]).length;
+          const badge = document.createElement("span");
+          badge.className = "toc-badge" + (isChapterDone(ch) ? " done" : "");
+          badge.textContent = `${doneCount}/${ch.sections.length}`;
+
+          btn.append(titleSpan, badge);
+          btn.addEventListener("click", () => {
+            state.view = "reader";
+            state.chapterIndex = idx;
+            saveState();
+            closeMobileSidebar();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          group.appendChild(btn);
+
+          if (state.view === "reader" && state.chapterIndex === idx) {
+            const ul = document.createElement("ul");
+            ul.className = "toc-sections";
+            ch.sections.forEach((sec, sIdx) => {
+              const li = document.createElement("li");
+              const sBtn = document.createElement("button");
+              sBtn.className = "toc-section-btn";
+              const mark = state.completedSections[sec.id] ? "✓ " : "";
+              sBtn.textContent = mark + sec.title;
+              sBtn.addEventListener("click", () => {
+                closeMobileSidebar();
+                const headings = document.querySelectorAll(".article h2");
+                if (headings[sIdx]) headings[sIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+              li.appendChild(sBtn);
+              ul.appendChild(li);
+            });
+            group.appendChild(ul);
+          }
+
+          tocEl.appendChild(group);
+        });
+      }
+
+      function renderMarkdownInto(container, htmlContent) {
+        container.innerHTML = htmlContent;
+
+        // Enhance code blocks with syntax highlighting, line numbers, copy, collapse, and Run in Sandbox
+        container.querySelectorAll("pre").forEach((pre) => {
+          const codeEl = pre.querySelector("code");
+          if (!codeEl) return;
+          const rawCode = codeEl.textContent || "";
+          const cls = codeEl.className || "";
+          const langMatch = cls.match(/language-(\w+)/);
+          const lang = langMatch ? langMatch[1] : "text";
+
+          if (lang === "mermaid") {
+            const box = document.createElement("div");
+            box.className = "diagram-box";
+            const lbl = document.createElement("div");
+            lbl.className = "diagram-label";
+            lbl.textContent = "処理フロー・構成図（Mermaid定義）";
+            const mPre = document.createElement("pre");
+            mPre.textContent = rawCode;
+            box.append(lbl, mPre);
+            pre.replaceWith(box);
+            return;
+          }
+
+          const wrap = document.createElement("div");
+          wrap.className = "code-wrap";
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "code-toolbar";
+          const langLabel = document.createElement("span");
+          langLabel.textContent = lang.toUpperCase();
+
+          const actions = document.createElement("div");
+          actions.className = "code-actions";
+
+          const isJsOrTs = lang === "js" || lang === "javascript" || lang === "ts" || lang === "typescript";
+          const requiresExternalOrNode = /\b(import|export)\b|node:|require\(|document\.querySelector|fetch\(|NG:|悪い例/.test(rawCode);
+          if (isJsOrTs && !requiresExternalOrNode) {
+            const runBtn = document.createElement("button");
+            runBtn.className = "code-btn";
+            runBtn.textContent = "▶ サンドボックスで実行";
+            runBtn.addEventListener("click", () => {
+              state.sandboxCode = rawCode;
+              state.sandboxLang = lang.startsWith("ts") ? "ts" : "js";
+              state.view = "sandbox";
+              saveState();
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+            actions.appendChild(runBtn);
+          } else if (isJsOrTs && /node:|import\s+.*(hono|zod)/.test(rawCode)) {
+            const noteTag = document.createElement("span");
+            noteTag.style.fontSize = "11px";
+            noteTag.style.color = "#94a3b8";
+            noteTag.textContent = "Node.js / ローカル実行用";
+            actions.appendChild(noteTag);
+          }
+
+          const lines = rawCode.replace(/\n$/, "").split("\n");
+          if (lines.length > 10) {
+            const colBtn = document.createElement("button");
+            colBtn.className = "code-btn";
+            colBtn.textContent = "折りたたむ";
+            colBtn.addEventListener("click", () => {
+              const isCol = body.classList.toggle("collapsed");
+              colBtn.textContent = isCol ? "展開する" : "折りたたむ";
+            });
+            actions.appendChild(colBtn);
+          }
+
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "code-btn";
+          copyBtn.textContent = "コピー";
+          copyBtn.addEventListener("click", () => copyText(rawCode));
+          actions.appendChild(copyBtn);
+
+          toolbar.append(langLabel, actions);
+
+          const body = document.createElement("div");
+          body.className = "code-body";
+          const nums = document.createElement("div");
+          nums.className = "line-nums";
+          nums.textContent = lines.map((_, i) => i + 1).join("\n");
+
+          const newPre = document.createElement("pre");
+          const newCode = document.createElement("code");
+          newCode.className = cls;
+          newCode.textContent = rawCode;
+          if (typeof hljs !== "undefined") {
+            try { hljs.highlightElement(newCode); } catch (_) {}
+          }
+          newPre.appendChild(newCode);
+          body.append(nums, newPre);
+          wrap.append(toolbar, body);
+          pre.replaceWith(wrap);
+        });
+
+        container.querySelectorAll("a[href^='http']").forEach((a) => {
+          a.setAttribute("target", "_blank");
+          a.setAttribute("rel", "noopener noreferrer");
+        });
+      }
+
+      function renderHome(main) {
+        const prog = calcProgress();
+        const hero = document.createElement("section");
+        hero.className = "hero";
+        hero.innerHTML = `
+          <h1>${BOOK.title}</h1>
+          <p>${BOOK.subtitle} — Python経験者のための体系的・実践的デジタル参考書</p>
+        `;
+        const btnRow = document.createElement("div");
+        btnRow.style.display = "flex";
+        btnRow.style.gap = "10px";
+        btnRow.style.flexWrap = "wrap";
+
+        const startBtn = document.createElement("button");
+        startBtn.className = "btn btn-primary";
+        startBtn.textContent = prog.done > 0 ? `学習を再開する（第${state.chapterIndex + 1}章）` : "第1章から読み始める";
+        startBtn.addEventListener("click", () => {
+          state.view = "reader";
+          saveState();
+          render();
+        });
+
+        const simBtn = document.createElement("button");
+        simBtn.className = "btn";
+        simBtn.textContent = "コード実行環境・イベントループ図を試す";
+        simBtn.addEventListener("click", () => {
+          state.view = "sandbox";
+          saveState();
+          render();
+        });
+
+        btnRow.append(startBtn, simBtn);
+        hero.appendChild(btnRow);
+        main.appendChild(hero);
+
+        const h2 = document.createElement("h2");
+        h2.textContent = `全8章カリキュラム（進捗: ${prog.done} / ${prog.total} 節完了・${prog.pct}%）`;
+        main.appendChild(h2);
+
+        const grid = document.createElement("div");
+        grid.className = "grid-cards";
+        BOOK.chapters.forEach((ch, idx) => {
+          const card = document.createElement("div");
+          card.className = "chapter-card";
+          const done = ch.sections.filter((s) => state.completedSections[s.id]).length;
+          card.innerHTML = `
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:4px;">CHAPTER ${ch.number}</div>
+              <div style="font-weight:700;font-size:15.5px;line-height:1.4;">${ch.title.replace(/^第\d+章：/, "")}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-muted);">
+              <span>${ch.sections.length} 節</span>
+              <span class="toc-badge ${isChapterDone(ch) ? "done" : ""}">${done}/${ch.sections.length} 完了</span>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            state.view = "reader";
+            state.chapterIndex = idx;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          grid.appendChild(card);
+        });
+        main.appendChild(grid);
+      }
+
+      function renderReader(main) {
+        const ch = BOOK.chapters[state.chapterIndex] || BOOK.chapters[0];
+        const article = document.createElement("article");
+        article.className = "article";
+        renderMarkdownInto(article, ch.html);
+        main.appendChild(article);
+
+        // Interactive Section Completion Checklist
+        const chkBox = document.createElement("section");
+        chkBox.className = "checklist-box";
+        const chkTitle = document.createElement("h3");
+        chkTitle.style.margin = "0 0 10px";
+        chkTitle.textContent = `第${ch.number}章 学習完了チェックリスト`;
+        chkBox.appendChild(chkTitle);
+
+        ch.sections.forEach((sec) => {
+          const label = document.createElement("label");
+          label.className = "check-item";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!state.completedSections[sec.id];
+          cb.addEventListener("change", () => {
+            state.completedSections[sec.id] = cb.checked;
+            saveState();
+            renderToc();
+          });
+          const span = document.createElement("span");
+          span.textContent = sec.title;
+          label.append(cb, span);
+          chkBox.appendChild(label);
+        });
+        main.appendChild(chkBox);
+
+        // Prev / Next chapter pager
+        const pager = document.createElement("div");
+        pager.className = "chapter-pager";
+
+        const prevBtn = document.createElement("button");
+        prevBtn.className = "btn";
+        prevBtn.disabled = state.chapterIndex === 0;
+        prevBtn.textContent = state.chapterIndex > 0 ? `← 前の章（第${state.chapterIndex}章）` : "最初の章です";
+        prevBtn.addEventListener("click", () => {
+          if (state.chapterIndex > 0) {
+            state.chapterIndex--;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+
+        const nextBtn = document.createElement("button");
+        nextBtn.className = "btn btn-primary";
+        nextBtn.disabled = state.chapterIndex >= BOOK.chapters.length - 1;
+        nextBtn.textContent = state.chapterIndex < BOOK.chapters.length - 1 ? `次の章へ（第${state.chapterIndex + 2}章） →` : "最終章です";
+        nextBtn.addEventListener("click", () => {
+          if (state.chapterIndex < BOOK.chapters.length - 1) {
+            state.chapterIndex++;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+
+        pager.append(prevBtn, nextBtn);
+        main.appendChild(pager);
+      }
+
+      function renderSandbox(main) {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `
+          <h1 style="margin:0 0 8px;font-size:22px;">ブラウザ内 JavaScript / TypeScript 実行環境</h1>
+          <p style="margin:0 0 12px;color:var(--text-muted);font-size:14px;">
+            TypeScriptコードはブラウザ上でトランスパイル（型消去）して実際に実行します。
+            <strong>環境制約:</strong> ブラウザサンドボックスのため、<code>node:fs</code>・<code>node:http</code>・Honoサーバー起動などNode.js固有APIはローカルの Node.js 26 LTS で実行してください。
+          </p>
+        `;
+
+        const controls = document.createElement("div");
+        controls.style.display = "flex";
+        controls.style.gap = "8px";
+        controls.style.flexWrap = "wrap";
+        controls.style.marginBottom = "10px";
+
+        const langSel = document.createElement("select");
+        langSel.className = "btn";
+        langSel.innerHTML = `<option value="ts">TypeScript</option><option value="js">JavaScript</option>`;
+        langSel.value = state.sandboxLang;
+        langSel.addEventListener("change", () => {
+          state.sandboxLang = langSel.value;
+          saveState();
+        });
+
+        const runBtn = document.createElement("button");
+        runBtn.className = "btn btn-primary";
+        runBtn.textContent = "▶ コードを実行";
+
+        const clearBtn = document.createElement("button");
+        clearBtn.className = "btn";
+        clearBtn.textContent = "出力をクリア";
+
+        controls.append(langSel, runBtn, clearBtn);
+
+        const editor = document.createElement("textarea");
+        editor.className = "code-editor";
+        editor.value = state.sandboxCode;
+        editor.setAttribute("aria-label", "コードエディタ");
+        editor.addEventListener("input", () => {
+          state.sandboxCode = editor.value;
+          saveState();
+        });
+
+        const out = document.createElement("div");
+        out.className = "console-out";
+        out.textContent = "// 「▶ コードを実行」を押すとここに実行結果が表示されます";
+
+        clearBtn.addEventListener("click", () => { out.replaceChildren(); });
+
+        runBtn.addEventListener("click", async () => {
+          out.replaceChildren();
+          const appendLine = (text, cls = "") => {
+            const div = document.createElement("div");
+            if (cls) div.className = cls;
+            div.textContent = text;
+            out.appendChild(div);
+          };
+
+          let jsCode = editor.value;
+          if (langSel.value === "ts") {
+            if (typeof ts !== "undefined") {
+              try {
+                const res = ts.transpileModule(jsCode, {
+                  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }
+                });
+                jsCode = res.outputText;
+              } catch (err) {
+                appendLine("TypeScript変換エラー: " + err.message, "log-err");
+                return;
+              }
+            } else {
+              // Offline fallback: lightweight type-stripping for basic TS annotations
+              jsCode = jsCode
+                .replace(/^\s*import\s+type\s+.*?$/gm, "")
+                .replace(/^\s*(export\s+)?(interface|type)\s+[\s\S]*?^\}/gm, "")
+                .replace(/^\s*(export\s+)?type\s+[^=]+=[^;]+;/gm, "")
+                .replace(/\s+as\s+(const|[A-Za-z0-9_<>\[\]|\s]+)/g, "")
+                .replace(/:\s*(readonly\s+)?[A-Za-z0-9_<>\[\]|&\s]+(?=\s*[=,)\n])/g, "");
+            }
+          }
+
+          const fakeConsole = {
+            log: (...args) => appendLine(args.map(formatArg).join(" ")),
+            warn: (...args) => appendLine("[WARN] " + args.map(formatArg).join(" "), "log-warn"),
+            error: (...args) => appendLine("[ERROR] " + args.map(formatArg).join(" "), "log-err"),
+          };
+
+          try {
+            appendLine("--- 実行開始 ---", "log-sys");
+            const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+            const fn = new AsyncFunction("console", jsCode);
+            await fn(fakeConsole);
+          } catch (err) {
+            appendLine("実行時エラー: " + (err && err.stack ? err.stack : String(err)), "log-err");
+          }
+        });
+
+        card.append(controls, editor, out);
+        main.appendChild(card);
+
+        // Interactive Event Loop Simulator
+        const simCard = document.createElement("section");
+        simCard.className = "card";
+        simCard.innerHTML = `
+          <h2 style="margin:0 0 8px;font-size:18px;">インタラクティブ・イベントループ可視化（第1章・第5章対応）</h2>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-muted);">
+            <code>console.log("A")</code> → <code>setTimeout("B", 0)</code> → <code>Promise.then("C")</code> → <code>console.log("E")</code> の実行順序を1ステップずつ確認できます。
+          </p>
+        `;
+        const steps = [
+          { desc: "初期状態：スクリプト実行前", stack: ["main()"], micro: [], task: [], out: [] },
+          { desc: "1. console.log('A') を同期実行", stack: ["main()", "log('A')"], micro: [], task: [], out: ["A"] },
+          { desc: "2. setTimeout('B', 0) をタスクキューへ登録", stack: ["main()", "setTimeout"], micro: [], task: ["Task: log('B')"], out: ["A"] },
+          { desc: "3. Promise.then('C') をマイクロタスクキューへ登録", stack: ["main()", "Promise.then"], micro: ["Micro: log('C')"], task: ["Task: log('B')"], out: ["A"] },
+          { desc: "4. console.log('E') を同期実行し、コールスタックが空に", stack: [], micro: ["Micro: log('C')"], task: ["Task: log('B')"], out: ["A", "E"] },
+          { desc: "5. タスクより先にマイクロタスク 'C' を消化", stack: ["log('C')"], micro: [], task: ["Task: log('B')"], out: ["A", "E", "C"] },
+          { desc: "6. マイクロタスクが空になり、タスクキューから 'B' を実行", stack: ["log('B')"], micro: [], task: [], out: ["A", "E", "C", "B"] },
+        ];
+        let stepIdx = 0;
+
+        const simCtrl = document.createElement("div");
+        simCtrl.style.display = "flex";
+        simCtrl.style.gap = "8px";
+        simCtrl.style.alignItems = "center";
+        simCtrl.style.flexWrap = "wrap";
+
+        const prevStep = document.createElement("button");
+        prevStep.className = "btn";
+        prevStep.textContent = "← 戻る";
+        const nextStep = document.createElement("button");
+        nextStep.className = "btn btn-primary";
+        nextStep.textContent = "次のステップ →";
+        const stepLabel = document.createElement("span");
+        stepLabel.style.fontSize = "13.5px";
+        stepLabel.style.fontWeight = "600";
+
+        const simView = document.createElement("div");
+
+        function renderSim() {
+          const st = steps[stepIdx];
+          stepLabel.textContent = st.desc;
+          prevStep.disabled = stepIdx === 0;
+          nextStep.disabled = stepIdx === steps.length - 1;
+          simView.innerHTML = `
+            <div class="sim-queues">
+              <div class="sim-col"><h4>Call Stack (同期)</h4>${st.stack.map(x => `<div class="sim-chip">${x}</div>`).join("") || "<span style='color:var(--text-muted);font-size:12px;'>空</span>"}</div>
+              <div class="sim-col"><h4>Microtask Queue (Promise)</h4>${st.micro.map(x => `<div class="sim-chip">${x}</div>`).join("") || "<span style='color:var(--text-muted);font-size:12px;'>空</span>"}</div>
+              <div class="sim-col"><h4>Task Queue (Timer/I/O)</h4>${st.task.map(x => `<div class="sim-chip">${x}</div>`).join("") || "<span style='color:var(--text-muted);font-size:12px;'>空</span>"}</div>
+              <div class="sim-col"><h4>Console 出力</h4>${st.out.map(x => `<div class="sim-chip">${x}</div>`).join("") || "<span style='color:var(--text-muted);font-size:12px;'>なし</span>"}</div>
+            </div>
+          `;
+        }
+
+        prevStep.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderSim(); } });
+        nextStep.addEventListener("click", () => { if (stepIdx < steps.length - 1) { stepIdx++; renderSim(); } });
+        simCtrl.append(prevStep, nextStep, stepLabel);
+        simCard.append(simCtrl, simView);
+        renderSim();
+        main.appendChild(simCard);
+      }
+
+      function formatArg(v) {
+        if (typeof v === "string") return v;
+        try { return JSON.stringify(v, null, 2); } catch (_) { return String(v); }
+      }
+
+      function renderProgress(main) {
+        const prog = calcProgress();
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `
+          <h1 style="margin:0 0 8px;font-size:22px;">学習進捗ダッシュボード</h1>
+          <p style="margin:0 0 12px;">全体進捗: <strong>${prog.done} / ${prog.total} 節完了（${prog.pct}%）</strong></p>
+          <div class="progress-bar-track" style="height:12px;"><div class="progress-bar-fill" style="width:${prog.pct}%"></div></div>
+        `;
+        main.appendChild(card);
+
+        const incomplete = getAllSections().filter((s) => !state.completedSections[s.id]);
+        const incCard = document.createElement("section");
+        incCard.className = "card";
+        const h2 = document.createElement("h2");
+        h2.style.margin = "0 0 12px";
+        h2.style.fontSize = "18px";
+        h2.textContent = `未完了の学習項目（残り ${incomplete.length} 件）`;
+        incCard.appendChild(h2);
+
+        if (incomplete.length === 0) {
+          const p = document.createElement("p");
+          p.textContent = "すべての章・節を完了しました！";
+          incCard.appendChild(p);
+        } else {
+          incomplete.forEach((item) => {
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.justifyContent = "space-between";
+            row.style.alignItems = "center";
+            row.style.padding = "8px 0";
+            row.style.borderBottom = "1px solid var(--border)";
+            row.style.gap = "10px";
+
+            const txt = document.createElement("span");
+            txt.textContent = `${item.chapterTitle} — ${item.title}`;
+            const goBtn = document.createElement("button");
+            goBtn.className = "btn";
+            goBtn.textContent = "開く";
+            goBtn.addEventListener("click", () => {
+              state.view = "reader";
+              state.chapterIndex = item.chapterIndex;
+              saveState();
+              render();
+            });
+            row.append(txt, goBtn);
+            incCard.appendChild(row);
+          });
+        }
+        main.appendChild(incCard);
+      }
+
+      function renderData(main) {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `
+          <h1 style="margin:0 0 8px;font-size:22px;">同梱サンプルデータ（sample_tasks.json）</h1>
+          <p style="margin:0 0 12px;color:var(--text-muted);font-size:14px;">${BOOK.sampleData._meta.description}（出典: ${BOOK.sampleData._meta.source}）</p>
+        `;
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn btn-primary";
+        dlBtn.textContent = "sample_tasks.json をダウンロード";
+        dlBtn.addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(BOOK.sampleData, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "sample_tasks.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+        card.appendChild(dlBtn);
+
+        const tbl = document.createElement("table");
+        tbl.style.width = "100%";
+        tbl.style.borderCollapse = "collapse";
+        tbl.style.marginTop = "16px";
+        tbl.innerHTML = `
+          <thead><tr><th>ID</th><th>タイトル</th><th>優先度</th><th>完了</th></tr></thead>
+          <tbody>
+            ${BOOK.sampleData.tasks.map((t) => `
+              <tr>
+                <td><code>${t.id}</code></td>
+                <td>${t.title}</td>
+                <td>${t.priority}</td>
+                <td>${t.done ? "完了" : "未完了"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        `;
+        card.appendChild(tbl);
+        main.appendChild(card);
+      }
+
+      function renderRefs(main) {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `<h1 style="margin:0 0 12px;font-size:22px;">公式ドキュメント・調査ソースコード一覧</h1>`;
+        const ul = document.createElement("ul");
+        ul.style.paddingLeft = "20px";
+        BOOK.references.forEach((r) => {
+          const li = document.createElement("li");
+          li.style.marginBottom = "8px";
+          li.innerHTML = `<strong>[${r.category}]</strong> <a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.title}</a>`;
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+        main.appendChild(card);
+      }
+
+      function renderSettings(main) {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `<h1 style="margin:0 0 16px;font-size:22px;">表示・学習設定</h1>`;
+
+        const themeRow = document.createElement("div");
+        themeRow.style.marginBottom = "16px";
+        themeRow.innerHTML = `<label style="display:block;font-weight:700;margin-bottom:6px;">カラーテーマ</label>`;
+        const themeSel = document.createElement("select");
+        themeSel.className = "btn";
+        themeSel.innerHTML = `<option value="light">ライト</option><option value="dark">ダーク</option><option value="sepia">セピア（目に優しい読書モード）</option>`;
+        themeSel.value = state.theme;
+        themeSel.addEventListener("change", () => {
+          state.theme = themeSel.value;
+          applyPreferences();
+          saveState();
+        });
+        themeRow.appendChild(themeSel);
+
+        const fontRow = document.createElement("div");
+        fontRow.style.marginBottom = "20px";
+        fontRow.innerHTML = `<label style="display:block;font-weight:700;margin-bottom:6px;">文字サイズ</label>`;
+        const fontSel = document.createElement("select");
+        fontSel.className = "btn";
+        fontSel.innerHTML = `<option value="small">小 (14.5px)</option><option value="medium">標準 (16px)</option><option value="large">大 (18px)</option>`;
+        fontSel.value = state.fontSize;
+        fontSel.addEventListener("change", () => {
+          state.fontSize = fontSel.value;
+          applyPreferences();
+          saveState();
+        });
+        fontRow.appendChild(fontSel);
+
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "btn";
+        resetBtn.style.color = "var(--danger)";
+        resetBtn.textContent = "学習進捗をすべてリセットする";
+        resetBtn.addEventListener("click", () => {
+          state.completedSections = {};
+          saveState();
+          renderToc();
+          showToast("進捗をリセットしました");
+        });
+
+        card.append(themeRow, fontRow, resetBtn);
+        main.appendChild(card);
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+      }
+
+      function render() {
+        applyPreferences();
+        renderToc();
+
+        document.querySelectorAll(".nav-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === state.view);
+        });
+
+        const main = document.getElementById("main-content");
+        main.replaceChildren();
+        if (state.view === "home") renderHome(main);
+        else if (state.view === "reader") renderReader(main);
+        else if (state.view === "sandbox") renderSandbox(main);
+        else if (state.view === "progress") renderProgress(main);
+        else if (state.view === "data") renderData(main);
+        else if (state.view === "refs") renderRefs(main);
+        else if (state.view === "settings") renderSettings(main);
+      }
+
+      // Wire top navigation
+      document.querySelectorAll(".nav-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.view = btn.dataset.view;
+          saveState();
+          closeMobileSidebar();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("brand-home").addEventListener("click", () => {
+        state.view = "home";
+        saveState();
+        render();
+      });
+
+      document.getElementById("menu-toggle").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+
+      document.getElementById("toc-search").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderToc();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

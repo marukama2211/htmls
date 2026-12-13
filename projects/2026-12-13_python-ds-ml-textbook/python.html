@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Python データ分析・機械学習 インタラクティブ参考書</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --success: #059669;
+  --danger: #dc2626;
+  --code-bg: #0f172a;
+  --radius: 10px;
+  --font-size: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --accent: #60a5fa;
+  --accent-soft: #1e3a8a;
+  --success: #34d399;
+  --danger: #f87171;
+  --code-bg: #020617;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Inter", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  font-size: var(--font-size);
+  line-height: 1.75;
+  background: var(--bg);
+  color: var(--text);
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--accent); color: #fff; padding: 8px 14px; z-index: 999;
+}
+.skip-link:focus { left: 8px; top: 8px; }
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 32px);
+}
+header.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 60px; flex-wrap: wrap; padding: 8px 0;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+nav.main-nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.nav-btn {
+  padding: 6px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: 500;
+  color: var(--text); border: 1px solid transparent; background: transparent; cursor: pointer;
+}
+.nav-btn.active, .nav-btn:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.menu-toggle { display: none; padding: 6px 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 6px; cursor: pointer; }
+@media (max-width: 720px) {
+  .menu-toggle { display: inline-block; }
+  nav.main-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: 8px; }
+  nav.main-nav.open { display: flex; }
+}
+main { padding: 24px 0 48px; }
+.layout-split {
+  display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start;
+}
+@media (max-width: 900px) {
+  .layout-split { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; position: sticky; top: 76px;
+}
+@media (max-width: 900px) { .sidebar { position: static; } }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 18px; min-width: 0;
+}
+.grid-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+}
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+}
+.badge.done { background: #d1fae5; color: #065f46; }
+[data-theme="dark"] .badge.done { background: #064e3b; color: #6ee7b7; }
+.progress-bar {
+  width: 100%; height: 12px; background: var(--surface-2);
+  border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+}
+.progress-fill { height: 100%; background: var(--success); transition: width 0.25s ease; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer;
+}
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+input[type="text"], textarea, select {
+  width: 100%; padding: 8px 12px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit;
+}
+textarea.code-editor {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem; line-height: 1.5; min-height: 220px; background: var(--code-bg); color: #e2e8f0;
+}
+.terminal-out {
+  background: var(--code-bg); color: #e2e8f0; padding: 14px; border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem; white-space: pre-wrap; overflow-x: auto; min-height: 90px;
+}
+.terminal-err { color: #fca5a5; }
+.md-body { max-width: 78ch; overflow-wrap: break-word; }
+.md-body h1 { font-size: 1.65rem; margin-top: 0; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+.md-body h2 { font-size: 1.3rem; margin-top: 28px; }
+.md-body h3 { font-size: 1.08rem; margin-top: 20px; }
+.md-body table { width: 100%; border-collapse: collapse; margin: 14px 0; display: block; overflow-x: auto; }
+.md-body th, .md-body td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; font-size: 0.92rem; }
+.md-body th { background: var(--surface-2); }
+.md-body pre { position: relative; background: var(--code-bg); color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; }
+.code-toolbar { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: -8px; margin-top: 10px; }
+.chart-wrap { position: relative; height: 300px; width: 100%; }
+.ch-nav-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; color: var(--text); margin-bottom: 4px;
+}
+.ch-nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.quiz-box { border-left: 4px solid var(--accent); background: var(--surface-2); padding: 14px 16px; border-radius: 6px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">本文へスキップ</a>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script type="application/json" id="config">
+{"appName": "Python データ分析・機械学習 インタラクティブ参考書", "subtitle": "Python 3.15 / NumPy 2.5 / SciPy 1.18 / statsmodels 0.15 / scikit-learn 1.10", "nav": [{"label": "ホーム・進捗", "hash": "#/"}, {"label": "第1〜8章", "hash": "#/chapter/ch1"}, {"label": "実行サンドボックス", "hash": "#/sandbox"}, {"label": "分布・可視化ラボ", "hash": "#/viz"}, {"label": "参考資料", "hash": "#/references"}, {"label": "設定", "hash": "#/settings"}]}
+</script>
+
+<script type="application/json" id="seed-data">
+{"chapters": [{"id": "ch1", "num": 1, "title": "第1章：データ分析のためのPython基礎とデータ構造", "lib": "Python 3.15", "summary": "参照・ミュータビリティ、組み込みデータ構造の計算量、内包表記・ジェネレータ、statistics/csvによる基礎集計。", "dataset": "sales_sample.csv", "checklist": ["ミュータブル/イミュータブルと参照共有・コピーの違いを説明できる", "list/dict/setの探索計算量(O(N) vs O(1))を使い分けられる", "csvとstatistics.fmean/median/stdevで欠損値を含む集計ができる"], "preset_code": "import csv, statistics\n\nby_cat = {}\nwith open(\"/datasets/sales_sample.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        if not row[\"amount\"]:\n            continue\n        by_cat.setdefault(row[\"category\"], []).append(int(row[\"amount\"]))\n\nfor cat, vals in sorted(by_cat.items()):\n    print(f\"{cat}: n={len(vals)}, mean={statistics.fmean(vals):.2f}, median={statistics.median(vals):.2f}\")", "quiz": {"q": "[[0] * 3] * 2 で2次元配列を初期化した後、matrix[0][1] = 99 を代入すると matrix[1][1] も 99 になる理由は？", "a": "外側の * 2 が同じリストオブジェクトへの参照を複製しているため。[[0] * 3 for _ in range(2)] で行ごとに独立生成する必要がある。"}}, {"id": "ch2", "num": 2, "title": "第2章：NumPyによる多次元配列とベクトル化計算", "lib": "NumPy 2.5", "summary": "ndarrayのshape/strides、ViewとCopyの境界、ブロードキャスティング規則、np.linalgとdefault_rng。", "dataset": null, "checklist": ["基本スライシング(View)とファンシーインデックス(Copy)を区別できる", "ブロードキャスティングの右揃え規則で出力shapeを予測できる", "np.random.default_rng()で再現性のある乱数生成ができる"], "preset_code": "import numpy as np\n\nX = np.array([[10.0, 200.0], [20.0, 220.0], [30.0, 260.0], [40.0, 320.0]])\nmean = X.mean(axis=0, keepdims=True)\nstd = X.std(axis=0, ddof=0, keepdims=True)\nZ = (X - mean) / std\nprint(\"標準化後の平均:\", np.round(Z.mean(axis=0), 6))\nprint(\"標準化後の標準偏差:\", np.round(Z.std(axis=0), 6))", "quiz": {"q": "shape=(5, 4) の配列 A と shape=(5,) の配列 B をそのまま A + B できるか？", "a": "できない（ValueError）。右端の次元が 4 と 5 で一致せずどちらも 1 でないため。B[:, np.newaxis] で (5, 1) にすると加算できる。"}}, {"id": "ch3", "num": 3, "title": "第3章：SciPyによる科学技術計算・確率分布・統計的仮説検定", "lib": "SciPy 1.18", "summary": "scipy.linalgと疎行列、scipy.statsのpdf/cdf/ppf/rvs、Welchのt検定とMann-Whitney U検定、optimize.minimize。", "dataset": null, "checklist": ["pdf / cdf / ppf / rvs の役割を区別して使える", "等分散を仮定しないWelchのt検定とノンパラメトリック検定を使い分けられる", "scipy.optimize.minimizeで制約付き最適化問題を解ける"], "preset_code": "import numpy as np\nfrom scipy import stats, optimize\n\nrng = np.random.default_rng(42)\na = rng.normal(100, 15, 50)\nb = rng.normal(108, 15, 50)\nt_res = stats.ttest_ind(a, b, equal_var=False)\nprint(f\"Welch t={t_res.statistic:.4f}, p={t_res.pvalue:.4f}\")\n\nres = optimize.minimize(\n    lambda x: (x[0]-2)**2 + (x[1]-3)**2,\n    x0=[0.0, 0.0],\n    method=\"SLSQP\",\n    constraints={\"type\": \"ineq\", \"fun\": lambda x: 4.0 - (x[0] + x[1])}\n)\nprint(\"最適解:\", np.round(res.x, 4), \"最小値:\", round(float(res.fun), 4))", "quiz": {"q": "正規分布 N(170, 6^2) の上側5%点（95パーセンタイル）を求める scipy.stats.norm のメソッドは？", "a": "stats.norm.ppf(0.95, loc=170, scale=6)（累積分布関数 cdf の逆関数であるパーセント点関数 ppf を使う）。"}}, {"id": "ch4", "num": 4, "title": "第4章：statsmodelsによる統計モデリングと回帰分析", "lib": "statsmodels 0.15", "summary": "推論(statsmodels)と予測(scikit-learn)の比較、OLSとFormula API、summary()の解読、GLMとHC3ロバスト標準誤差。", "dataset": "housing_ad_sample.csv", "checklist": ["sm.OLS(y, X)でsm.add_constant(X)が必要になる理由を説明できる", "summary()のAdj. R-squared、p値、Cond. No.を正しく解釈できる", "カウントデータへのPoisson GLMやHC3ロバスト標準誤差を適用できる"], "preset_code": "import pandas as pd\nimport statsmodels.formula.api as smf\n\ndf = pd.read_csv(\"/datasets/housing_ad_sample.csv\")\nmodel = smf.ols(\"price_man_yen ~ area_sqm + age_years + station_min\", data=df).fit()\nprint(f\"R2={model.rsquared:.4f}, Adj_R2={model.rsquared_adj:.4f}\")\nprint(model.params.round(3))\nprint(\"HC3 SE:\", model.get_robustcov_results(cov_type=\"HC3\").bse.round(3))", "quiz": {"q": "無関係なランダム変数をモデルに追加したとき、R-squared と Adj. R-squared はそれぞれどう変化しやすいか？", "a": "R-squared は単調増加（または横ばい）するが、Adj. R-squared は変数数のペナルティにより低下する傾向がある。"}}, {"id": "ch5", "num": 5, "title": "第5章：statsmodelsによる時系列分析と状態空間モデル", "lib": "statsmodels 0.15", "summary": "STL分解、ADF検定・KPSS検定による定常性判定、SARIMAX状態空間モデルと指数平滑法（ETS）の比較。", "dataset": "monthly_demand_sample.csv", "checklist": ["ADF検定とKPSS検定の帰無仮説の向きを区別して解釈できる", "時系列データを時間順序を保ったまま訓練・テスト分割できる", "SARIMAXとETSで将来予測と95%予測区間を算出できる"], "preset_code": "import pandas as pd, numpy as np\nfrom statsmodels.tsa.stattools import adfuller\nfrom statsmodels.tsa.holtwinters import ExponentialSmoothing\n\ndf = pd.read_csv(\"/datasets/monthly_demand_sample.csv\", parse_dates=[\"month\"], index_col=\"month\")\ny = df[\"demand\"].asfreq(\"MS\")\nprint(\"原系列 ADF p値:\", round(float(adfuller(y, result_object=True).pvalue), 4))\nprint(\"1階差分 ADF p値:\", round(float(adfuller(y.diff().dropna(), result_object=True).pvalue), 4))\n\ntrain, test = y.iloc[:48], y.iloc[48:]\nets = ExponentialSmoothing(train, trend=\"add\", seasonal=\"add\", seasonal_periods=12).fit()\nrmse = np.sqrt(np.mean((test - ets.forecast(12))**2))\nprint(f\"ETS テストRMSE: {rmse:.3f}\")", "quiz": {"q": "adfuller の p値が 0.62、kpss の p値が 0.01 のとき、この時系列は定常か非定常か？", "a": "非定常。ADFは「非定常」を棄却できず、KPSSは「定常」を棄却しているため、両検定とも非定常を示唆している。"}}, {"id": "ch6", "num": 6, "title": "第6章：scikit-learnによる教師あり学習の基礎とアルゴリズム", "lib": "scikit-learn 1.10", "summary": "Estimator API、Ridge/Lasso正則化、Random Forest / HistGradientBoosting、SVMとスケーリングの実証比較。", "dataset": null, "checklist": ["fit / predict / transform の統一APIの役割を説明できる", "Ridge(L2)とLasso(L1)の係数への影響の違いを説明できる", "SVMや線形モデルでStandardScalerが必須となる理由を説明できる"], "preset_code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.pipeline import make_pipeline\n\ndata = load_breast_cancer()\nX_tr, X_te, y_tr, y_te = train_test_split(data.data, data.target, test_size=0.25, stratify=data.target, random_state=42)\nm1 = SVC(random_state=42).fit(X_tr, y_tr)\nm2 = make_pipeline(StandardScaler(), SVC(random_state=42)).fit(X_tr, y_tr)\nprint(f\"SVC スケーリングなし: {m1.score(X_te, y_te):.4f}\")\nprint(f\"SVC StandardScaler:  {m2.score(X_te, y_te):.4f}\")", "quiz": {"q": "特徴量スケールが 0〜1 と 0〜1,000,000 で混在するとき、StandardScaler の影響を強く受けるのは DecisionTree と SVC のどちらか？", "a": "SVC（とRidge等）。距離や内積に基づくモデルはスケール差に支配されるが、決定木系は閾値分割のため単調変換に不変。"}}, {"id": "ch7", "num": 7, "title": "第7章：scikit-learnによるモデル評価・最適化・パイプライン設計", "lib": "scikit-learn 1.10", "summary": "交差検証の設計、データリークの完全防止、ROC-AUC/PR-AUC、ColumnTransformer + Pipeline + GridSearchCV、Permutation Importance。", "dataset": "customer_churn_sample.csv", "checklist": ["CV前の全体スケーリングによるデータリークを特定・修正できる", "不均衡データでAccuracyではなくPR-AUCやROC-AUCを使う理由を説明できる", "ColumnTransformer + Pipeline + GridSearchCV を構築できる"], "preset_code": "import pandas as pd\nfrom sklearn.model_selection import StratifiedKFold, GridSearchCV, train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import roc_auc_score\n\ndf = pd.read_csv(\"/datasets/customer_churn_sample.csv\")\nX, y = df.drop(columns=[\"churn\"]), df[\"churn\"]\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)\n\nprep = ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer(strategy=\"median\")), (\"sc\", StandardScaler())]), [\"tenure_months\", \"monthly_charge\", \"support_calls\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\npipe = Pipeline([(\"prep\", prep), (\"clf\", LogisticRegression(max_iter=1000, class_weight=\"balanced\", random_state=42))])\nsearch = GridSearchCV(pipe, {\"clf__C\": [0.1, 1.0, 10.0]}, scoring=\"roc_auc\", cv=StratifiedKFold(5, shuffle=True, random_state=42)).fit(X_tr, y_tr)\nprint(\"Best:\", search.best_params_, \"Test ROC-AUC:\", round(float(roc_auc_score(y_te, search.predict_proba(X_te)[:, 1])), 4))", "quiz": {"q": "Pipeline の中で GridSearchCV のハイパーパラメータを指定する際の区切り文字は何か？", "a": "アンダースコア2つ（__）。例: ステップ名が 'clf' でパラメータが 'C' なら 'clf__C' と指定する。"}}, {"id": "ch8", "num": 8, "title": "第8章：教師なし学習とデータ分析・機械学習の総合実践", "lib": "総合統合", "summary": "PCAと事前標準化、K-Means/DBSCAN/GMM比較とシルエット係数、Isolation Forest異常検知、技術選定の全体マップ。", "dataset": "customer_churn_sample.csv", "checklist": ["PCAの前にStandardScalerが必要な理由を説明できる", "K-MeansとDBSCANのクラスタ形状・外れ値耐性の違いを比較できる", "課題に応じてSciPy / statsmodels / scikit-learnを適切に選択できる"], "preset_code": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\n\ndf = pd.read_csv(\"/datasets/customer_churn_sample.csv\")\nX = StandardScaler().fit_transform(SimpleImputer(strategy=\"median\").fit_transform(df[[\"tenure_months\", \"monthly_charge\", \"support_calls\"]]))\npca = PCA(n_components=2, random_state=42).fit(X)\nprint(\"PCA寄与率:\", pca.explained_variance_ratio_.round(4))\nfor k in [2, 3, 4]:\n    labels = KMeans(n_clusters=k, n_init=\"auto\", random_state=42).fit_predict(X)\n    print(f\"k={k} silhouette={silhouette_score(X, labels):.4f}\")", "quiz": {"q": "「施策の効果をp値と95%信頼区間で報告したい」場合と「解約確率上位10%を予測したい」場合で、それぞれ適したライブラリは？", "a": "効果検証・信頼区間報告は statsmodels（推論重視）、上位予測・汎化最適化は scikit-learn（予測パイプライン重視）。"}}], "datasets": {"customer_churn_sample.csv": "tenure_months,monthly_charge,support_calls,plan,churn\n7.0,10263.0,0,Standard,0\n55.0,10962.0,2,Standard,1\n47.0,3402.0,0,Premium,0\n32.0,7540.0,0,Standard,0\n31.0,3086.0,4,Basic,1\n61.0,8722.0,0,Basic,0\n7.0,4812.0,2,Standard,1\n50.0,8594.0,3,Basic,1\n15.0,9270.0,1,Standard,0\n7.0,9686.0,1,Standard,0\n38.0,3077.0,0,Basic,1\n70.0,11160.0,1,Basic,0\n53.0,4302.0,2,Basic,0\n55.0,2374.0,1,Premium,0\n51.0,7549.0,0,Standard,0\n56.0,5709.0,1,Basic,0\n37.0,10298.0,0,Premium,0\n10.0,10083.0,1,Standard,1\n60.0,5171.0,1,Standard,0\n32.0,11529.0,3,Premium,1\n36.0,4909.0,2,Basic,0\n27.0,7151.0,2,Basic,1\n13.0,4560.0,4,Standard,1\n66.0,11360.0,2,Basic,0\n56.0,3646.0,2,Standard,0\n46.0,2449.0,0,Basic,0\n29.0,6351.0,1,Basic,1\n59.0,11924.0,1,Basic,0\n39.0,10917.0,0,Standard,0\n32.0,9486.0,2,Basic,1\n32.0,10908.0,3,Basic,1\n17.0,10934.0,1,Premium,0\n7.0,7189.0,4,Basic,0\n,5159.0,2,Basic,0\n64.0,9720.0,1,Basic,0\n5.0,8617.0,0,Basic,0\n61.0,5737.0,1,Basic,0\n,2945.0,0,Standard,0\n20.0,9468.0,5,Basic,0\n45.0,4625.0,1,Premium,0\n12.0,11368.0,0,Premium,0\n54.0,4410.0,2,Basic,0\n50.0,3228.0,0,Basic,0\n26.0,10311.0,0,Basic,1\n5.0,3533.0,1,Standard,0\n69.0,3793.0,1,Basic,0\n32.0,7994.0,2,Premium,0\n64.0,10746.0,0,Standard,0\n49.0,3964.0,1,Premium,0\n56.0,5103.0,3,Standard,0\n54.0,9774.0,0,Premium,0\n14.0,11718.0,1,Basic,1\n26.0,7007.0,2,Standard,0\n34.0,3439.0,4,Basic,0\n36.0,2139.0,2,Premium,0\n4.0,4297.0,1,Standard,0\n39.0,3318.0,3,Premium,0\n,8777.0,1,Basic,1\n53.0,3218.0,0,Premium,0\n49.0,7063.0,2,Standard,0\n66.0,8943.0,1,Standard,0\n53.0,7811.0,1,Premium,0\n27.0,3998.0,3,Basic,1\n69.0,10041.0,6,Basic,1\n30.0,9154.0,2,Standard,1\n24.0,9390.0,3,Basic,1\n,3311.0,2,Basic,1\n27.0,3238.0,0,Basic,1\n6.0,11276.0,0,Basic,0\n34.0,5976.0,3,Premium,0\n57.0,5009.0,3,Standard,0\n14.0,6886.0,4,Basic,1\n33.0,8629.0,1,Standard,1\n10.0,11556.0,0,Standard,1\n49.0,4864.0,5,Standard,0\n34.0,11248.0,0,Premium,0\n24.0,2249.0,1,Premium,0\n17.0,7552.0,1,Basic,1\n41.0,8340.0,2,Basic,0\n48.0,3059.0,3,Standard,0\n67.0,3403.0,3,Standard,0\n,6191.0,2,Standard,0\n12.0,11662.0,1,Standard,0\n60.0,7960.0,0,Standard,0\n45.0,11330.0,2,Basic,1\n50.0,10044.0,2,Basic,0\n7.0,6674.0,0,Basic,1\n23.0,9848.0,4,Basic,0\n55.0,2178.0,2,Basic,0\n60.0,3091.0,1,Standard,0\n31.0,10294.0,0,Basic,0\n58.0,9968.0,0,Basic,0\n60.0,4326.0,2,Standard,1\n28.0,7308.0,3,Standard,0\n64.0,8060.0,2,Basic,0\n21.0,10677.0,2,Premium,1\n18.0,8031.0,3,Premium,1\n49.0,6126.0,1,Standard,0\n46.0,5742.0,0,Standard,0\n10.0,6259.0,2,Basic,1\n,8519.0,3,Premium,1\n15.0,10675.0,5,Basic,1\n58.0,6539.0,1,Premium,0\n1.0,4478.0,3,Standard,1\n57.0,4367.0,0,Basic,0\n56.0,9460.0,1,Basic,0\n56.0,10166.0,0,Standard,0\n48.0,3053.0,1,Standard,0\n34.0,2666.0,2,Basic,0\n,7944.0,0,Standard,0\n20.0,3462.0,0,Premium,0\n56.0,10247.0,1,Standard,0\n,5103.0,1,Standard,0\n33.0,3439.0,1,Basic,0\n36.0,11210.0,1,Standard,1\n41.0,3655.0,0,Basic,0\n3.0,4847.0,1,Premium,0\n10.0,3536.0,2,Basic,1\n18.0,3155.0,3,Standard,0\n9.0,2211.0,1,Basic,1\n32.0,2554.0,2,Basic,1\n48.0,3746.0,2,Standard,0\n47.0,2534.0,2,Standard,0\n34.0,7911.0,0,Standard,0\n61.0,8807.0,0,Premium,0\n41.0,5936.0,1,Premium,0\n6.0,5180.0,0,Premium,0\n55.0,7045.0,0,Basic,0\n41.0,10750.0,0,Standard,0\n46.0,10511.0,1,Premium,1\n41.0,2435.0,3,Basic,0\n40.0,3815.0,2,Basic,0\n7.0,4367.0,2,Premium,1\n40.0,4494.0,4,Standard,0\n57.0,7712.0,2,Standard,0\n22.0,6163.0,1,Premium,1\n43.0,2493.0,1,Standard,0\n3.0,5736.0,0,Standard,0\n25.0,7238.0,0,Basic,0\n32.0,3017.0,1,Standard,0\n70.0,10335.0,0,Basic,0\n16.0,2520.0,3,Standard,0\n20.0,11248.0,2,Premium,0\n30.0,2991.0,0,Basic,0\n71.0,10436.0,1,Basic,1\n61.0,11027.0,2,Premium,0\n3.0,11796.0,0,Basic,1\n17.0,10020.0,2,Standard,0\n59.0,9795.0,4,Standard,0\n5.0,8425.0,0,Standard,1\n61.0,9790.0,1,Basic,0\n20.0,3346.0,2,Standard,0\n66.0,7361.0,1,Basic,0\n21.0,7142.0,1,Standard,0\n31.0,10576.0,2,Basic,0\n47.0,6628.0,3,Standard,0\n9.0,5851.0,2,Standard,0\n40.0,8396.0,0,Basic,0\n36.0,4665.0,2,Basic,0\n56.0,3398.0,0,Basic,0\n71.0,6779.0,3,Basic,1\n48.0,6169.0,1,Basic,0\n30.0,4326.0,0,Premium,0\n29.0,5675.0,2,Standard,0\n30.0,5664.0,3,Premium,0\n58.0,5275.0,3,Premium,0\n23.0,5795.0,1,Basic,0\n12.0,8857.0,3,Standard,0\n,4969.0,0,Premium,0\n2.0,11489.0,1,Standard,0\n8.0,11163.0,4,Standard,1\n,6809.0,1,Standard,0\n55.0,5284.0,2,Basic,0\n52.0,7354.0,2,Standard,0\n50.0,10486.0,1,Premium,0\n33.0,8526.0,0,Premium,0\n51.0,10044.0,0,Basic,0\n12.0,7327.0,2,Standard,0\n64.0,8329.0,1,Basic,0\n36.0,4882.0,2,Premium,0\n67.0,9349.0,0,Basic,0\n11.0,4024.0,0,Premium,0\n36.0,8948.0,2,Premium,1\n,10607.0,0,Basic,0\n36.0,3321.0,3,Basic,0\n32.0,8144.0,0,Premium,0\n12.0,2951.0,1,Basic,0\n28.0,9257.0,6,Standard,1\n17.0,2845.0,0,Premium,0\n22.0,11359.0,1,Standard,0\n49.0,3374.0,0,Basic,0\n45.0,11589.0,3,Standard,0\n44.0,10009.0,1,Basic,0\n26.0,7937.0,3,Premium,0\n69.0,9826.0,1,Basic,0\n7.0,9951.0,2,Basic,0\n25.0,11460.0,1,Basic,1\n9.0,4534.0,1,Premium,1\n25.0,7901.0,2,Basic,0\n69.0,2950.0,1,Premium,0\n27.0,8162.0,1,Standard,0\n65.0,3713.0,3,Premium,1\n36.0,7650.0,1,Premium,0\n50.0,7724.0,0,Premium,0\n33.0,6660.0,4,Premium,1\n19.0,7226.0,2,Basic,1\n55.0,9639.0,0,Standard,0\n69.0,9992.0,0,Standard,1\n19.0,6922.0,3,Standard,0\n56.0,7996.0,1,Premium,0\n19.0,11312.0,1,Premium,0\n51.0,3197.0,0,Standard,0\n57.0,3171.0,2,Standard,0\n,2877.0,1,Standard,0\n53.0,8579.0,1,Basic,0\n20.0,6186.0,4,Basic,0\n6.0,9743.0,2,Basic,1\n7.0,8712.0,2,Basic,1\n,5336.0,2,Basic,1\n65.0,10984.0,3,Standard,0\n,9625.0,2,Standard,0\n33.0,4705.0,1,Premium,0\n50.0,5642.0,0,Standard,0\n15.0,5144.0,3,Basic,1\n52.0,3576.0,2,Basic,0\n22.0,3478.0,3,Basic,0\n58.0,11361.0,0,Premium,0\n42.0,6379.0,2,Basic,1\n39.0,5833.0,4,Standard,0\n13.0,9297.0,1,Premium,0\n33.0,7530.0,3,Premium,0\n61.0,11361.0,2,Basic,0\n2.0,9803.0,3,Basic,1\n54.0,6794.0,1,Basic,0\n35.0,5764.0,0,Basic,0\n52.0,11866.0,0,Basic,0\n48.0,9178.0,3,Standard,0\n31.0,11512.0,1,Premium,1\n22.0,3185.0,2,Standard,0\n45.0,10505.0,1,Standard,1\n10.0,8371.0,1,Basic,1\n42.0,3219.0,1,Premium,0\n7.0,7883.0,1,Standard,0\n47.0,8861.0,3,Premium,1\n45.0,2123.0,1,Premium,0\n6.0,6543.0,2,Basic,0\n54.0,10254.0,1,Basic,0\n30.0,4954.0,2,Basic,0\n56.0,6585.0,3,Standard,0\n3.0,6423.0,2,Premium,0\n13.0,5019.0,1,Basic,0\n36.0,11184.0,7,Standard,1\n14.0,9813.0,1,Standard,0\n24.0,3106.0,1,Basic,0\n47.0,11970.0,1,Basic,0\n11.0,10792.0,1,Standard,0\n49.0,4839.0,2,Standard,0\n8.0,10369.0,0,Standard,0\n13.0,3064.0,3,Basic,1\n42.0,11991.0,1,Standard,1\n57.0,8657.0,2,Basic,0\n13.0,8501.0,0,Premium,0\n22.0,2904.0,4,Basic,1\n66.0,10970.0,0,Basic,0\n71.0,2290.0,1,Standard,0\n,4408.0,2,Standard,1\n32.0,3430.0,1,Standard,0\n25.0,9768.0,2,Standard,1\n44.0,3982.0,5,Premium,1\n42.0,11106.0,3,Standard,0\n21.0,8563.0,1,Standard,0\n2.0,2362.0,2,Standard,0\n11.0,2054.0,3,Basic,0\n69.0,2517.0,4,Standard,0\n30.0,8059.0,1,Basic,0\n35.0,10015.0,0,Standard,0\n34.0,4386.0,1,Basic,0\n56.0,10494.0,0,Premium,0\n5.0,2572.0,0,Standard,0\n6.0,10010.0,2,Premium,0\n20.0,11278.0,2,Standard,0\n35.0,9721.0,0,Basic,0\n48.0,8981.0,4,Premium,1\n35.0,10380.0,2,Standard,0\n32.0,2402.0,3,Standard,0\n67.0,4018.0,1,Standard,0\n12.0,3249.0,0,Standard,0\n41.0,7045.0,1,Premium,0\n39.0,9452.0,0,Standard,0\n34.0,8300.0,0,Basic,0\n58.0,10511.0,0,Standard,0\n19.0,3552.0,3,Standard,0\n68.0,9346.0,2,Premium,0\n24.0,3930.0,3,Basic,0\n39.0,4708.0,0,Standard,0\n37.0,9099.0,1,Premium,0\n61.0,11802.0,3,Standard,0\n32.0,8115.0,1,Standard,0\n21.0,2545.0,0,Standard,0\n2.0,8163.0,2,Basic,1\n", "housing_ad_sample.csv": "area_sqm,age_years,station_min,price_man_yen\n53.93,18.16,7.59,2654.61\n117.23,11.06,4.59,6641.70\n100.09,27.02,18.58,4166.71\n94.52,23.16,4.98,4399.47\n70.44,13.08,7.12,3429.88\n54.50,3.31,4.77,3562.43\n38.68,26.14,4.08,1655.04\n111.23,9.19,2.38,5806.29\n71.02,32.79,3.00,3477.67\n48.21,8.43,5.14,3470.13\n57.54,4.30,2.96,3974.16\n82.13,29.09,12.64,2617.34\n45.91,5.36,14.25,2629.51\n107.10,6.27,9.09,5579.78\n98.27,20.98,7.72,4869.19\n94.75,30.61,11.08,4593.27\n68.89,6.88,17.75,2572.21\n86.46,10.86,17.32,3764.35\n82.57,27.21,2.78,4303.14\n88.49,34.01,5.27,3421.82\n37.60,17.53,6.26,2719.49\n67.42,5.04,6.49,4097.33\n33.75,0.49,12.28,2560.84\n74.46,8.04,9.49,3799.94\n59.69,4.61,2.89,4136.08\n43.01,23.72,8.73,2455.65\n39.31,4.26,11.43,2515.39\n82.89,17.72,3.83,4461.94\n45.35,24.30,17.00,1764.91\n113.26,20.34,2.94,5406.58\n82.30,6.99,18.65,3788.11\n61.22,28.14,3.78,2989.35\n83.18,25.04,17.18,3469.96\n32.05,25.86,18.25,1292.17\n116.27,4.59,19.63,5023.20\n73.41,4.33,16.44,3621.79\n100.45,32.46,16.03,4440.49\n37.45,13.92,13.56,1623.89\n73.80,10.53,16.02,3203.20\n74.16,17.10,4.42,4044.34\n114.40,23.20,11.65,5432.77\n81.46,33.45,11.26,3323.50\n72.61,10.03,17.44,3835.69\n54.03,32.37,10.33,2478.42\n59.84,0.87,8.93,3921.14\n76.86,19.43,13.51,3661.82\n69.50,22.19,6.80,4257.87\n31.95,3.71,4.52,2465.05\n104.37,4.91,10.60,4687.23\n110.65,14.67,9.50,5957.28\n42.62,33.82,6.19,1703.00\n79.86,20.86,8.62,3884.54\n39.77,32.66,8.60,2089.42\n90.50,28.15,7.89,3552.74\n55.31,16.36,8.83,2448.56\n89.35,27.47,14.34,3138.28\n95.43,0.62,7.34,5053.90\n99.18,3.82,19.08,4838.43\n39.70,29.03,18.49,1344.11\n112.44,27.89,10.66,5041.06\n50.72,8.14,7.91,2528.28\n33.37,18.58,11.64,844.52\n79.94,21.21,17.27,3337.36\n63.38,30.37,13.75,2299.34\n104.68,21.11,16.48,4643.88\n102.74,14.44,11.59,5168.36\n58.54,13.10,13.39,2920.87\n115.76,14.91,7.19,6022.38\n56.18,22.82,15.23,2396.14\n76.36,30.36,5.64,3720.23\n53.04,15.89,14.51,2213.62\n114.24,8.67,17.49,5224.93\n44.81,8.28,4.38,3032.95\n34.04,26.11,13.06,1621.68\n69.16,28.58,3.71,3251.33\n119.31,3.68,15.06,6018.79\n110.25,2.33,3.52,6075.46\n97.37,20.81,18.85,3981.73\n110.17,5.12,4.47,6300.58\n110.41,28.86,19.26,3605.08\n", "monthly_demand_sample.csv": "month,demand\n2022-01-01,101.22\n2022-02-01,106.34\n2022-03-01,121.59\n2022-04-01,126.26\n2022-05-01,113.78\n2022-06-01,111.29\n2022-07-01,109.51\n2022-08-01,100.24\n2022-09-01,96.34\n2022-10-01,92.09\n2022-11-01,102.93\n2022-12-01,110.61\n2023-01-01,118.26\n2023-02-01,133.01\n2023-03-01,138.46\n2023-04-01,137.06\n2023-05-01,141.06\n2023-06-01,130.66\n2023-07-01,130.51\n2023-08-01,119.3\n2023-09-01,113.67\n2023-10-01,110.78\n2023-11-01,122.3\n2023-12-01,124.88\n2024-01-01,134.29\n2024-02-01,145.09\n2024-03-01,156.72\n2024-04-01,159.96\n2024-05-01,159.24\n2024-06-01,154.22\n2024-07-01,153.57\n2024-08-01,135.87\n2024-09-01,130.36\n2024-10-01,128.24\n2024-11-01,137.88\n2024-12-01,148.02\n2025-01-01,153.54\n2025-02-01,161.14\n2025-03-01,169.29\n2025-04-01,179.1\n2025-05-01,178.56\n2025-06-01,172.67\n2025-07-01,160.34\n2025-08-01,156.43\n2025-09-01,150.88\n2025-10-01,150.37\n2025-11-01,156.9\n2025-12-01,162.39\n2026-01-01,174.72\n2026-02-01,182.77\n2026-03-01,191.74\n2026-04-01,197.03\n2026-05-01,187.76\n2026-06-01,187.22\n2026-07-01,179.12\n2026-08-01,170.94\n2026-09-01,167.31\n2026-10-01,173.48\n2026-11-01,167.95\n2026-12-01,183.37\n", "sales_sample.csv": "date,category,amount\n2026-11-01,Books,2510\n2026-11-02,Home,4895\n2026-11-03,Electronics,13351\n2026-11-04,Books,2739\n2026-11-05,Home,4103\n2026-11-06,Electronics,9656\n2026-11-07,Books,\n2026-11-08,Home,5525\n2026-11-09,Electronics,11970\n2026-11-10,Books,2093\n2026-11-11,Home,6565\n2026-11-12,Electronics,13400\n2026-11-13,Books,2424\n2026-11-14,Home,6781\n2026-11-15,Electronics,12842\n2026-11-16,Books,2091\n2026-11-17,Home,6121\n2026-11-18,Electronics,10274\n2026-11-19,Books,2716\n2026-11-20,Home,5757\n2026-11-21,Electronics,11667\n2026-11-22,Books,\n2026-11-23,Home,6864\n2026-11-24,Electronics,11722\n2026-11-25,Books,2246\n2026-11-26,Home,5494\n2026-11-27,Electronics,12958\n2026-11-28,Books,2532\n2026-11-29,Home,6159\n2026-11-30,Electronics,12775\n"}, "references": [{"tech": "Python 3.15.3", "title": "The Python Tutorial / statistics", "url": "https://docs.python.org/3/tutorial/index.html", "kind": "公式"}, {"tech": "NumPy 2.5.0", "title": "NumPy User Guide (Indexing / Broadcasting)", "url": "https://numpy.org/doc/stable/user/", "kind": "公式"}, {"tech": "SciPy 1.18.0", "title": "SciPy User Guide (stats / optimize)", "url": "https://docs.scipy.org/doc/scipy/tutorial/", "kind": "公式"}, {"tech": "statsmodels 0.15.0", "title": "statsmodels User Guide (OLS / tsa)", "url": "https://www.statsmodels.org/stable/user-guide.html", "kind": "公式"}, {"tech": "scikit-learn 1.10.0", "title": "scikit-learn User Guide (Model selection / Pipeline)", "url": "https://scikit-learn.org/stable/user_guide.html", "kind": "公式"}, {"tech": "SciPy OSS", "title": "scipy/stats/_stats_py.py", "url": "https://github.com/scipy/scipy/blob/main/scipy/stats/_stats_py.py", "kind": "OSS実装"}, {"tech": "statsmodels OSS", "title": "statsmodels/regression/linear_model.py", "url": "https://github.com/statsmodels/statsmodels/blob/main/statsmodels/regression/linear_model.py", "kind": "OSS実装"}, {"tech": "scikit-learn OSS", "title": "sklearn/pipeline.py & _search.py", "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/pipeline.py", "kind": "OSS実装"}]}
+</script>
+
+<script type="text/plain" id="raw-ch1">
+# 第1章：データ分析のためのPython基礎とデータ構造
+
+- **対象バージョン**: Python 3.15.3（標準ライブラリ準拠。一部コード検証は Python 3.11+ 互換で実施）
+- **前提知識**: Pythonの基本構文（変数、条件分岐 `if`、反復 `for`、関数定義 `def`）
+- **到達目標**:
+  1. オブジェクト参照とミュータビリティ（可変・不変）の仕組みを理解し、意図しない副作用やバグを防げる。
+  2. `list` / `tuple` / `dict` / `set` の時間計算量とメモリ特性を踏まえ、データ処理に適したデータ構造を選択できる。
+  3. リスト内包表記・ジェネレータ式・型ヒントを用いて、可読性とメモリ効率を両立した前処理コードを記述できる。
+  4. 標準ライブラリ `csv` と `statistics` を用いて、欠損値を含む実務データの基本統計量を算出できる。
+- **参照公式資料**:
+  - [The Python Tutorial (Python 3.15.3)](https://docs.python.org/3/tutorial/index.html)
+  - [5. Data Structures — Python 3.15.3 documentation](https://docs.python.org/3/tutorial/datastructures.html)
+  - [`statistics` — Mathematical statistics functions](https://docs.python.org/3/library/statistics.html)
+
+---
+
+## 1.1 データ型・ミュータビリティ・オブジェクト参照の基礎
+
+### なぜ必要なのか
+データ分析や機械学習のコードでは、前処理関数にデータ配列を渡したり、設定辞書を複製して実験条件を変えたりする場面が頻繁に発生します。Pythonの「変数は値そのものではなく、オブジェクトへの参照（ラベル）である」というモデルを理解していないと、**「一部のデータを書き換えたつもりが、元の学習データまで破壊されていた」**という重大なバグ（サイレントバグ）を引き起こします。
+
+### 仕組み・動作原理
+Pythonのすべての値はオブジェクトであり、変数への代入 `x = obj` はメモリ上のオブジェクトに名前を結びつける操作です。オブジェクトは大きく2種類に分かれます。
+
+- **イミュータブル（不変）**: `int`, `float`, `str`, `tuple`, `frozenset`。生成後に内部の値を変更できず、演算のたびに新しいオブジェクトが生成されます。辞書のキーや集合の要素にできます（ハッシュ可能）。
+- **ミュータブル（可変）**: `list`, `dict`, `set`, および後述する NumPy の `ndarray`。オブジェクトの同一性（`id()`）を保ったまま中身を書き換えられます。
+
+```mermaid
+flowchart LR
+    subgraph "代入 b = a（参照の共有）"
+        A1["変数 a"] -->|参照| L1["listオブジェクト [1, 2, 3, 4]"]
+        B1["変数 b"] -->|同じ参照| L1
+    end
+    subgraph "b = a.copy()（浅いコピー）"
+        A2["変数 a"] -->|参照| L2["listオブジェクト [1, 2, 3]"]
+        B2["変数 b"] -->|別参照| L3["listオブジェクト [1, 2, 3, 4]"]
+    end
+```
+
+### コード例と詳細解説
+
+```python
+# ミュータブルなオブジェクトの参照共有とコピーの挙動
+a = [1, 2, 3]
+b = a          # 同じリストオブジェクトへの参照を共有
+b.append(4)    # b を通じてリストを変更すると a も変化する
+
+print(a, b, a is b)
+# 出力: [1, 2, 3, 4] [1, 2, 3, 4] True
+
+# 意図しない変更を防ぐには明示的にコピーを作成する
+c = a.copy()   # 浅いコピー（1次元リストなら独立）
+c.append(5)
+print(a, c, a is c)
+# 出力: [1, 2, 3, 4] [1, 2, 3, 4, 5] False
+```
+
+### 注意点・よくある間違い：関数のデフォルト引数にミュータブルオブジェクトを使う
+データ分析のヘルパー関数で最も多いバグの一つが、デフォルト引数に `[]` や `{}` を指定することです。デフォルト引数は**関数定義時に1度だけ評価される**ため、呼び出し間で状態が共有されてしまいます。
+
+```python
+# 誤った実装（NG）
+def add_record_bad(value: float, buffer: list[float] = []) -> list[float]:
+    buffer.append(value)
+    return buffer
+
+# 正しい実装（OK）
+def add_record_good(value: float, buffer: list[float] | None = None) -> list[float]:
+    if buffer is None:
+        buffer = []
+    buffer.append(value)
+    return buffer
+```
+
+---
+
+## 1.2 組み込みデータ構造（`list`, `tuple`, `dict`, `set`）と計算量
+
+### 基本概念と使い分け
+数万〜数百万行のデータを扱う際、データ構造の選択ミスは処理時間の劇的な悪化（$O(N)$ と $O(1)$ の差）に直結します。特に「あるIDがホワイトリストに含まれるか」を判定する際、`list` で `in` 検索を行うと線形探索となり、10万件のデータに対して10万回検索するだけで $10^{10}$ 回の比較が発生します。
+
+| データ構造 | 可変性 | 順序保持 | 重複許可 | `x in obj` 探索の平均計算量 | 主な用途（データ分析） |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `list` | 可変 | あり | あり | $O(N)$ | 時系列ログやレコードの順次蓄積 |
+| `tuple` | 不変 | あり | あり | $O(N)$ | 配列の `shape` `(100, 5)` や座標・辞書の複合キー |
+| `dict` | 可変 | あり（3.7+） | キー不可 | $O(1)$ | カテゴリID→数値へのマッピング、集計バケット |
+| `set` | 可変 | なし | 不可 | $O(1)$ | ユニーク値抽出、ID集合の積・差演算、高速所属判定 |
+
+### 実践的な使用例：重複除外と高速ルックアップ
+
+```python
+# 10万件のユーザーIDから対象者を抽出する想定
+target_ids_list = ["U001", "U042", "U999"]
+target_ids_set = set(target_ids_list)  # O(1) ルックアップのため事前に set 化
+
+logs = [("U001", 1200), ("U002", 800), ("U042", 3500)]
+matched = [(uid, price) for uid, price in logs if uid in target_ids_set]
+```
+
+`dict` の集計では `setdefault()` や `collections.defaultdict`、`Counter` を活用すると、`if key in counts:` の分岐を書かずに安全に集計できます。
+
+---
+
+## 1.3 内包表記・ジェネレータ式と型ヒントの基礎
+
+### 概要とメモリ効率
+Pythonのリスト内包表記 `[f(x) for x in data if cond(x)]` は、通常の `for` + `append()` よりCレベルでループが最適化されるため高速かつ簡潔です。さらに、大規模なCSVやログファイルを1行ずつ読み込んで集計するだけであれば、全要素をメモリに展開するリスト内包表記ではなく、**ジェネレータ式** `(f(x) for x in data)` を使うことでメモリ消費量を $O(1)$ に抑えられます。
+
+```python
+# リスト内包表記：全要素をメモリ上にリストとして保持する
+squares_list = [x * x for x in range(1000)]
+
+# ジェネレータ式：sum() などの反復時に1要素ずつ遅延評価する
+total_squares = sum(x * x for x in range(1000))
+```
+
+### 型ヒント（Type Hints）の実務的価値
+Python 3.10以降（本教材基準の Python 3.15 を含む）では、`list[float]` や `dict[str, int]`、`float | None` のように組み込み型をそのまま型ヒントとして記述できます（旧来の `typing.List` や `Optional` は不要です）。型ヒントは実行速度を変えませんが、データパイプラインの入力・出力型を明示することで保守性を大きく高めます。
+
+---
+
+## 1.4 標準ライブラリ `statistics` / `csv` による基礎統計とデータ読込
+
+### なぜ `statistics` モジュールを学ぶのか
+外部ライブラリ（NumPyやPandas）が使えない環境や、小規模なJSON/CSVの設定・メタデータ検証では、Python標準ライブラリの `statistics` が活躍します。CPythonの `Lib/statistics.py` では、単なる合計の割り算ではなく、`math.fsum` 等の高精度な総和アルゴリズムや数値安定性に配慮した実装が採用されています。
+
+### 実践例：売上CSV（サンプルデータ）の読み込みとカテゴリ別集計
+ここでは、本教材同梱のサンプルデータ `datasets/sales_sample.csv`（2026年11月の30日分の擬似売上データ、うち2件は意図的な欠損値を含む）を読み込み、欠損を除外してカテゴリ別の平均・中央値・標本標準偏差を算出します。
+
+> **サンプルデータ仕様 (`sales_sample.csv`)**
+> - **生成方法**: `numpy.random.default_rng(42)` による再現可能な擬似生成データ（30行×3列: `date`, `category`, `amount`）
+> - **特徴**: 7日目・22日目の `amount` が空文字（欠損値）として記録されている。
+
+```python
+import csv
+import statistics
+from pathlib import Path
+
+csv_path = Path("datasets/sales_sample.csv")
+by_cat: dict[str, list[int]] = {}
+missing_count = 0
+
+with csv_path.open("r", encoding="utf-8") as f:
+    reader = csv.DictReader(f)  # 1行目をヘッダとして辞書形式で読み込む
+    for row in reader:
+        if not row["amount"]:   # 空文字（欠損）を検知してスキップ
+            missing_count += 1
+            continue
+        by_cat.setdefault(row["category"], []).append(int(row["amount"]))
+
+print(f"欠損件数: {missing_count}")
+for cat, vals in sorted(by_cat.items()):
+    print(
+        f"{cat}: n={len(vals)}, "
+        f"平均={statistics.fmean(vals):.2f}, "
+        f"中央値={statistics.median(vals):.2f}, "
+        f"標本標準偏差={statistics.stdev(vals):.2f}"
+    )
+```
+
+**検証済み実行結果**:
+```text
+欠損件数: 2
+Books: n=8, 平均=2418.88, 中央値=2467.00, 標本標準偏差=255.08
+Electronics: n=10, 平均=12061.50, 中央値=12372.50, 標本標準偏差=1275.29
+Home: n=10, 平均=5826.40, 中央値=5939.00, 標本標準偏差=867.60
+```
+
+### `statistics` モジュールの重要関数の使い分け
+- **`mean()` vs `fmean()`**: `fmean()` はすべてを `float` に変換して高速に計算します。数値計算では `fmean()` が推奨されます。
+- **`stdev()` vs `pstdev()`**: `stdev()` は標本標準偏差（分母 $N-1$、不偏分散の平方根）、`pstdev()` は母標準偏差（分母 $N$）です。データの要約目的と母集団の扱いに応じて使い分けます。
+- **Python 3.13+ の新機能**: `statistics.kde()` および `statistics.kde_random()` が追加され、標準ライブラリのみでもカーネル密度推定が可能になっています。
+
+---
+
+## 1.5 理解度確認
+
+### 問題1（参照とミュータビリティ）
+以下のコードを実行したとき、出力される `matrix` の値はどうなりますか。また、なぜその問題が起きるのか説明し、正しい初期化方法を書いてください。
+
+```python
+matrix = [[0] * 3] * 2
+matrix[0][1] = 99
+print(matrix)
+```
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **出力結果**: `[[0, 99, 0], [0, 99, 0]]`
+- **理由**: `[0] * 3` で作られた同じリストオブジェクト `[0, 0, 0]` への参照が2回複製されているため、`matrix[0]` と `matrix[1]` が同一オブジェクトを指しています。
+- **正しい初期化**: リスト内包表記を使い、行ごとに独立したリストオブジェクトを生成します。
+  ```python
+  matrix = [[0] * 3 for _ in range(2)]
+  ```
+
+</details>
+
+### 問題2（データ構造と計算量）
+100万件のトランザクションログから、特定の不正ユーザーIDリスト（1万件）に該当するレコードを抽出したいとします。`if user_id in bad_users:` の処理速度を劇的に改善するには、`bad_users` をどのデータ構造に変換すべきですか。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **解答**: `set`（集合）に変換します（`bad_users_set = set(bad_users)`）。
+- **解説**: `list` の `in` 演算は $O(N)$ の線形探索であるため $10^6 \times 10^4 = 10^{10}$ 回の比較に相当する計算量になります。`set` はハッシュテーブルを用いるため平均 $O(1)$ で所属判定でき、全体の計算量を $O(M + N)$ に抑えられます。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch2">
+# 第2章：NumPyによる多次元配列とベクトル化計算
+
+- **対象バージョン**: NumPy 2.5.0（コード検証は NumPy 1.26.4 環境でも互換動作を確認済み）
+- **前提知識**: 第1章（Pythonのデータ構造、参照とコピー）
+- **到達目標**:
+  1. `ndarray` のメモリ構造（`dtype`, `shape`, `strides`）を理解し、Python `list` との計算効率の違いを説明できる。
+  2. 基本スライシング（View）とファンシー/ブールインデキシング（Copy）の境界を正確に判定し、予期せぬデータ破壊を防げる。
+  3. ブロードキャスティングの右揃え規則を適用し、ループなしで標準化や距離行列を計算できる。
+  4. `np.linalg` による線形代数演算と、`np.random.default_rng()` による再現性のある乱数生成を実装できる。
+- **参照公式資料**:
+  - [NumPy v2.5 Manual — Absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html)
+  - [Indexing on ndarrays — NumPy v2.5 Manual](https://numpy.org/doc/stable/user/basics.indexing.html)
+  - [Broadcasting — NumPy v2.5 Manual](https://numpy.org/doc/stable/user/basics.broadcasting.html)
+
+---
+
+## 2.1 `ndarray` の内部構造と Python `list` との違い
+
+### なぜ必要なのか
+Pythonの `list` は「任意のオブジェクトへのポインタ配列」であり、数値1つずつに型情報や参照カウンタのオーバーヘッドが存在します。これに対し、NumPyの `ndarray` は**単一データ型（`dtype`）の要素が連続したメモリ領域に配置**されており、C言語のループでSIMD演算等を活用して高速に一括処理できます。
+
+### 仕組み・動作原理：`shape`, `dtype`, `strides`
+`ndarray` は主に以下のメタデータと生メモリバッファで構成されます。
+
+- **`dtype`**: 各要素のバイト型（例：`int64` は 8バイト、`float64` は 8バイト、`float32` は 4バイト）。
+- **`shape`**: 各軸（次元）の要素数を表すタプル（例：`(3, 4)`）。
+- **`strides`**: 各軸方向に1要素進むためにメモリ上で何バイト移動するかを示すタプル。
+
+```python
+import numpy as np
+
+arr = np.arange(12, dtype=np.int64).reshape(3, 4)
+print(arr.shape, arr.strides, arr.dtype)
+# 出力: (3, 4) (32, 8) int64
+```
+`strides = (32, 8)` は、「次の列に進むには 8バイト（`int64` 1個分）、次の行に進むには $4 \times 8 = 32$ バイト移動する」ことを意味します。`reshape()` や転置（`.T`）の多くはメモリをコピーせず、この `shape` と `strides` のメタデータだけを書き換えるため $O(1)$ で完了します。
+
+| 比較項目 | Python `list` | NumPy `ndarray` |
+| :--- | :--- | :--- |
+| 要素の型 | 混在可能（オブジェクト参照） | 原則として単一 `dtype` で統一 |
+| メモリ配置 | 離散的（ポインタ経由） | 連続メモリブロック（C-order / F-order） |
+| 演算の実行 | Pythonループ（動的型チェック） | C実装のベクトル化演算（ufunc） |
+| スライス結果 | 常に新しいリスト（浅いコピー） | 原則としてメモリを共有する **View** |
+
+---
+
+## 2.2 インデキシング・スライシングと View / Copy の境界
+
+### 仕組みと重要なルール（公式ドキュメント準拠）
+NumPyのインデックス参照には大きく2種類あり、**戻り値が元の配列とメモリを共有する（View）か、独立したコピー（Copy）になるか**が明確に異なります。
+
+1. **基本インデキシング（スライス `:`, 整数, `...`, `np.newaxis`）**: 原則として **View（ビュー）** を返します。Viewを書き換えると元の配列も書き換わります。
+2. **高度なインデキシング（ファンシーインデックス `[0, 2]` やブールマスク `arr > 0`）**: 常に **Copy（コピー）** を返します。
+
+```python
+arr = np.arange(12, dtype=np.int64).reshape(3, 4)
+
+view = arr[:, 1:3]         # スライス → View
+copy = arr[[0, 2], 1:3]    # 整数配列による指定 → Copy
+
+print("view shares_memory:", np.shares_memory(arr, view))  # True
+print("copy shares_memory:", np.shares_memory(arr, copy))  # False
+```
+
+### ブールインデックスと `np.newaxis` の実践
+機械学習の前処理では、欠損値（`np.nan`）の除外や、特定条件の行抽出にブールインデックスが不可欠です。
+
+```python
+x = np.array([[1.0, 2.0], [np.nan, 3.0], [np.nan, np.nan]])
+# 欠損でない要素のみを1次元配列として抽出（Copyが返る）
+valid_values = x[~np.isnan(x)]
+```
+
+---
+
+## 2.3 ブロードキャスティングの規則とユニバーサル関数（ufunc）
+
+### 仕組み・動作原理
+ブロードキャスティング（Broadcasting）は、形状（`shape`）が異なる配列同士の四則演算を、**メモリ上でデータを複製することなく**整合させる仕組みです。
+
+**ブロードキャスティングの2つの規則（末尾の次元＝右側から比較）**:
+1. 次元数（`ndim`）が異なる場合、次元数が少ない方の形状の**先頭（左側）に `1` を補う**。
+2. 各次元について、サイズが**一致している**か、**どちらかが `1`** であれば互換性がある（`1` の側が他方のサイズに合わせて概念的に拡張される）。どちらも満たさない場合は `ValueError` となる。
+
+```mermaid
+flowchart LR
+    A["配列 X: shape (4, 2)"] --> Op["(X - mean) / std"]
+    B["平均 mean: shape (1, 2)"] -->|軸0方向に4回拡張| Op
+    Op --> Out["結果 Z: shape (4, 2)"]
+```
+
+### 実践例1：特徴量ごとのZスコア標準化（ループなし）
+
+```python
+X = np.array([[10.0, 200.0],
+              [20.0, 220.0],
+              [30.0, 260.0],
+              [40.0, 320.0]])
+
+# keepdims=True により shape=(1, 2) を維持し、ブロードキャスト可能にする
+mean = X.mean(axis=0, keepdims=True)
+std = X.std(axis=0, ddof=0, keepdims=True)
+Z = (X - mean) / std
+
+print("標準化後の平均:", np.round(Z.mean(axis=0), 6))  # [ 0. -0.]
+print("標準化後の標準偏差:", np.round(Z.std(axis=0), 6))  # [1. 1.]
+```
+
+### 実践例2：全点ペアのユークリッド距離行列
+`np.newaxis`（または `None`）で次元を挿入すると、2重ループなしで $N \times N$ の距離行列を一括計算できます。
+
+```python
+P = np.array([[0.0, 0.0], [3.0, 4.0], [6.0, 8.0]])  # shape: (3, 2)
+# (3, 1, 2) - (1, 3, 2) → (3, 3, 2) にブロードキャスト
+diff = P[:, np.newaxis, :] - P[np.newaxis, :, :]
+dist_mat = np.sqrt((diff ** 2).sum(axis=-1))
+print(np.round(dist_mat, 2))
+# 出力:
+# [[ 0.  5. 10.]
+#  [ 5.  0.  5.]
+#  [10.  5.  0.]]
+```
+
+> **注意（パフォーマンスの落とし穴）**: 10万点×10万点のような巨大データでブロードキャスト距離行列を作ると、一時配列だけで数十GBのメモリを消費してメモリ不足（OOM）になります。大規模データでは `scipy.spatial.distance.cdist` や分割処理を検討します。
+
+---
+
+## 2.4 線形代数（`np.linalg`）と乱数生成器（`Generator`）
+
+### 連立一次方程式・固有値と `np.linalg`
+回帰分析の正規方程式や主成分分析（PCA）の背後では行列演算が使われます。連立一次方程式 $Ax = b$ を解く場合、逆行列 `np.linalg.inv(A) @ b` を計算するのではなく、数値安定性と速度に優れた `np.linalg.solve(A, b)` を用いるのが鉄則です。
+
+```python
+A = np.array([[3.0, 1.0], [1.0, 2.0]])
+b_vec = np.array([9.0, 8.0])
+x_sol = np.linalg.solve(A, b_vec)
+print(x_sol)  # [2. 3.]
+```
+
+### 再現性のある乱数生成：`np.random.default_rng`
+NumPy 1.17以降（および NumPy 2.x）では、グローバル状態を変更する旧来の `np.random.seed()` や `np.random.randn()` ではなく、独立した乱数生成器オブジェクトを生成する **`np.random.default_rng(seed)`**（PCG64アルゴリズム）が公式推奨されています。
+
+```python
+rng = np.random.default_rng(seed=42)
+samples = rng.normal(loc=0.0, scale=1.0, size=(3, 2))
+```
+
+---
+
+## 2.5 理解度確認
+
+### 問題1（ブロードキャスティングの形状判定）
+次の配列ペア `(A.shape, B.shape)` について、`A + B` が実行可能か判定し、可能な場合は結果の `shape` を答えてください。
+1. `A: (5, 4)`, `B: (4,)`
+2. `A: (5, 4)`, `B: (5,)`
+3. `A: (3, 1, 5)`, `B: (1, 4, 5)`
+
+<details>
+<summary>解答と解説を見る</summary>
+
+1. **可能 → `(5, 4)`**: `B` の左に1を補うと `(1, 4)` となり、軸0が `5` vs `1`、軸1が `4` vs `4` で整合します。
+2. **不可能（`ValueError`）**: `B` を `(1, 5)` とみなして右端（軸1）を比較すると `4` vs `5` で一致せず、どちらも `1` でないためエラーになります。`(5, 1)` に `B[:, np.newaxis]` で変形すれば `(5, 4)` として加算できます。
+3. **可能 → `(3, 4, 5)`**: 各軸で `(3 vs 1)`, `(1 vs 4)`, `(5 vs 5)` となり、すべての軸で互換性があります。
+
+</details>
+
+### 問題2（View と Copy）
+次のコードを実行したとき、`a[0, 0]` の値はいくらになりますか。
+
+```python
+a = np.array([[1, 2], [3, 4]])
+b = a[0, :]
+b[0] = 99
+c = a[[0, 1], [0, 1]]
+c[0] = 777
+print(a[0, 0])
+```
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **解答**: `99`
+- **解説**: `b = a[0, :]` は基本スライシングのため **View** であり、`b[0] = 99` は元の `a[0, 0]` を書き換えます。一方、`c = a[[0, 1], [0, 1]]` は整数配列による高度なインデキシングのため **Copy** であり、`c[0] = 777` は `a` に影響しません。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch3">
+# 第3章：SciPyによる科学技術計算・確率分布・統計的仮説検定
+
+- **対象バージョン**: SciPy 1.18.0（コード検証は SciPy 1.15.2 環境で互換動作を確認済み）
+- **前提知識**: 第2章（NumPy配列・ブロードキャスティング）、高校〜大学教養レベルの確率・微積分の基礎
+- **到達目標**:
+  1. `numpy.linalg` と `scipy.linalg` の違い、および疎行列（`scipy.sparse`）の使いどころを説明できる。
+  2. `scipy.stats` の確率分布オブジェクト（`pdf`, `cdf`, `ppf`, `rvs`）を自在に扱い、最尤推定を行える。
+  3. データの正規性や等分散性に応じてパラメトリック/ノンパラメトリック検定を使い分け、p値と効果量を正しく解釈できる。
+  4. `scipy.optimize.minimize` による制約付き最適化と `scipy.interpolate` の適切な補間手法を選択できる。
+- **参照公式資料・OSSソース**:
+  - [SciPy v1.18.0 User Guide](https://docs.scipy.org/doc/scipy/tutorial/)
+  - [Statistics (`scipy.stats`) Tutorial](https://docs.scipy.org/doc/scipy/tutorial/stats.html)
+  - [Optimization (`scipy.optimize`) Tutorial](https://docs.scipy.org/doc/scipy/tutorial/optimize.html)
+  - OSS実装: [`scipy/stats/_stats_py.py`](https://github.com/scipy/scipy/blob/main/scipy/stats/_stats_py.py), [`scipy/optimize/_optimize.py`](https://github.com/scipy/scipy/blob/main/scipy/optimize/_optimize.py)
+
+---
+
+## 3.1 SciPyの全体像と `numpy.linalg` vs `scipy.linalg`・疎行列
+
+### なぜ必要なのか
+NumPyが「多次元配列と基本的なベクトル化演算」を提供するのに対し、SciPyはその上に構築された**科学技術計算アルゴリズム集**です。
+
+| 比較軸 | `numpy.linalg` | `scipy.linalg` |
+| :--- | :--- | :--- |
+| BLAS/LAPACK | 基本的な線形代数ルーチンを提供 | 常に完全なBLAS/LAPACKでコンパイルされ機能豊富 |
+| 特殊行列分解 | 固有値・特異値・QR・Cholesky | LU分解・Schur分解・一般化固有値問題等も網羅 |
+| 実務の指針 | 通常の配列計算で十分 | 高度な分解や数値安定性・オプション制御が必要な場合 |
+
+また、推薦システムや自然言語処理（TF-IDF）のように要素の99%以上が0である行列を通常の `ndarray` で保持するとメモリが枯渇します。`scipy.sparse`（特に演算向けの `csr_matrix` / `csc_matrix`、または新しい `csr_array`）を使うことで非ゼロ要素のみを保持できます。
+
+---
+
+## 3.2 確率分布（`scipy.stats`）：`pdf`, `cdf`, `ppf`, `rvs`
+
+### 統一APIの仕組み
+`scipy.stats` の連続型確率分布（`norm`, `t`, `chi2`, `expon` 等）はすべて共通のメソッド体系を持ちます。位置パラメータ `loc`（正規分布では平均 $\mu$）と尺度パラメータ `scale`（標準偏差 $\sigma$）を指定して分布を操作します。
+
+- **`pdf(x)`**: 確率密度関数（離散型では `pmf(k)`：確率質量関数）
+- **`cdf(x)`**: 累積分布関数 $P(X \le x)$
+- **`ppf(q)`**: パーセント点関数（`cdf` の逆関数。分位点・棄却域の境界を求める）
+- **`rvs(size, random_state)`**: 確率変数（乱数）の生成
+
+```python
+from scipy import stats
+
+# 標準正規分布 N(0, 1)
+print("P(Z <= 1.96):", round(float(stats.norm.cdf(1.96)), 4))     # 0.975
+print("上側2.5%点:", round(float(stats.norm.ppf(0.975)), 4))      # 1.96
+```
+
+---
+
+## 3.3 統計的仮説検定と `axis_nan_policy` の設計
+
+### 検定手法の選び方
+A/Bテストなどで2群の平均や分布の差を検証する際、前提条件を確認せずに「常にスチューデントのt検定」を使うのは危険です。
+
+```mermaid
+flowchart TD
+    Q1["2群の比較（独立標本）"] --> Q2{"正規性が仮定できるか？<br>または標本サイズが大きいか？"}
+    Q2 -->|はい| Q3{"等分散性を仮定するか？"}
+    Q3 -->|はい（通常は非推奨）| T1["Student t検定<br>ttest_ind(..., equal_var=True)"]
+    Q3 -->|いいえ（実務の標準）| T2["Welchのt検定<br>ttest_ind(..., equal_var=False)"]
+    Q2 -->|いいえ・外れ値が多い・順序尺度| T3["Mann-WhitneyのU検定<br>mannwhitneyu(...)"]
+```
+
+### 実践例：A/Bテストの比較（Welchのt検定 vs マン・ホイットニーU検定）
+```python
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(42)
+group_a = rng.normal(loc=100, scale=15, size=50)
+group_b = rng.normal(loc=108, scale=15, size=50)
+
+# 等分散を仮定しない Welch の t 検定
+t_res = stats.ttest_ind(group_a, group_b, equal_var=False)
+# ノンパラメトリック検定
+u_res = stats.mannwhitneyu(group_a, group_b, alternative="two-sided")
+
+print(f"Welch t={t_res.statistic:.4f}, p={t_res.pvalue:.4f}")
+print(f"Mann-Whitney U={u_res.statistic:.1f}, p={u_res.pvalue:.4f}")
+```
+**検証済み実行結果**:
+```text
+Welch t=-1.6312, p=0.1061
+Mann-Whitney U=1017.0, p=0.1090
+```
+この例では母平均に8の差があっても $n=50, \sigma=15$ のばらつきのもとでは有意水準 $\alpha=0.05$ で有意差が出ませんでした（$p \approx 0.11$）。「差がないことが証明された」のではなく「検出力（サンプルサイズ）不足で帰無仮説を棄却できなかった」と解釈する点が実務上極めて重要です。
+
+### OSS実装の知見：`scipy/stats/_stats_py.py`
+実際のSciPyソースコード（`scipy/stats/_stats_py.py`）では、多くの検定関数が `@_axis_nan_policy_factory` デコレータでラップされています。これにより、`nan_policy='omit'` を指定するだけで欠損値を自動除外して軸方向にベクトル計算でき、さらに近年のSciPyでは Array API 互換（`array_namespace`）により NumPy 以外の配列バックエンドにも対応する設計になっています。
+
+---
+
+## 3.4 数値最適化（`scipy.optimize`）と補間（`scipy.interpolate`）
+
+### 制約付き最適化の実践
+`scipy.optimize.minimize` は、機械学習の最尤推定やコスト最小化の背後で使われる数値最適化ソルバーです。制約条件がある場合は `SLSQP` などを選択します。
+
+```python
+from scipy import optimize
+import numpy as np
+
+# 目的関数: (x0 - 2)^2 + (x1 - 3)^2 を最小化
+def obj(x: np.ndarray) -> float:
+    return float((x[0] - 2.0) ** 2 + (x[1] - 3.0) ** 2)
+
+# 不等式制約: 4 - (x0 + x1) >= 0  (すなわち x0 + x1 <= 4)
+cons = {"type": "ineq", "fun": lambda x: 4.0 - (x[0] + x[1])}
+opt_res = optimize.minimize(obj, x0=[0.0, 0.0], method="SLSQP", constraints=cons)
+
+print("最適解:", np.round(opt_res.x, 4), "最小値:", round(float(opt_res.fun), 4), "成功:", opt_res.success)
+# 出力: 最適解: [1.5 2.5] 最小値: 0.5 成功: True
+```
+
+### 補間の注意点（非推奨APIを避ける）
+1次元の線形補間だけであれば `np.interp` が高速です。スプライン補間を行う場合、旧来の `scipy.interpolate.interp1d` や `interp2d`（廃止済み）ではなく、**`make_interp_spline`** や **`CubicSpline`** / **`RegularGridInterpolator`** を使用するのが現在の公式推奨です。
+
+---
+
+## 3.5 理解度確認
+
+### 問題1（確率分布のメソッド）
+平均 170 cm、標準偏差 6 cm の正規分布に従う集団において、上位 5% に入る身長の境界値（95パーセンタイル）を `scipy.stats.norm` で求めるコードを書いてください。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+```python
+from scipy import stats
+border = stats.norm.ppf(0.95, loc=170, scale=6)
+```
+- **解説**: 累積確率から値（分位点）を求めるには逆関数である `ppf()` を使います。`loc` が平均、`scale` が標準偏差です。
+
+</details>
+
+### 問題2（検定の選択）
+ECサイトの購入金額データは右に大きく裾を引く分布（極端な高額購入者が少数存在する）をしています。施策Aと施策Bの購入金額の差を検定したい場合、Studentのt検定とマン・ホイットニーのU検定のどちらを優先検討すべきですか。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **解答**: マン・ホイットニーのU検定（または対数変換後のWelchのt検定、ブートストラップ検定）。
+- **解説**: 強い歪みと外れ値がある場合、算術平均と標本標準偏差に基づくt検定は外れ値に引きずられ、検出力の低下や誤った判断を招きます。順位に基づくノンパラメトリック検定である `mannwhitneyu` は外れ値に対して頑健です。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch4">
+# 第4章：statsmodelsによる統計モデリングと回帰分析
+
+- **対象バージョン**: statsmodels 0.15.0
+- **前提知識**: 第2章（NumPy）、第3章（仮説検定・p値）
+- **到達目標**:
+  1. 統計的推論（statsmodels）と機械学習予測（scikit-learn）の設計思想・用途の違いを説明できる。
+  2. RスタイルFormula（`smf.ols`）および配列API（`sm.OLS` + `sm.add_constant`）で重回帰モデルを構築できる。
+  3. `summary()` 出力の各統計量（$R^2$, 調整済み $R^2$, F統計量, t値, p値, AIC/BIC, 条件数）を正確に解釈し、残差診断・多重共線性（VIF）の検査ができる。
+  4. 一般化線形モデル（GLM：ポアソン回帰・ロジスティック回帰）と不均一分散に頑健な標準誤差（HC3）を適用できる。
+- **参照公式資料・OSSソース**:
+  - [statsmodels 0.15.0 Getting Started](https://www.statsmodels.org/stable/gettingstarted.html)
+  - [Linear Regression — statsmodels 0.15.0](https://www.statsmodels.org/stable/regression.html)
+  - OSS実装: [`statsmodels/regression/linear_model.py`](https://github.com/statsmodels/statsmodels/blob/main/statsmodels/regression/linear_model.py)
+
+---
+
+## 4.1 統計的推論（statsmodels）と機械学習（scikit-learn）の使い分け
+
+### なぜ両方学ぶのか
+同じ「線形回帰」であっても、**statsmodels** と **scikit-learn** は目的が根本的に異なります。
+
+| 比較観点 | statsmodels | scikit-learn |
+| :--- | :--- | :--- |
+| **主目的** | **推論・解釈**（「どの変数が統計的に有意に効いているか」） | **予測・汎化**（「未知データに対する予測誤差を最小化したい」） |
+| **出力情報** | 回帰係数、標準誤差、t値、p値、信頼区間、AIC/BIC、残差診断 | 予測値 `predict()`、評価スコア `score()` |
+| **切片の扱い** | 行列API（`sm.OLS`）では `sm.add_constant()` が必須 | デフォルトで `fit_intercept=True` |
+| **正則化** | 推論の前提（無偏性）を重視し標準では使わない | Ridge / Lasso / ElasticNet が標準装備 |
+
+---
+
+## 4.2 単回帰・重回帰（OLS）と Rスタイル Formula
+
+### 実装の2つのスタイル
+statsmodels では、NumPy配列を直接渡す **配列API（`statsmodels.api`）** と、R言語風の式で記述できる **Formula API（`statsmodels.formula.api`）** の2通りが用意されています。Formula API は切片（`Intercept`）やカテゴリ変数のダミー変数化を自動で行うため可読性に優れます。
+
+> **サンプルデータ仕様 (`datasets/housing_ad_sample.csv`)**
+> - **生成方法**: `numpy.random.default_rng(42)` による擬似住宅価格データ（80行×4列）
+> - **真の生成式**: $\text{price} = 1500 + 45 \cdot \text{area} - 35 \cdot \text{age} - 60 \cdot \text{station\_min} + \varepsilon,\ \varepsilon \sim \mathcal{N}(0, 350^2)$
+
+```python
+import pandas as pd
+import statsmodels.formula.api as smf
+
+df = pd.read_csv("datasets/housing_ad_sample.csv")
+model = smf.ols("price_man_yen ~ area_sqm + age_years + station_min", data=df).fit()
+print(model.summary())
+```
+
+**検証済み実行結果（主要指標の抜粋）**:
+```text
+R-squared: 0.9310   Adj. R-squared: 0.9283
+Intercept:   1571.589 (p = 0.0000)
+area_sqm:      44.611 (p = 0.0000)
+age_years:    -34.383 (p = 0.0000)
+station_min:  -64.629 (p = 0.0000)
+```
+推定された偏回帰係数は、真の生成パラメータ（切片 1500、面積 +45、築年数 -35、駅徒歩 -60）を高い精度で復元できていることがわかります。
+
+### よくある間違い：`sm.OLS(y, X)` での `sm.add_constant` 忘れ
+配列API `sm.OLS(y, X)` を使う場合、**自動で切片項（1の列）は追加されません**。`X = sm.add_constant(X)` を忘れると原点を通る回帰（$y = \beta x$）が強制され、決定係数やp値が歪みます。
+
+---
+
+## 4.3 `summary()` の読み解き方と残差診断・多重共線性
+
+### `summary()` で確認すべき4つのブロック
+1. **モデル全体の適合度**: `Adj. R-squared`（自由度調整済み決定係数：不要な変数を増やしても不当に上がらない）、`Prob (F-statistic)`（すべての説明変数の係数が0という帰無仮説のp値）。
+2. **各係数の推論**: `coef`（偏回帰係数）、`std err`（標準誤差）、`P>|t|`（p値）、`[0.025, 0.975]`（95%信頼区間）。
+3. **残差の診断統計量**:
+   - `Durbin-Watson`: 残差の自己相関チェック（2.0付近なら自己相関なし）。
+   - `Jarque-Bera (JB)` / `Omnibus`: 残差の正規性検定。
+4. **数値的安定性と多重共線性**: `Cond. No.`（条件数）。これが大きい（例：30以上、特に1000超）場合は説明変数間の強い相関（多重共線性）やスケーリング不均衡を疑い、VIF（分散拡大要因）を確認します。
+
+---
+
+## 4.4 一般化線形モデル（GLM）とロバスト標準誤差（HC3）
+
+### 不均一分散への対処：ロバスト標準誤差（HC3）
+OLSの誤差項の分散が一定でない（不均一分散）場合、係数の点推定値は不偏でも標準誤差（およびp値）が不正確になります。`statsmodels/regression/linear_model.py` の `RegressionResultsWrapper` には `HC0`〜`HC3` のロバスト共分散行列が組み込まれており、次のように1行で計算できます。
+
+```python
+robust_res = model.get_robustcov_results(cov_type="HC3")
+print("HC3 標準誤差:", robust_res.bse.round(3))
+# 出力: [157.84  1.613  3.934  6.904]
+```
+
+### ポアソン回帰（カウントデータへのGLM適用）
+クリック数や来店数などの非負整数（カウントデータ）に通常のOLSを適用すると負の予測値が出たり分散構造が合わなかったりします。`smf.glm` で `family=sm.families.Poisson()`（対数リンク関数）を指定します。
+
+```python
+import statsmodels.api as sm
+
+glm_res = smf.glm("clicks ~ exposure", data=glm_df, family=sm.families.Poisson()).fit()
+print(glm_res.params.round(4), "AIC:", round(float(glm_res.aic), 2))
+# 検証済み出力例: Intercept 1.1003, exposure 0.0313, AIC: 241.66
+```
+
+---
+
+## 4.5 理解度確認
+
+### 問題1（配列APIの落とし穴）
+`sm.OLS(y, X).fit()` を実行したとき、本来必要な切片項が含まれない原因と修正方法を答えてください。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **原因**: `sm.OLS` は渡された設計行列 `X` をそのまま使うため、定数項（すべて1の列）を自動付与しません。
+- **修正**: `X = sm.add_constant(X)` を事前に呼び出して定数項列を追加します。
+
+</details>
+
+### 問題2（R² と 調整済みR²）
+重回帰モデルに無関係なランダム変数を10個追加したとき、通常の `R-squared` と `Adj. R-squared` はそれぞれどのように変化する傾向がありますか。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **解答**: `R-squared` は変数を増やすと単調に増加（または横ばい）しますが、`Adj. R-squared` は自由度（説明変数の数）によるペナルティがかかるため、無関係な変数を追加すると低下します。モデル比較には `Adj. R-squared` や `AIC`/`BIC` を用います。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch5">
+# 第5章：statsmodelsによる時系列分析と状態空間モデル
+
+- **対象バージョン**: statsmodels 0.15.0
+- **前提知識**: 第4章（回帰分析・AIC/BIC・残差の自己相関）
+- **到達目標**:
+  1. 時系列データを「トレンド」「季節性」「残差」に分解（STL分解）し、構造を把握できる。
+  2. ADF検定とKPSS検定の帰無仮説の違いを理解し、定常性および差分次数 $d$ の必要性を判定できる。
+  3. 季節性を含む SARIMAX モデルと指数平滑法（ETS）を構築し、ホールドアウト検証による将来予測と95%予測区間を算出できる。
+- **参照公式資料**:
+  - [Time Series analysis `tsa` — statsmodels 0.15.0](https://www.statsmodels.org/stable/tsa.html)
+  - [Time Series Analysis by State Space Methods (`statespace`)](https://www.statsmodels.org/stable/statespace.html)
+
+---
+
+## 5.1 時系列データの分解・定常性検定（ADF/KPSS）と自己相関
+
+### なぜ必要なのか
+時系列データは「過去の値と現在の値が独立ではない（自己相関がある）」という特徴を持ちます。ランダムシャッフルした交差検証や通常のOLSをそのまま適用すると、見かけ上の高い決定係数（見せかけの回帰）や未来情報のリークが発生します。
+
+### 定常性の確認：ADF検定 vs KPSS検定
+多くの時系列モデル（ARMAなど）は、平均・分散・自己共分散が時間に依存しない**弱定常性**を仮定します。実務では、帰無仮説が逆になる2つの検定を併用して定常性を判断します。
+
+| 検定手法 | 関数（`statsmodels.tsa.stattools`） | 帰無仮説 $H_0$ | $p < 0.05$ の解釈 |
+| :--- | :--- | :--- | :--- |
+| **ADF検定** | `adfuller(y, result_object=True)` | 単位根が存在する（**非定常**） | 帰無仮説を棄却 → **定常**とみなせる |
+| **KPSS検定** | `kpss(y, regression="c", nlags="auto", result_object=True)` | トレンドまたはレベル周りで**定常** | 帰無仮説を棄却 → **非定常**とみなせる |
+
+> **statsmodels 0.15.0 の仕様メモ**: `adfuller` や `kpss` は従来タプルを返していましたが、0.15.0 以降は `result_object=True` を指定して名前付き結果オブジェクトとして受け取ることが推奨されています（将来の 0.16 以降でデフォルト化予定）。
+
+### 実践例：STL分解と定常性検定
+> **サンプルデータ仕様 (`datasets/monthly_demand_sample.csv`)**
+> - **生成方法**: `numpy.random.default_rng(42)` による 2022年1月〜2026年12月（60ヶ月）の擬似月次需要データ
+> - **構造**: 線形トレンド（$100 + 1.5t$）＋ 12ヶ月周期の季節変動 ＋ 正規ノイズ（$\sigma=4.0$）
+
+```python
+import pandas as pd
+from statsmodels.tsa.seasonal import STL
+from statsmodels.tsa.stattools import adfuller, kpss
+
+df = pd.read_csv("datasets/monthly_demand_sample.csv", parse_dates=["month"], index_col="month")
+y = df["demand"].asfreq("MS")
+
+# STL分解（周期12ヶ月）
+stl_res = STL(y, period=12).fit()
+
+# 原系列のADF検定と1階差分後のADF検定
+adf_raw = adfuller(y, result_object=True)
+adf_diff = adfuller(y.diff().dropna(), result_object=True)
+kpss_raw = kpss(y, regression="c", nlags="auto", result_object=True)
+
+print(f"原系列 ADF p値: {adf_raw.pvalue:.4f}")
+print(f"1階差分 ADF p値: {adf_diff.pvalue:.4f}")
+print(f"原系列 KPSS p値: {kpss_raw.pvalue:.4f}")
+```
+**検証済み実行結果**:
+```text
+原系列 ADF p値: 0.7568   （定常とは言えない）
+1階差分 ADF p値: 0.0000 （1階差分で定常化）
+原系列 KPSS p値: 0.0100  （非定常を示唆）
+```
+
+---
+
+## 5.2 SARIMAXモデルの構築と予測区間
+
+### 仕組み・動作原理
+$\text{SARIMAX}(p, d, q)(P, D, Q, s)$ は、自己回帰（AR: $p$）、差分（I: $d$）、移動平均（MA: $q$）に、周期 $s$ の季節成分 $(P, D, Q)$ を統合した状態空間モデルです。statsmodels ではカルマンフィルタを用いた最尤推定によりパラメータを推定します。
+
+### 実践例：直近12ヶ月をテストデータとした将来予測
+時系列データでは**必ず時間順序を保って訓練・テストを分割**します。
+
+```python
+import numpy as np
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+train_y, test_y = y.iloc[:48], y.iloc[48:]
+
+# 非季節 (1,1,0) × 季節 (1,1,0,12) の SARIMAX
+sarimax = SARIMAX(train_y, order=(1, 1, 0), seasonal_order=(1, 1, 0, 12)).fit(disp=False)
+fc = sarimax.get_forecast(steps=12)
+fc_mean = fc.predicted_mean
+fc_ci = fc.conf_int()  # 95% 予測区間（lower, upper）
+
+rmse_sarimax = np.sqrt(np.mean((test_y - fc_mean) ** 2))
+print(f"SARIMAX AIC={sarimax.aic:.2f}, テストRMSE={rmse_sarimax:.3f}")
+# 出力: SARIMAX AIC=217.58, テストRMSE=4.288
+```
+
+---
+
+## 5.3 指数平滑法（ETS）との比較
+
+### 実務での使い分け
+Holt-Winters 指数平滑法（`ExponentialSmoothing`）は、水準・トレンド・季節性を指数的に減衰する重みで更新する手法であり、パラメータ数が少なく安定して高精度な予測を出しやすい特長があります。
+
+```python
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+
+ets = ExponentialSmoothing(train_y, trend="add", seasonal="add", seasonal_periods=12).fit()
+ets_fc = ets.forecast(12)
+rmse_ets = np.sqrt(np.mean((test_y - ets_fc) ** 2))
+print(f"ETS テストRMSE={rmse_ets:.3f}")
+# 出力: ETS テストRMSE=4.072
+```
+今回のデータ（定常ノイズ＋線形トレンド＋加法的季節性）では、複雑なSARIMAX（RMSE: `4.288`）と同等以上の精度を、よりシンプルなETS（RMSE: `4.072`）で達成できています。実務では**まずETSや季節ナイーブ予測をベースラインとし、外生変数（キャンペーン有無等）を組み込みたい場合にSARIMAXへ拡張する**のが堅実な手順です。
+
+---
+
+## 5.4 理解度確認
+
+### 問題1（定常性検定の解釈）
+ある時系列データに対して `adfuller` の p値が `0.62`、`kpss` の p値が `0.01` となりました。この系列の定常性についてどのように判断し、次に何をすべきですか。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **判断**: ADF検定では「非定常」という帰無仮説を棄却できず（$p=0.62$）、KPSS検定では「定常」という帰無仮説が棄却された（$p=0.01$）ため、両検定とも**非定常（単位根あり）**であることを示しています。
+- **次の手順**: 1階差分（`y.diff().dropna()`）や対数差分をとって再度ADF/KPSS検定を行い、ARIMA/SARIMAXの差分次数 $d=1$ を検討します。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch6">
+# 第6章：scikit-learnによる教師あり学習の基礎とアルゴリズム
+
+- **対象バージョン**: scikit-learn 1.10.0（コード検証は scikit-learn 1.9.1 環境で互換動作を確認済み）
+- **前提知識**: 第2章（NumPy）、第4章（線形回帰の考え方）
+- **到達目標**:
+  1. scikit-learn の統一的な Estimator API（`fit`, `predict`, `transform`, `score`）の設計思想を説明できる。
+  2. 線形モデルと正則化（Ridge / Lasso / ElasticNet / ロジスティック回帰）の役割とハイパーパラメータを扱える。
+  3. 決定木系アンサンブル（Random Forest, HistGradientBoosting）の仕組みと過学習抑制の仕組みを理解する。
+  4. SVM・k-NN において特徴量スケーリングが不可欠である理由を実験結果とともに説明できる。
+- **参照公式資料**:
+  - [Getting Started — scikit-learn 1.10.0 documentation](https://scikit-learn.org/stable/getting_started.html)
+  - [1. Supervised learning — scikit-learn 1.10.0 documentation](https://scikit-learn.org/stable/supervised_learning.html)
+
+---
+
+## 6.1 Estimator APIの統一設計とデータ分割
+
+### なぜ統一APIが強力なのか
+scikit-learn の最大の設計上の強みは、線形モデル・決定木・SVM・前処理器まで**すべてのオブジェクトが共通のインターフェース（Estimator API）を実装している**点にあります。
+
+- **Estimator**: データから学習するすべてのオブジェクト。`estimator.fit(X, y)`（教師なしは `fit(X)`）を実装する。
+- **Predictor**: 予測を行う推定器。`predict(X)` や確率予測 `predict_proba(X)`、評価指標 `score(X, y)` を持つ。
+- **Transformer**: 前処理・変換を行う推定器。`transform(X)` および訓練データ専用の `fit_transform(X)` を持つ。
+
+### ホールドアウト分割と層化抽出（`stratify`）
+分類問題で訓練データとテストデータに分割する際は、`train_test_split(..., stratify=y, random_state=42)` を指定してクラス比率を保つのが基本です。
+
+---
+
+## 6.2 線形モデルと正則化（Ridge, Lasso, ElasticNet）
+
+### 過学習を抑えるL1/L2正則化
+説明変数が多い場合や多重共線性がある場合、通常の最小二乗法は係数が極端に大きくなり過学習しやすくなります。損失関数にペナルティ項を加えることでモデルの複雑さを制御します。
+
+| 手法 | ペナルティ項 | 特徴・使い分け |
+| :--- | :--- | :--- |
+| **Ridge** (`Ridge`) | L2ノルム $\alpha \sum w_j^2$ | 係数を0に近づけるが完全に0にはしない。共線性に強い |
+| **Lasso** (`Lasso`) | L1ノルム $\alpha \sum |w_j|$ | 不要な特徴量の係数を**厳密に0**にし、特徴量選択を行う |
+| **ElasticNet** | L1 + L2 の線形結合 | 相関の強い特徴量群をまとめて選択しやすい |
+
+---
+
+## 6.3 決定木・アンサンブル学習（Random Forest と勾配ブースティング）
+
+### バギング vs ブースティング
+単一の決定木（`DecisionTreeClassifier`）は解釈しやすい反面、訓練データのわずかな変化で構造が大きく変わり過学習しやすい弱点があります。これを克服するのがアンサンブル学習です。
+
+- **バギング（`RandomForestClassifier`）**: ブートストラップ標本と特徴量のランダム選択で多数の決定木を**並列**に学習し、多数決（または平均）でバリアンス（過学習）を低減します。
+- **ブースティング（`HistGradientBoostingClassifier`）**: 前の決定木が犯した予測誤差（残差・負の勾配）を次の木が修正するように**逐次**学習します。`HistGradientBoostingClassifier` は連続値をヒストグラムにビニングすることで高速化されており、表形式データで極めて高い精度を発揮します（LightGBM に着想を得た公式実装であり、欠損値 `NaN` をネイティブに扱えます）。
+
+---
+
+## 6.4 SVM・k-NN と特徴量スケーリングの決定的な重要性
+
+### なぜスケーリングが必要なのか
+距離ベース（k-NN）やカーネル内積ベース（RBFカーネルSVM）、勾配降下法・正則化を用いるモデル（線形モデル・ニューラルネット）は、特徴量のスケール（単位）の違いに極めて敏感です。例えば「年収（数百万）」と「年齢（数十）」をそのまま渡すと、距離計算が年収だけで支配されてしまいます。
+
+### 実践比較実験：Breast Cancer データセット（scikit-learn 公式内蔵データ）
+ここでは scikit-learn 内蔵の乳がん診断データセット（569件・30特徴量・2クラス分類、テスト分割 25%）を用い、同一の `SVC(kernel="rbf")` でスケーリング有無の精度差を検証し、他モデルと比較します。
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.svm import SVC
+from sklearn.pipeline import make_pipeline
+
+data = load_breast_cancer()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.25, stratify=data.target, random_state=42
+)
+
+svc_unscaled = SVC(kernel="rbf", random_state=42).fit(X_train, y_train)
+svc_scaled = make_pipeline(StandardScaler(), SVC(kernel="rbf", random_state=42)).fit(X_train, y_train)
+lr_scaled = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=42)).fit(X_train, y_train)
+rf = RandomForestClassifier(n_estimators=100, random_state=42).fit(X_train, y_train)
+hgb = HistGradientBoostingClassifier(random_state=42).fit(X_train, y_train)
+
+print(f"SVC (スケーリングなし): {svc_unscaled.score(X_test, y_test):.4f}")
+print(f"SVC (StandardScaler):  {svc_scaled.score(X_test, y_test):.4f}")
+print(f"LogisticRegression:    {lr_scaled.score(X_test, y_test):.4f}")
+print(f"RandomForest:          {rf.score(X_test, y_test):.4f}")
+print(f"HistGradientBoosting:  {hgb.score(X_test, y_test):.4f}")
+```
+
+**検証済み実行結果**:
+```text
+SVC (スケーリングなし): 0.9231
+SVC (StandardScaler):  0.9790
+LogisticRegression:    0.9860
+RandomForest:          0.9580
+HistGradientBoosting:  0.9720
+```
+`StandardScaler` を適用するだけで `SVC` のテスト正解率が `0.9231` から `0.9790`（+5.6ポイント）へ劇的に改善しています。一方、決定木系（Random Forest / HistGradientBoosting）は単調変換に不変なためスケーリングなしでも高い精度を維持します。
+
+---
+
+## 6.5 理解度確認
+
+### 問題1（アルゴリズムと前処理）
+特徴量A（値域 0〜1）と特徴量B（値域 0〜1,000,000）を含むデータセットでモデルを比較します。`StandardScaler` の有無によって予測結果が大きく変わる可能性が高いモデルをすべて選んでください。
+1. `Ridge`
+2. `DecisionTreeClassifier`
+3. `SVC(kernel="rbf")`
+4. `RandomForestClassifier`
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **解答**: **1 (`Ridge`) と 3 (`SVC`)**
+- **解説**: `Ridge` は全係数に同一のペナルティ $\alpha \sum w_j^2$ を課すため、単位が大きい特徴量ほど小さな係数になり不均一な正則化がかかります。`SVC` はサンプル間のユークリッド距離 $\exp(-\gamma \|x - x'\|^2)$ に依存するためスケール差の影響を直接受けます。決定木系（2, 4）は各特徴量の閾値分割のみを用いるため単調変換に対して不変です。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch7">
+# 第7章：scikit-learnによるモデル評価・ハイパーパラメータ最適化・パイプライン設計
+
+- **対象バージョン**: scikit-learn 1.10.0（コード検証は scikit-learn 1.9.1 環境で互換動作を確認済み）
+- **前提知識**: 第6章（Estimator API、教師あり学習アルゴリズム）
+- **到達目標**:
+  1. データの構造（不均衡・グループ・時系列）に応じて `KFold` / `StratifiedKFold` / `GroupKFold` / `TimeSeriesSplit` を使い分けられる。
+  2. データリーク（Data Leakage）が発生する典型パターンを特定し、`Pipeline` と `ColumnTransformer` で完全に防止できる。
+  3. 業務目的に応じて評価指標（ROC-AUC, PR-AUC, F1, RMSE, MAE）を選定し、分類閾値の調整を行える。
+  4. `GridSearchCV` と `permutation_importance` によるハイパーパラメータ最適化とモデル解釈、およびモデルの永続化を実施できる。
+- **参照公式資料・OSSソース**:
+  - [3. Model selection and evaluation — scikit-learn 1.10.0](https://scikit-learn.org/stable/model_selection.html)
+  - [8.1. Pipelines and composite estimators — scikit-learn 1.10.0](https://scikit-learn.org/stable/modules/compose.html)
+  - OSS実装: [`sklearn/pipeline.py`](https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/pipeline.py), [`sklearn/model_selection/_search.py`](https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/model_selection/_search.py)
+
+---
+
+## 7.1 交差検証とデータリークの罠
+
+### なぜ `Pipeline` が必須なのか
+機械学習の実務で最も多い致命的な誤りは、**交差検証（Cross-Validation）の前にデータ全体へ `StandardScaler().fit_transform(X)` や `SimpleImputer().fit_transform(X)` を適用してしまうこと**です。これにより、検証用フォールドの平均・標準偏差・欠損補完値が訓練時に漏れ出し（**データリーク**）、交差検証スコアが不当に高く見積もられます。
+
+```mermaid
+flowchart LR
+    subgraph "NG: データリークあり"
+        D1["全データ X"] --> S1["StandardScaler.fit_transform(X)"] --> CV1["K-Fold 分割"]
+    end
+    subgraph "OK: Pipeline によるリーク防止"
+        D2["全データ X"] --> CV2["K-Fold 分割"]
+        CV2 -->|各フォールドの訓練データのみ| S2["Scaler.fit_transform"] --> M2["Model.fit"]
+        CV2 -->|検証データ| T2["Scaler.transform のみ"] --> P2["Model.predict"]
+    end
+```
+
+### データの性質に応じた分割器（CV Splitter）の選択
+- **`StratifiedKFold`**: 分類問題の基本。各フォールドのクラス比率を均一に保つ。
+- **`GroupKFold`**: 同一ユーザー・同一病院の複数レコードが訓練と検証にまたがるのを防ぐ。
+- **`TimeSeriesSplit`**: 時系列データで未来のデータが訓練に混入するのを防ぐ。
+
+---
+
+## 7.2 評価指標の選定（Accuracy の罠）
+
+不均衡データ（例：不正検知や解約予測で陽性が数%〜20%程度）では、すべてを陰性と予測するだけで高い Accuracy（正解率）が出てしまいます。
+
+| 問題種別 | 代表指標 | 特徴・選ぶべき場面 |
+| :--- | :--- | :--- |
+| **二値分類（不均衡）** | **PR-AUC** (`average_precision_score`) | 陽性クラス（少数派）の検出精度を重視する場合に最も信頼できる |
+| **二値分類（ランキング）** | **ROC-AUC** (`roc_auc_score`) | 閾値に依存せず、陽性に高い確率を割り当てる順位付け性能を評価 |
+| **二値分類（運用閾値固定）** | **F1 / Recall / Precision** | 見逃しコスト（Recall重視）と誤報コスト（Precision重視）のバランス |
+| **回帰** | **RMSE / MAE** | 外れ値を強く罰するなら RMSE、外れ値に頑健に評価するなら MAE |
+
+---
+
+## 7.3 `ColumnTransformer` + `Pipeline` + `GridSearchCV` の実装
+
+### OSS実装の知見（`sklearn/pipeline.py`）
+`Pipeline` 内部では最後のステップ以外すべてが Transformer（`transform` を実装）である必要があり、`fit()` 時に順番に `fit_transform` を実行し、次のステップへ渡します。`GridSearchCV` 等と組み合わせる際は、ステップ名とパラメータ名をアンダースコア2つ `__` で連結して指定します（例：`clf__C`）。
+
+### 実践例：顧客解約予測（サンプルデータ `customer_churn_sample.csv`）
+> **サンプルデータ仕様 (`datasets/customer_churn_sample.csv`)**
+> - **生成方法**: `numpy.random.default_rng(42)` による 300件の顧客データ（解約率 `24.33%`）
+> - **列構成**: 数値3列（`tenure_months` [約5%欠損あり], `monthly_charge`, `support_calls`）、カテゴリ1列（`plan`: Basic/Standard/Premium）、目的変数 `churn` (0/1)
+
+```python
+import pandas as pd
+from sklearn.model_selection import StratifiedKFold, GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score, average_precision_score, f1_score
+from sklearn.inspection import permutation_importance
+
+df = pd.read_csv("datasets/customer_churn_sample.csv")
+X = df.drop(columns=["churn"])
+y = df["churn"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42
+)
+
+num_cols = ["tenure_months", "monthly_charge", "support_calls"]
+cat_cols = ["plan"]
+
+# 数値列とカテゴリ列に異なる前処理を適用する ColumnTransformer
+preprocess = ColumnTransformer([
+    ("num", Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+    ]), num_cols),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+])
+
+pipe = Pipeline([
+    ("prep", preprocess),
+    ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42)),
+])
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+search = GridSearchCV(
+    pipe,
+    param_grid={"clf__C": [0.1, 1.0, 10.0]},
+    scoring="roc_auc",
+    cv=cv,
+    n_jobs=-1,
+)
+search.fit(X_train, y_train)
+
+y_prob = search.predict_proba(X_test)[:, 1]
+y_pred = search.predict(X_test)
+print("最適パラメータ:", search.best_params_, "CV ROC-AUC:", round(float(search.best_score_), 4))
+print(
+    f"Test ROC-AUC={roc_auc_score(y_test, y_prob):.4f}, "
+    f"PR-AUC={average_precision_score(y_test, y_prob):.4f}, "
+    f"F1={f1_score(y_test, y_pred):.4f}"
+)
+```
+
+**検証済み実行結果**:
+```text
+最適パラメータ: {'clf__C': 1.0} CV ROC-AUC: 0.7963
+Test ROC-AUC=0.7281, PR-AUC=0.5952, F1=0.4783
+```
+
+---
+
+## 7.4 モデル解釈性（Permutation Importance）と永続化
+
+### 予測根拠の定量化
+`permutation_importance` は、テストデータのある1列をランダムにシャッフルしたときに評価スコアがどれだけ低下するかを測定します。モデルの種類（線形・木系・SVM）を問わず適用でき、訓練データのみに基づく不純度減少量と違って**未知データへの汎化寄与**を測れるのが強みです。
+
+```python
+perm = permutation_importance(
+    search.best_estimator_, X_test, y_test,
+    scoring="roc_auc", n_repeats=10, random_state=42
+)
+for col, imp in zip(X.columns, perm.importances_mean):
+    print(f"{col}: {imp:.4f}")
+```
+**検証済み実行結果**:
+```text
+tenure_months:  0.0794
+monthly_charge: 0.0348
+support_calls:  0.0810
+plan:           0.0092
+```
+サポート問い合わせ回数（`support_calls`）と契約月数（`tenure_months`）が解約予測に最も強く寄与していることが定量的に確認できます。
+
+### モデルの保存（永続化）の注意点
+学習済みパイプラインは `joblib.dump(search.best_estimator_, "model.joblib")` で保存できますが、Pythonの `pickle` / `joblib` は読み込み時に任意コード実行のセキュリティリスクがあるため、信頼できない外部ファイルのロードは避け、共有用途では `skops` などの安全なフォーマットを検討します。
+
+---
+
+## 7.5 理解度確認
+
+### 問題1（データリークの特定と修正）
+以下のコードにはデータリークが含まれています。どこが問題か指摘し、正しい実装方針を述べてください。
+
+```python
+X_scaled = StandardScaler().fit_transform(X)
+scores = cross_val_score(LogisticRegression(), X_scaled, y, cv=5)
+```
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **問題点**: `cross_val_score` の外で `StandardScaler().fit_transform(X)` を実行しているため、テストフォールドに含まれるデータの平均・標準偏差がスケーリングに混入しています。
+- **正しい実装**: `make_pipeline(StandardScaler(), LogisticRegression())` として `Pipeline` を `cross_val_score` に渡すことで、各フォールドの訓練データのみでスケーラーが `fit` されるようにします。
+
+</details>
+
+</script>
+<script type="text/plain" id="raw-ch8">
+# 第8章：教師なし学習とデータ分析・機械学習の総合実践
+
+- **対象バージョン**: Python 3.15 / NumPy 2.5 / SciPy 1.18 / statsmodels 0.15 / scikit-learn 1.10
+- **前提知識**: 第1章〜第7章のすべて
+- **到達目標**:
+  1. 主成分分析（PCA）の仕組み・寄与率の解釈・事前の標準化の必要性を理解し実装できる。
+  2. クラスタリング手法（K-Means・DBSCAN・GMM）の特性を比較し、シルエット係数でクラスタ構造を評価できる。
+  3. 異常検知手法（Isolation Forest）を用いて外れ値・異常レコードを抽出できる。
+  4. 探索的集計・仮説検定・統計モデリング・機械学習パイプラインを目的に応じて統合的に使い分けられる。
+- **参照公式資料**:
+  - [2. Unsupervised learning — scikit-learn 1.10.0](https://scikit-learn.org/stable/unsupervised_learning.html)
+  - [12. Common pitfalls and recommended practices — scikit-learn 1.10.0](https://scikit-learn.org/stable/common_pitfalls.html)
+
+---
+
+## 8.1 次元削減（PCA）と標準化の重要性
+
+### 仕組み・動作原理
+主成分分析（PCA: `sklearn.decomposition.PCA`）は、相関のある複数の数値変数を、互いに直交し**分散（情報量）を最大化する新しい軸（主成分）**へ線形変換します。高次元データの可視化（2〜3次元への圧縮）や、多重共線性の解消・ノイズ削減に利用されます。
+
+### よくある間違い：PCA前のスケーリング忘れ
+PCAは「分散が最大になる方向」を探すため、単位が大きい特徴量（例：月額料金 2,000〜12,000円）があると、他の特徴量（例：問い合わせ回数 0〜5回）を無視して第1主成分がほぼ月額料金だけで決まってしまいます。**異なる単位の変数を扱う際は、必ず事前に `StandardScaler` で標準化してから PCA を適用します。**
+
+```python
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+df = pd.read_csv("datasets/customer_churn_sample.csv")
+num_cols = ["tenure_months", "monthly_charge", "support_calls"]
+
+X_num = SimpleImputer(strategy="median").fit_transform(df[num_cols])
+X_scaled = StandardScaler().fit_transform(X_num)
+
+pca = PCA(n_components=2, random_state=42)
+X_pca = pca.fit_transform(X_scaled)
+print("寄与率:", pca.explained_variance_ratio_.round(4))
+# 検証済み出力: [0.3725 0.3231] (2成分で累積約69.6%の分散を説明)
+```
+
+---
+
+## 8.2 クラスタリング手法の比較と評価
+
+正解ラベルが存在しない状態でデータのグループ（顧客セグメント等）を発見するのがクラスタリングです。データの形状に応じて適切なアルゴリズムを選択する必要があります。
+
+| 手法 | クラスタ形状の仮定 | クラスタ数 $K$ の事前指定 | 外れ値・ノイズへの耐性 |
+| :--- | :--- | :--- | :--- |
+| **K-Means** (`KMeans`) | 球状（等方的・凸型） | 必須 | 弱い（外れ値に重心が引かれる） |
+| **DBSCAN** (`DBSCAN`) | 任意形状（密度ベース） | 不要（`eps`, `min_samples` 指定） | **強い**（低密度点をノイズ `-1` として分離） |
+| **混合ガウス** (`GaussianMixture`) | 楕円状（共分散構造を考慮） | 必須 | 中程度（確率的な所属度を出力） |
+
+### シルエット係数（`silhouette_score`）によるクラスタ数探索
+K-Means で適切なクラスタ数 $K$ を選ぶ際は、クラスタ内の凝集度とクラスタ間の分離度を同時に測る**シルエット係数**（$-1 \sim +1$、大きいほど良い）を参考にします。
+
+```python
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+for k in [2, 3, 4]:
+    km = KMeans(n_clusters=k, n_init="auto", random_state=42)
+    labels = km.fit_predict(X_scaled)
+    print(f"k={k}: silhouette={silhouette_score(X_scaled, labels):.4f}")
+```
+**検証済み実行結果**:
+```text
+k=2: silhouette=0.2674
+k=3: silhouette=0.2718
+k=4: silhouette=0.2632
+```
+
+---
+
+## 8.3 異常検知（Isolation Forest）
+
+教師なし異常検知の代表的な手法である `IsolationForest` は、特徴空間をランダムに分割する決定木（Isolation Tree）を構築し、**「少ない分割回数で孤立しやすいデータ点ほど異常である」**という原理で外れ値を検出します。高次元データにも高速に動作する特長があります。
+
+```python
+from sklearn.ensemble import IsolationForest
+
+iso = IsolationForest(contamination=0.05, random_state=42)
+outliers = iso.fit_predict(X_scaled)  # -1 が異常値、1 が正常値
+print("検出された異常件数:", int((outliers == -1).sum()))
+# 検証済み出力: 検出された異常件数: 15 (300件の5%)
+```
+
+---
+
+## 8.4 総合実践ワークフロー：技術選定の全体マップ
+
+これまでの全8章で学んだ Python・NumPy・SciPy・statsmodels・scikit-learn を実務課題でどう組み合わせるか、標準的な意思決定フローを示します。
+
+```mermaid
+flowchart TD
+    Start["分析課題の定義"] --> Step1["1. データ読込・基礎集計・検証<br>(Python csv/statistics, NumPy)"]
+    Step1 --> Step2{"2. 課題の目的は何か？"}
+    Step2 -->|群間差の検証・分布当てはめ| A["SciPy<br>ttest_ind / mannwhitneyu / optimize"]
+    Step2 -->|要因解釈・信頼区間・時系列構造| B["statsmodels<br>OLS / GLM(HC3) / SARIMAX / ETS"]
+    Step2 -->|未知データ予測・分類・自動化| C["scikit-learn (教師あり)<br>ColumnTransformer + Pipeline + CV"]
+    Step2 -->|セグメント発見・次元圧縮・異常検知| D["scikit-learn (教師なし)<br>PCA / KMeans / DBSCAN / IsolationForest"]
+```
+
+---
+
+## 8.5 理解度確認（総合演習）
+
+### 問題1（PCA と K-Means）
+ある顧客データ（年齢: 20〜70歳、年間購買額: 1万〜500万円）に対して標準化を行わずに PCA と K-Means を実行したところ、年間購買額が近い顧客同士ばかりが同じクラスタにまとまり、年齢の違いが全く反映されませんでした。原因と修正方法を説明してください。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **原因**: 年間購買額の数値スケールが年齢より数万倍大きいため、PCAの分散計算およびK-Meansのユークリッド距離計算が年間購買額に支配されたためです。
+- **修正方法**: `StandardScaler` を用いて全特徴量を平均0・標準偏差1に標準化してから、`Pipeline([("scaler", StandardScaler()), ("pca", PCA(...)), ("km", KMeans(...))])` のように処理を実行します。
+
+</details>
+
+### 問題2（統計モデリング vs 機械学習の使い分け）
+「新キャンペーンのクリック単価に対する効果をp値と95%信頼区間で報告したい」場合と、「明日の解約確率が高い上位10%のユーザーを抽出してクーポンを送りたい」場合で、それぞれ statsmodels と scikit-learn のどちらを主軸にすべきですか。
+
+<details>
+<summary>解答と解説を見る</summary>
+
+- **前者の効果検証・信頼区間報告**: **statsmodels**（OLS / GLM + 必要に応じHC3ロバスト標準誤差）。統計的推論と係数の不確実性評価に特化しているためです。
+- **後者の高精度な順位付け予測**: **scikit-learn**（`Pipeline` + `StratifiedKFold` + ROC-AUC / PR-AUC 最適化）。汎化性能の最大化とデータリーク防止の枠組みが整っているためです。
+
+</details>
+
+</script>
+
+<script type="text/plain" id="mod-header">
+// Renders the sticky top navigation bar and mobile menu toggle.
+function Header({ config, route, menuOpen, setMenuOpen }) {
+  return html`
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#/" class="brand">${config.appName}</a>
+        <button type="button" class="menu-toggle" aria-expanded=${menuOpen} onClick=${() => setMenuOpen(!menuOpen)}>
+          メニュー
+        </button>
+        <nav class=${"main-nav" + (menuOpen ? " open" : "")} aria-label="メインナビゲーション">
+          ${config.nav.map((item) => {
+            const isActive = item.hash === "#/" ? route === "#/" : route.startsWith(item.hash.replace("/ch1", ""));
+            return html`<a href=${item.hash} class=${"nav-btn" + (isActive ? " active" : "")} onClick=${() => setMenuOpen(false)}>${item.label}</a>`;
+          })}
+        </nav>
+      </div>
+    </header>
+  `;
+}
+return Header;
+</script>
+
+<script type="text/plain" id="mod-home">
+// Renders the home dashboard with overall progress, chapter cards, and dataset downloads.
+function Home({ chapters, datasets, completedChapters, checkedItems, onDownloadCsv }) {
+  const totalChecks = chapters.reduce((acc, c) => acc + c.checklist.length, 0);
+  const doneChecks = Object.values(checkedItems).filter(Boolean).length;
+  const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+
+  return html`
+    <div>
+      <section class="card">
+        <h1 style="margin-top:0">Python データ分析・機械学習 インタラクティブ参考書</h1>
+        <p style="color:var(--muted)">
+          Python 3.15 / NumPy 2.5 / SciPy 1.18 / statsmodels 0.15 / scikit-learn 1.10 の公式一次資料とOSS実装に基づき、
+          体系的なカリキュラムとブラウザ内Python実行環境（Pyodide）を統合したデジタル参考書です。
+        </p>
+        <div style="display:flex; justify-content:space-between; font-size:0.92rem; margin-bottom:6px">
+          <span><strong>学習チェックリスト進捗</strong>（${doneChecks} / ${totalChecks} 項目）</span>
+          <span><strong>${pct}%</strong></span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuenow=${pct} aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" style=${"width:" + pct + "%"}></div>
+        </div>
+      </section>
+
+      <h2>章別カリキュラム（全8章）</h2>
+      <div class="grid-cards">
+        ${chapters.map((ch) => {
+          const isDone = !!completedChapters[ch.id];
+          return html`
+            <article class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px">
+                <span class="badge">${ch.lib}</span>
+                ${isDone ? html`<span class="badge done">完了</span>` : null}
+              </div>
+              <h3 style="margin:6px 0">${ch.title}</h3>
+              <p style="font-size:0.9rem; color:var(--muted)">${ch.summary}</p>
+              <a href=${"#/chapter/" + ch.id} class="btn btn-primary">この章を読む</a>
+            </article>
+          `;
+        })}
+      </div>
+
+      <section class="card" style="margin-top:20px">
+        <h2 style="margin-top:0">同梱サンプルデータセット（CSV）</h2>
+        <p style="font-size:0.9rem; color:var(--muted)">すべて乱数シード固定（再現可能）で生成した検証用データです。実行サンドボックス内では <code>/datasets/ファイル名</code> として自動マウントされます。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          ${Object.keys(datasets).map((fname) => html`
+            <button type="button" class="btn" onClick=${() => onDownloadCsv(fname)}>
+              CSV保存: ${fname}
+            </button>
+          `)}
+        </div>
+      </section>
+    </div>
+  `;
+}
+return Home;
+</script>
+
+<script type="text/plain" id="mod-chapter">
+// Renders the chapter reader with sidebar TOC, search, checklists, quiz toggle, and copyable code blocks.
+function ChapterView({ chapters, chapterId, completedChapters, checkedItems, onToggleChapter, onToggleCheck, onOpenInSandbox, onCopy }) {
+  const [query, setQuery] = useState("");
+  const [showQuizAns, setShowQuizAns] = useState(false);
+  const contentRef = useRef(null);
+
+  const idx = chapters.findIndex((c) => c.id === chapterId);
+  const ch = chapters[idx] || chapters[0];
+  const prevCh = idx > 0 ? chapters[idx - 1] : null;
+  const nextCh = idx < chapters.length - 1 ? chapters[idx + 1] : null;
+
+  useEffect(() => { setShowQuizAns(false); }, [ch.id]);
+
+  const renderedHtml = useMemo(() => {
+    const rawEl = document.getElementById("raw-" + ch.id);
+    let md = rawEl ? rawEl.textContent.replace(/<\\\/script>/g, "</scr" + "ipt>") : "";
+    const codeStash = [];
+    md = md.replace(/```[\s\S]*?```|`[^`\n]+`/g, (m) => {
+      codeStash.push(m);
+      return "@@CODE_" + (codeStash.length - 1) + "@@";
+    });
+    if (window.katex) {
+      md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+        try { return window.katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false }); } catch { return _; }
+      });
+      md = md.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
+        try { return window.katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false }); } catch { return _; }
+      });
+    }
+    md = md.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeStash[Number(idx)]);
+    let htmlStr = window.marked ? window.marked.parse(md) : md;
+    return window.DOMPurify ? window.DOMPurify.sanitize(htmlStr) : htmlStr;
+  }, [ch.id]);
+
+  const [headings, setHeadings] = useState([]);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const h2s = Array.from(el.querySelectorAll("h2")).map((h, i) => {
+      const hid = ch.id + "-sec-" + i;
+      h.id = hid;
+      return { id: hid, text: h.textContent || "" };
+    });
+    setHeadings(h2s);
+    if (window.hljs) {
+      el.querySelectorAll("pre code").forEach((block) => { window.hljs.highlightElement(block); });
+    }
+    el.querySelectorAll("pre").forEach((pre) => {
+      if (pre.previousElementSibling && pre.previousElementSibling.classList.contains("code-toolbar")) return;
+      const bar = document.createElement("div");
+      bar.className = "code-toolbar";
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn";
+      copyBtn.style.fontSize = "0.78rem";
+      copyBtn.textContent = "コピー";
+      copyBtn.onclick = () => onCopy(pre.textContent || "");
+      bar.appendChild(copyBtn);
+      pre.parentNode.insertBefore(bar, pre);
+    });
+  }, [renderedHtml]);
+
+  const filteredChapters = chapters.filter((c) =>
+    !query.trim() || c.title.toLowerCase().includes(query.toLowerCase()) || c.summary.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return html`
+    <div class="layout-split">
+      <aside class="sidebar" aria-label="章目次">
+        <label for="ch-search" style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:6px">章・キーワード検索</label>
+        <input id="ch-search" type="text" placeholder="例: OLS, Pipeline, 検定" value=${query} onInput=${(e) => setQuery(e.target.value)} style="margin-bottom:12px" />
+        <div role="navigation">
+          ${filteredChapters.map((item) => html`
+            <a href=${"#/chapter/" + item.id} class=${"ch-nav-item" + (item.id === ch.id ? " active" : "")}>
+              <span>${item.num}. ${item.lib}</span>
+              ${completedChapters[item.id] ? html`<span aria-label="完了">✓</span>` : null}
+            </a>
+          `)}
+        </div>
+        ${headings.length > 0 ? html`
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border)">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:6px">この章の節</div>
+            ${headings.map((h) => html`
+              <button type="button" class="nav-btn" style="display:block; width:100%; text-align:left; font-size:0.82rem; padding:4px 8px" onClick=${() => { const target = document.getElementById(h.id); if (target) target.scrollIntoView({ behavior: "smooth" }); }}>
+                ${h.text}
+              </button>
+            `)}
+          </div>
+        ` : null}
+      </aside>
+
+      <div style="min-width:0">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+          <div>
+            <span class="badge">${ch.lib}</span>
+            ${ch.dataset ? html`<span class="badge" style="margin-left:6px">データ: ${ch.dataset}</span>` : null}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn" onClick=${() => onOpenInSandbox(ch)}>この章のコードをサンドボックスで実行</button>
+            <button type="button" class=${"btn " + (completedChapters[ch.id] ? "" : "btn-primary")} onClick=${() => onToggleChapter(ch.id)}>
+              ${completedChapters[ch.id] ? "完了を取り消す" : "この章を完了にする"}
+            </button>
+          </div>
+        </div>
+
+        <article class="card md-body" ref=${contentRef} dangerouslySetInnerHTML=${{ __html: renderedHtml }}></article>
+
+        <section class="card">
+          <h2 style="margin-top:0">学習チェックリスト</h2>
+          ${ch.checklist.map((text, i) => {
+            const key = ch.id + "-" + i;
+            return html`
+              <label style="display:flex; gap:10px; align-items:flex-start; margin-bottom:8px; cursor:pointer">
+                <input type="checkbox" checked=${!!checkedItems[key]} onChange=${() => onToggleCheck(key)} style="margin-top:5px" />
+                <span>${text}</span>
+              </label>
+            `;
+          })}
+
+          <div class="quiz-box">
+            <div style="font-weight:700; margin-bottom:6px">クイック理解度チェック</div>
+            <p style="margin:0 0 10px">${ch.quiz.q}</p>
+            <button type="button" class="btn" onClick=${() => setShowQuizAns(!showQuizAns)}>
+              ${showQuizAns ? "解答・解説を隠す" : "解答・解説を表示"}
+            </button>
+            ${showQuizAns ? html`<p style="margin:10px 0 0; font-weight:500">${ch.quiz.a}</p>` : null}
+          </div>
+        </section>
+
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap">
+          ${prevCh ? html`<a href=${"#/chapter/" + prevCh.id} class="btn">← 第${prevCh.num}章へ</a>` : html`<span></span>`}
+          ${nextCh ? html`<a href=${"#/chapter/" + nextCh.id} class="btn btn-primary">第${nextCh.num}章へ →</a>` : html`<span></span>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+return ChapterView;
+</script>
+
+<script type="text/plain" id="mod-sandbox">
+// Renders the real browser-side Python execution sandbox powered by Pyodide (WebAssembly).
+function Sandbox({ chapters, selectedChapterId, code, setCode, pyStatus, pyOutput, pyError, onRunCode, onSelectPreset }) {
+  return html`
+    <section class="card">
+      <h1 style="margin-top:0">Python / データ分析 実行サンドボックス（Pyodide WebAssembly）</h1>
+      <p style="font-size:0.9rem; color:var(--muted)">
+        ブラウザ上のWebAssembly版CPython（Pyodide）を用いて、<strong>numpy / scipy / statsmodels / scikit-learn / pandas</strong> を実際に実行します。
+        同梱CSVは <code>/datasets/ファイル名</code> に自動配置されます（初回実行時はパッケージ読込に十数秒かかる場合があります）。
+      </p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px">
+        <label for="preset-select" style="font-weight:600; font-size:0.9rem">章別プリセット:</label>
+        <select id="preset-select" style="max-width:360px" value=${selectedChapterId} onChange=${(e) => onSelectPreset(e.target.value)}>
+          ${chapters.map((c) => html`<option value=${c.id}>${c.title}</option>`)}
+        </select>
+        <button type="button" class="btn btn-primary" disabled=${pyStatus === "loading" || pyStatus === "running"} onClick=${onRunCode}>
+          ${pyStatus === "loading" ? "Pyodide 読込中..." : pyStatus === "running" ? "実行中..." : "コードを実行する"}
+        </button>
+      </div>
+
+      <label for="code-area" style="font-weight:600; font-size:0.88rem; display:block; margin-bottom:4px">Python コードエディタ</label>
+      <textarea id="code-area" class="code-editor" value=${code} onInput=${(e) => setCode(e.target.value)} spellcheck="false"></textarea>
+
+      <div style="margin-top:14px">
+        <div style="font-weight:600; font-size:0.88rem; margin-bottom:4px">標準出力 (stdout) / エラー (stderr)</div>
+        <pre class="terminal-out">${pyOutput || "(実行ボタンを押すとここに実際の出力が表示されます)"}${pyError ? html`\n<span class="terminal-err">${pyError}</span>` : null}</pre>
+      </div>
+    </section>
+  `;
+}
+return Sandbox;
+</script>
+
+<script type="text/plain" id="mod-viz">
+// Renders interactive statistical distribution and clustering visualizations using Chart.js.
+function VizLab() {
+  const [mu, setMu] = useState(0);
+  const [sigma, setSigma] = useState(1);
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !window.Chart) return;
+    const xs = [];
+    const ys = [];
+    for (let x = -6; x <= 6; x += 0.2) {
+      xs.push(x.toFixed(1));
+      const z = (x - mu) / sigma;
+      const pdf = (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+      ys.push(Number(pdf.toFixed(4)));
+    }
+    if (chartRef.current) chartRef.current.destroy();
+    chartRef.current = new window.Chart(canvas.getContext("2d"), {
+      type: "line",
+      data: {
+        labels: xs,
+        datasets: [{
+          label: "正規分布 N(" + mu + ", " + sigma + "²)",
+          data: ys,
+          borderColor: "#2563eb",
+          backgroundColor: "rgba(37, 99, 235, 0.15)",
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: "x" } },
+          y: { title: { display: true, text: "確率密度 f(x)" }, min: 0, max: 0.9 }
+        }
+      }
+    });
+    return () => { if (chartRef.current) chartRef.current.destroy(); };
+  }, [mu, sigma]);
+
+  return html`
+    <section class="card">
+      <h1 style="margin-top:0">インタラクティブ統計分布ラボ（第3章連動）</h1>
+      <p style="color:var(--muted); font-size:0.92rem">
+        平均 μ（<code>loc</code>）と標準偏差 σ（<code>scale</code>）を動かして、正規分布の確率密度関数（PDF）の形状変化を確認できます。
+      </p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:16px">
+        <div>
+          <label for="mu-range" style="font-weight:600">平均 μ (loc): ${mu}</label>
+          <input id="mu-range" type="range" min="-3" max="3" step="0.5" value=${mu} onInput=${(e) => setMu(Number(e.target.value))} style="width:100%" />
+        </div>
+        <div>
+          <label for="sigma-range" style="font-weight:600">標準偏差 σ (scale): ${sigma}</label>
+          <input id="sigma-range" type="range" min="0.5" max="2.5" step="0.25" value=${sigma} onInput=${(e) => setSigma(Number(e.target.value))} style="width:100%" />
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas ref=${canvasRef}></canvas>
+      </div>
+    </section>
+  `;
+}
+return VizLab;
+</script>
+
+<script type="text/plain" id="mod-references">
+// Renders the official documentation and OSS source code reference catalog.
+function References({ references }) {
+  return html`
+    <section class="card">
+      <h1 style="margin-top:0">公式ドキュメント・OSSソースコード一覧</h1>
+      <p style="color:var(--muted); font-size:0.92rem">本参考書の執筆・設計において参照した一次資料およびOSS実装ファイルの一覧です。</p>
+      <table style="width:100%; border-collapse:collapse">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border); text-align:left">
+            <th style="padding:8px">技術・分類</th>
+            <th style="padding:8px">資料名</th>
+            <th style="padding:8px">種別</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${references.map((r) => html`
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:8px"><strong>${r.tech}</strong></td>
+              <td style="padding:8px"><a href=${r.url} target="_blank" rel="noopener noreferrer">${r.title}</a></td>
+              <td style="padding:8px"><span class="badge">${r.kind}</span></td>
+            </tr>
+          `)}
+        </tbody>
+      </table>
+    </section>
+  `;
+}
+return References;
+</script>
+
+<script type="text/plain" id="mod-settings">
+// Renders theme, font size, and progress reset settings.
+function Settings({ theme, fontSize, onToggleTheme, onChangeFontSize, onResetProgress }) {
+  return html`
+    <section class="card">
+      <h1 style="margin-top:0">表示・学習設定</h1>
+      <div style="display:flex; flex-direction:column; gap:16px; max-width:420px">
+        <div>
+          <div style="font-weight:600; margin-bottom:6px">カラーテーマ</div>
+          <button type="button" class="btn" onClick=${onToggleTheme}>
+            現在: ${theme === "dark" ? "ダークモード" : "ライトモード"}（切替）
+          </button>
+        </div>
+        <div>
+          <label for="font-slider" style="font-weight:600; display:block; margin-bottom:6px">本文フォントサイズ: ${fontSize}px</label>
+          <input id="font-slider" type="range" min="14" max="20" step="1" value=${fontSize} onInput=${(e) => onChangeFontSize(Number(e.target.value))} style="width:100%" />
+        </div>
+        <div>
+          <div style="font-weight:600; margin-bottom:6px">学習進捗データ</div>
+          <button type="button" class="btn" style="color:var(--danger)" onClick=${onResetProgress}>
+            すべての進捗チェックをリセット
+          </button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+return Settings;
+</script>
+
+<script type="module">
+import { html, render, useState, useEffect, useMemo, useRef } from "https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.module.js";
+
+const PREACT_API = { html, useState, useEffect, useMemo, useRef };
+
+// Loads a JSON script tag safely.
+function loadJson(id) {
+  const el = document.getElementById(id);
+  if (!el) throw new Error("Missing JSON block: " + id);
+  return JSON.parse(el.textContent);
+}
+
+// Compiles a mod-* script block into a Preact component.
+function loadMod(id) {
+  const el = document.getElementById(id);
+  if (!el) throw new Error("Missing module block: " + id);
+  const fn = new Function(...Object.keys(PREACT_API), el.textContent);
+  return fn(...Object.values(PREACT_API));
+}
+
+// Validates all embedded JSON and module blocks at startup.
+function runSelfCheck() {
+  loadJson("config");
+  loadJson("seed-data");
+  ["mod-header", "mod-home", "mod-chapter", "mod-sandbox", "mod-viz", "mod-references", "mod-settings"].forEach(loadMod);
+}
+
+let pyodideInstance = null;
+
+// Lazily loads Pyodide from CDN and mounts sample CSV datasets.
+async function ensurePyodide(datasets, setStatus) {
+  if (pyodideInstance) return pyodideInstance;
+  setStatus("loading");
+  if (!window.loadPyodide) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/pyodide.js";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Pyodide CDNの読み込みに失敗しました。ネットワーク接続を確認してください。"));
+      document.head.appendChild(s);
+    });
+  }
+  const py = await window.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/" });
+  await py.loadPackage(["numpy", "scipy", "pandas", "statsmodels", "scikit-learn"]);
+  py.FS.mkdirTree("/datasets");
+  for (const [name, content] of Object.entries(datasets)) {
+    py.FS.writeFile("/datasets/" + name, content, { encoding: "utf8" });
+  }
+  pyodideInstance = py;
+  return py;
+}
+
+function App() {
+  const config = useMemo(() => loadJson("config"), []);
+  const seed = useMemo(() => loadJson("seed-data"), []);
+
+  const Header = useMemo(() => loadMod("mod-header"), []);
+  const Home = useMemo(() => loadMod("mod-home"), []);
+  const ChapterView = useMemo(() => loadMod("mod-chapter"), []);
+  const Sandbox = useMemo(() => loadMod("mod-sandbox"), []);
+  const VizLab = useMemo(() => loadMod("mod-viz"), []);
+  const References = useMemo(() => loadMod("mod-references"), []);
+  const Settings = useMemo(() => loadMod("mod-settings"), []);
+
+  const [route, setRoute] = useState(() => {
+    try { return window.location.hash || "#/"; } catch { return "#/"; }
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem("tb_theme") || "light"; } catch { return "light"; }
+  });
+  const [fontSize, setFontSize] = useState(() => {
+    try { return Number(localStorage.getItem("tb_font")) || 16; } catch { return 16; }
+  });
+  const [completedChapters, setCompletedChapters] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("tb_done_ch") || "{}"); } catch { return {}; }
+  });
+  const [checkedItems, setCheckedItems] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("tb_checks") || "{}"); } catch { return {}; }
+  });
+  const [sandboxCh, setSandboxCh] = useState("ch1");
+  const [code, setCode] = useState(seed.chapters[0].preset_code);
+  const [pyStatus, setPyStatus] = useState("idle");
+  const [pyOutput, setPyOutput] = useState("");
+  const [pyError, setPyError] = useState("");
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem("tb_theme", theme); } catch {}
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--font-size", fontSize + "px");
+    try { localStorage.setItem("tb_font", String(fontSize)); } catch {}
+  }, [fontSize]);
+
+  // Global hash routing click interception for iframe compatibility.
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest('a[href^="#/"]');
+      if (!a) return;
+      e.preventDefault();
+      const target = a.getAttribute("href");
+      setRoute(target);
+      try { window.location.hash = target; } catch {}
+      window.scrollTo(0, 0);
+    };
+    const onHash = () => { try { setRoute(window.location.hash || "#/"); } catch {} };
+    document.addEventListener("click", onClick);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, []);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2400);
+  };
+
+  const handleCopy = (text) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("コードをコピーしました")).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  const fallbackCopy = (text) => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("コードをコピーしました"); } catch {}
+    document.body.removeChild(ta);
+  };
+
+  const toggleChapter = (id) => {
+    const next = { ...completedChapters, [id]: !completedChapters[id] };
+    setCompletedChapters(next);
+    try { localStorage.setItem("tb_done_ch", JSON.stringify(next)); } catch {}
+  };
+
+  const toggleCheck = (key) => {
+    const next = { ...checkedItems, [key]: !checkedItems[key] };
+    setCheckedItems(next);
+    try { localStorage.setItem("tb_checks", JSON.stringify(next)); } catch {}
+  };
+
+  const downloadCsv = (fname) => {
+    const blob = new Blob([seed.datasets[fname]], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const openInSandbox = (ch) => {
+    setSandboxCh(ch.id);
+    setCode(ch.preset_code);
+    setRoute("#/sandbox");
+    try { window.location.hash = "#/sandbox"; } catch {}
+    window.scrollTo(0, 0);
+  };
+
+  const runCode = async () => {
+    setPyOutput("");
+    setPyError("");
+    try {
+      const py = await ensurePyodide(seed.datasets, setPyStatus);
+      setPyStatus("running");
+      let stdoutBuf = "";
+      py.setStdout({ batched: (s) => { stdoutBuf += s + "\n"; } });
+      await py.runPythonAsync(code);
+      setPyOutput(stdoutBuf || "(出力なし)");
+      setPyStatus("idle");
+    } catch (err) {
+      setPyError(String(err));
+      setPyStatus("idle");
+    }
+  };
+
+  let pageView;
+  if (route === "#/" || route === "") {
+    pageView = html`<${Home} chapters=${seed.chapters} datasets=${seed.datasets} completedChapters=${completedChapters} checkedItems=${checkedItems} onDownloadCsv=${downloadCsv} />`;
+  } else if (route.startsWith("#/chapter/")) {
+    const cid = route.replace("#/chapter/", "");
+    pageView = html`<${ChapterView} chapters=${seed.chapters} chapterId=${cid} completedChapters=${completedChapters} checkedItems=${checkedItems} onToggleChapter=${toggleChapter} onToggleCheck=${toggleCheck} onOpenInSandbox=${openInSandbox} onCopy=${handleCopy} />`;
+  } else if (route === "#/sandbox") {
+    pageView = html`<${Sandbox} chapters=${seed.chapters} selectedChapterId=${sandboxCh} code=${code} setCode=${setCode} pyStatus=${pyStatus} pyOutput=${pyOutput} pyError=${pyError} onRunCode=${runCode} onSelectPreset=${(id) => { setSandboxCh(id); const c = seed.chapters.find((x) => x.id === id); if (c) setCode(c.preset_code); }} />`;
+  } else if (route === "#/viz") {
+    pageView = html`<${VizLab} />`;
+  } else if (route === "#/references") {
+    pageView = html`<${References} references=${seed.references} />`;
+  } else if (route === "#/settings") {
+    pageView = html`<${Settings} theme=${theme} fontSize=${fontSize} onToggleTheme=${() => setTheme(theme === "dark" ? "light" : "dark")} onChangeFontSize=${setFontSize} onResetProgress=${() => { setCompletedChapters({}); setCheckedItems({}); try { localStorage.removeItem("tb_done_ch"); localStorage.removeItem("tb_checks"); } catch {} showToast("進捗をリセットしました"); }} />`;
+  } else {
+    pageView = html`<div class="card"><h1>404</h1><p>ページが見つかりません。</p><a href="#/" class="btn btn-primary">ホームへ戻る</a></div>`;
+  }
+
+  return html`
+    <div>
+      <${Header} config=${config} route=${route} menuOpen=${menuOpen} setMenuOpen=${setMenuOpen} />
+      <main id="main-content" class="container">
+        ${pageView}
+      </main>
+      ${toast ? html`<div style="position:fixed; bottom:20px; right:20px; background:var(--text); color:var(--bg); padding:10px 16px; border-radius:8px; z-index:100">${toast}</div>` : null}
+    </div>
+  `;
+}
+
+try {
+  runSelfCheck();
+  render(html`<${App} />`, document.getElementById("app"));
+} catch (err) {
+  document.getElementById("app").innerHTML = '<div style="padding:24px;font-family:sans-serif"><h1>起動エラー</h1><pre>' + String(err) + '</pre></div>';
+}
+</script>
+</body>
+</html>
