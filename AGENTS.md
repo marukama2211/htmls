@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Workflow
+
+- Always do work on a work branch, never directly on `main`: create one with `git checkout -b vibe/<short-slug>` from the latest `origin/main` (or switch to the existing branch for the task), commit there, and open a pull request. Do not push to `main`.
+
 Check `projects.json` first to decide whether this is an update or a new project:
 
 - **If a matching project exists**: Edit the files inside its existing `projects/<id>/` folder.
