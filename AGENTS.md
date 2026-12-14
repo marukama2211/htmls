@@ -21,11 +21,11 @@ Check `projects.json` first to decide whether this is an update or a new project
 Two supported ways:
 
 - **CI auto-build (recommended)**: Commit the sources with a `package.json` that has a `build` script. The `sync-projects` workflow builds it on push to `main` (`npm ci` when `package-lock.json` exists, else `npm install` → `npm run build`), copies the build output (`dist/` or `build/`) to the project root, and deletes the output directory. Requirements:
-  - Keep sources in a subdirectory and **do not commit `index.html` at the project root** — the workflow generates it from the build output. If both exist, the build fails on purpose.
+  - Keep sources in a subdirectory and **do not commit `index.html` at the project root** — the workflow generates it from the build output. The workflow commits the generated output back to `main`, and the next build deletes stale generated entries (`index.html`, `assets/`, …) matching the build output before re-copying, so re-runs stay idempotent.
   - Vite layout example: `vite.config.js` with `root: 'src'`, `base: './'`, `build: { outDir: '../dist', emptyOutDir: true }`, entry at `src/index.html`.
   - `base` must be relative (`'./'`): `base: '/'` breaks under `https://marukama2211.github.io/htmls/projects/<slug>/`.
   - A failed CI build stops the sync step too (the gallery is not updated until it is fixed).
-- **Manual**: Build locally and commit the output at the project root (never a nested `dist/` — it would be silently skipped by the gallery), same relative `base` rule. In this case remove the `build` script from `package.json` (or drop `package.json`): if the `build` script stays, CI rebuilds and fails on the committed root `index.html`.
+- **Manual**: Build locally and commit the output at the project root (never a nested `dist/` — it would be silently skipped by the gallery), same relative `base` rule. In this case remove the `build` script from `package.json` (or drop `package.json`): if the `build` script stays, CI rebuilds and replaces the committed root `index.html` with its own output.
 
 `node_modules/` must not be committed (`.gitignore` covers it).
 
