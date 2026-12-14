@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sedan",
+    "label": "セダン",
+    "basePrice": 2980000,
+    "hasSpoiler": false,
+    "wheelR": 0.34
+  },
+  {
+    "id": "sport",
+    "label": "スポーツ",
+    "basePrice": 4860000,
+    "hasSpoiler": true,
+    "wheelR": 0.33
+  },
+  {
+    "id": "suv",
+    "label": "SUV",
+    "basePrice": 4120000,
+    "hasSpoiler": false,
+    "wheelR": 0.42
+  }
+]
