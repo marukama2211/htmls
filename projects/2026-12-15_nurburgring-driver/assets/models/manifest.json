@@ -1,0 +1,82 @@
+{
+  "cars": [
+    {
+      "id": "player",
+      "model": "car_gt",
+      "label": "GT-R Nismo",
+      "color": "#d0312d",
+      "role": "player"
+    },
+    {
+      "id": "ai1",
+      "model": "car_st",
+      "label": "M4ツーリング",
+      "color": "#c8ccd4",
+      "role": "ai",
+      "pace": 0.72
+    },
+    {
+      "id": "ai2",
+      "model": "car_cl",
+      "label": "CLクーペ",
+      "color": "#f0c93c",
+      "role": "ai",
+      "pace": 0.78
+    },
+    {
+      "id": "ai3",
+      "model": "car_px",
+      "label": "PXロードスター",
+      "color": "#3fae6a",
+      "role": "ai",
+      "pace": 0.84
+    },
+    {
+      "id": "ai4",
+      "model": "car_st",
+      "label": "M4ツーリング改",
+      "color": "#2b3a55",
+      "role": "ai",
+      "pace": 0.9
+    },
+    {
+      "id": "ai5",
+      "model": "car_rs",
+      "label": "RSスポーツ",
+      "color": "#2b6cd4",
+      "role": "ai",
+      "pace": 0.96
+    },
+    {
+      "id": "ai6",
+      "model": "car_px",
+      "label": "PXターボ",
+      "color": "#ef7f2a",
+      "role": "ai",
+      "pace": 1.05
+    }
+  ],
+  "props": [
+    {
+      "id": "gantry",
+      "role": "start-finish",
+      "instances": 1
+    },
+    {
+      "id": "grandstand",
+      "role": "venue",
+      "instances": 3
+    },
+    {
+      "id": "barrier",
+      "role": "course",
+      "instances": "instanced"
+    },
+    {
+      "id": "tree",
+      "role": "nature",
+      "instances": "instanced"
+    }
+  ],
+  "lapLengthM": 20800
+}
