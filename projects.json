@@ -1,5 +1,26 @@
 [
   {
+    "id": "2026-12-14_beat-loom",
+    "slug": "beat-loom",
+    "date": "2026-12-14",
+    "title": "BeatLoom — ブラウザで動く16ステップ・ビートシーケンサー",
+    "description": "BeatLoomは外部ライブラリ不要・単一HTMLで動く16ステップのドラムシーケンサーです。Web Audio APIによる合成音でキック・スネア・ハイハットなどのビートをブラウザ上で直感的に作れます。",
+    "tags": [
+      "ビートメーカー",
+      "ドラムシーケンサー",
+      "Web Audio",
+      "音楽",
+      "シーケンサー",
+      "ビート",
+      "ブラウザ音楽",
+      "ステップシーケンサー"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-14_beat-loom/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_beat-loom",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_beat-loom/README.md",
+    "relativePath": "projects/2026-12-14_beat-loom/index.html"
+  },
+  {
     "id": "2026-12-13_ts-js-interactive-book",
     "slug": "ts-js-interactive-book",
     "date": "2026-12-13",
