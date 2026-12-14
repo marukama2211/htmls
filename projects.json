@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-14_react-tetris",
+    "slug": "react-tetris",
+    "date": "2026-12-14",
+    "title": "REACT TRIS — React テトリス",
+    "description": "React 18 + Vite で構築したテトリス。7種バッグ・ホールド・ゴースト表示・レベルスピード・ハイスコア保存付き。",
+    "tags": [
+      "React",
+      "テトリス",
+      "ゲーム",
+      "Vite"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-14_react-tetris/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_react-tetris",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_react-tetris/README.md",
+    "relativePath": "projects/2026-12-14_react-tetris/index.html"
+  },
+  {
     "id": "2026-12-14_beat-loom",
     "slug": "beat-loom",
     "date": "2026-12-14",
