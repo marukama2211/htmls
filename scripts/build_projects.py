@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""
+package.json に build スクリプトを持つプロジェクトを検出してビルドし、
+成果物をプロジェクトルートへ配置するスクリプト（sync_projects.py の前段階）。
+
+規約:
+- ビルド対象プロジェクトはソースをサブディレクトリ（例: src/）に置き、
+  プロジェクトルートの index.html はコミットしない（CI が成果物から生成する）。
+- 成果物ディレクトリは dist/ または build/。配置後に削除される。
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+PROJECTS_DIR = ROOT_DIR / "projects"
+OUTPUT_DIR_NAMES = ("dist", "build")
+
+
+def has_build_script(project_dir: Path) -> bool:
+    pkg_path = project_dir / "package.json"
+    if not pkg_path.is_file():
+        return False
+    try:
+        pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"[skip] {project_dir.name}: package.json を読めません ({e})")
+        return False
+    scripts = pkg.get("scripts") or {}
+    return isinstance(scripts.get("build"), str)
+
+
+def run(cmd: list[str], cwd: Path) -> None:
+    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        raise RuntimeError(f"{' '.join(cmd)} が失敗しました (exit {result.returncode})")
+
+
+def build_project(project_dir: Path) -> None:
+    if (project_dir / "package-lock.json").is_file():
+        run(["npm", "ci", "--no-audit", "--no-fund"], project_dir)
+    else:
+        run(["npm", "install", "--no-audit", "--no-fund"], project_dir)
+    run(["npm", "run", "build"], project_dir)
+
+    output_dir = next(
+        (project_dir / name for name in OUTPUT_DIR_NAMES if (project_dir / name).is_dir()),
+        None,
+    )
+    if output_dir is None:
+        raise RuntimeError("ビルド成果物ディレクトリ（dist/ または build/）が見つかりません")
+    if not (output_dir / "index.html").is_file():
+        raise RuntimeError(f"{output_dir.name}/index.html が存在しません（出力先の設定を確認してください）")
+    if (project_dir / "index.html").exists():
+        raise RuntimeError(
+            "プロジェクトルートに index.html がコミットされています。"
+            "CIビルド対象ではソースをサブディレクトリに置き、ルートの index.html はコミットしないでください"
+        )
+
+    shutil.copytree(output_dir, project_dir, dirs_exist_ok=True)
+    shutil.rmtree(output_dir)
+    print(f"[build] {project_dir.name}: 成果物をプロジェクトルートへ配置しました")
+
+
+def main() -> None:
+    if not PROJECTS_DIR.exists():
+        return
+    failures: list[str] = []
+    for project_dir in sorted(PROJECTS_DIR.iterdir(), key=lambda p: p.name.lower()):
+        if not project_dir.is_dir() or project_dir.name.startswith("."):
+            continue
+        if not has_build_script(project_dir):
+            continue
+        print(f"[build] {project_dir.name}: ビルドを開始")
+        try:
+            build_project(project_dir)
+        except Exception as e:
+            print(f"[error] {project_dir.name}: {e}", file=sys.stderr)
+            failures.append(project_dir.name)
+    if failures:
+        raise SystemExit("ビルドに失敗したプロジェクトがあります: " + ", ".join(failures))
+
+
+if __name__ == "__main__":
+    main()

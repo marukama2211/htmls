@@ -30,6 +30,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Node.jsをセットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: ビルド必須プロジェクトをビルド
+        run: python3 scripts/build_projects.py
+
       - name: プロジェクトを同期
         run: python3 scripts/sync_projects.py
 
