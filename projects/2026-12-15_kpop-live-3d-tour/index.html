@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-POP LIVE 3D TOUR — LUMINA</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="stage3d-wrap">
+  <canvas id="stage3d"></canvas>
+  <div id="loading" class="overlay">
+    <div class="spinner"></div>
+    <p id="loading-msg">アセットを読み込み中…</p>
+    <button id="retry-btn" class="hidden">再試行</button>
+  </div>
+  <div id="title-screen" class="overlay hidden">
+    <div class="title-card">
+      <p class="title-sub">3D EXPERIENCE TOUR</p>
+      <h1>LUMINA<br><span>SHINE WORLD TOUR</span></h1>
+      <p class="title-meta">約5分間のライブ体験 / 音が出ます</p>
+      <button id="start-btn">START THE SHOW</button>
+    </div>
+  </div>
+  <div id="hud" class="hidden">
+    <div id="hud-song"></div>
+    <div id="hud-time"><span id="time-now">0:00</span> / 5:00</div>
+    <div id="progress"><div id="progress-bar"></div></div>
+  </div>
+  <div id="hud-hint" class="hidden">SPACE: 一時停止 / 再生</div>
+</div>
+<script src="assets/show-core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
