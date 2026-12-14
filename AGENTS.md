@@ -14,7 +14,15 @@ Check `projects.json` first to decide whether this is an update or a new project
 
 ## Apps that require a build (Vite / webpack / etc.)
 
-- ビルド成果物を **プロジェクトルート直下** にコミットする: `dist/index.html` の中身を `projects/<slug>/index.html` へ、`dist/assets/` を `projects/<slug>/assets/` へ配置。`dist/` をネストしたままコミットするとギャラリーに登録されない。
-- バンドラの `base` は **必ず相対パス**（`base: './'`）。`base: '/'`（絶対パス）だと `https://marukama2211.github.io/htmls/projects/<slug>/` 配下でアセットが読めなくなる。
+Two supported ways:
+
+- **CI auto-build (recommended)**: Commit the sources with a `package.json` that has a `build` script. The `sync-projects` workflow builds it on push to `main` (`npm ci` when `package-lock.json` exists, else `npm install` → `npm run build`), copies the build output (`dist/` or `build/`) to the project root, and deletes the output directory. Requirements:
+  - Keep sources in a subdirectory and **do not commit `index.html` at the project root** — the workflow generates it from the build output. If both exist, the build fails on purpose.
+  - Vite layout example: `vite.config.js` with `root: 'src'`, `base: './'`, `build: { outDir: '../dist', emptyOutDir: true }`, entry at `src/index.html`.
+  - `base` must be relative (`'./'`): `base: '/'` breaks under `https://marukama2211.github.io/htmls/projects/<slug>/`.
+  - A failed CI build stops the sync step too (the gallery is not updated until it is fixed).
+- **Manual**: Build locally and commit the output at the project root (never a nested `dist/`), same relative `base` rule.
+
+`node_modules/` must not be committed (`.gitignore` covers it).
 
 Use a Japanese commit message (e.g., `feat: projectsにポモドーロタイマーを追加` / `fix: projectsのCHRONOSを更新`).
