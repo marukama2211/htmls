@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-15_kpop-live-3d-tour",
+    "slug": "kpop-live-3d-tour",
+    "date": "2026-12-15",
+    "title": "K-POP LIVE 3D TOUR — LUMINA",
+    "description": "Three.jsによる約5分間のK-POPライブ体験ツアー。スタジアム・ステージ・アイドル・観客ペンライトを個別glTFアセットとして構築し、7セグメントのショットライン（楽曲・編隊・カメラ・照明・花火）を自動演出します。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-15_kpop-live-3d-tour/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_kpop-live-3d-tour",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_kpop-live-3d-tour/README.md",
+    "relativePath": "projects/2026-12-15_kpop-live-3d-tour/index.html"
+  },
+  {
     "id": "2026-12-14_react-tetris",
     "slug": "react-tetris",
     "date": "2026-12-14",
@@ -15,6 +27,18 @@
     "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_react-tetris",
     "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_react-tetris/README.md",
     "relativePath": "projects/2026-12-14_react-tetris/index.html"
+  },
+  {
+    "id": "2026-12-14_car-configurator",
+    "slug": "car-configurator",
+    "date": "2026-12-14",
+    "title": "カーコンフィギュレーター",
+    "description": "Three.js製の3Dカーコンフィギュレーター。3車種のglTFモデルを切り替えながら、ボディカラー・ホイール・ガラス・リアウイングを組み合わせて価格を確認できます。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-14_car-configurator/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_car-configurator",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_car-configurator/README.md",
+    "relativePath": "projects/2026-12-14_car-configurator/index.html"
   },
   {
     "id": "2026-12-14_beat-loom",
