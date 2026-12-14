@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ニュルブルクリンク ドライバー体験 — LUMINA</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="stage3d-wrap">
+  <canvas id="stage3d"></canvas>
+
+  <div id="loading" class="overlay">
+    <div class="spinner"></div>
+    <p id="loading-msg">アセットを読み込み中…</p>
+    <button id="retry-btn" class="hidden">再試行</button>
+  </div>
+
+  <div id="title-screen" class="overlay hidden">
+    <div class="title-card">
+      <p class="title-sub">NORDSCHLEIFE DRIVER EXPERIENCE</p>
+      <h1>ニュルブルクリンク<br><span>1周ドライバー体験</span></h1>
+      <p class="title-meta">北コース 20.8km / AI車7台と争う1周レース / 音が出ます</p>
+      <div id="title-best" class="title-best hidden"></div>
+      <button id="start-btn">グリッドへ</button>
+      <p class="title-keys">操作: ↑/W アクセル · ↓/S ブレーキ · ←→/AD ステア · M 消音 · P 一時停止</p>
+    </div>
+  </div>
+
+  <div id="countdown" class="overlay hidden"><div id="countdown-num"></div></div>
+
+  <div id="hud" class="hidden">
+    <div id="hud-left">
+      <div class="hud-block">
+        <div class="hud-label">速度</div>
+        <div id="hud-speed">0</div><div class="hud-unit">km/h</div>
+      </div>
+      <div class="hud-block">
+        <div class="hud-label">順位 / 8台</div>
+        <div id="hud-pos">8</div>
+      </div>
+      <div class="hud-block">
+        <div class="hud-label">タイム</div>
+        <div id="hud-time">0:00.0</div>
+        <div id="hud-corner" class="hud-corner"></div>
+      </div>
+    </div>
+    <canvas id="minimap" width="200" height="200"></canvas>
+    <div id="hud-offroad" class="hidden">OFF TRACK</div>
+  </div>
+
+  <div id="results" class="overlay hidden">
+    <div class="title-card">
+      <p class="title-sub">FINISH</p>
+      <h1 id="result-title">完走</h1>
+      <div id="result-rows"></div>
+      <button id="again-btn">もう一度走る</button>
+    </div>
+  </div>
+
+  <div id="paused" class="overlay hidden">
+    <div class="title-card"><h1>一時停止</h1><p class="title-meta">P で再開</p></div>
+  </div>
+</div>
+<script src="assets/track-core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
