@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeatLoom — ブラウザで動く16ステップ・ビートシーケンサー</title>
+<meta name="description" lang="ja" content="BeatLoomは外部ライブラリ不要・単一HTMLで動く16ステップのドラムシーケンサーです。Web Audio APIによる合成音でキック・スネア・ハイハットなどのビートをブラウザ上で直感的に作れます。">
+<meta name="keywords" lang="ja" content="ビートメーカー,ドラムシーケンサー,Web Audio,音楽,シーケンサー,ビート,ブラウザ音楽,ステップシーケンサー">
+<style>
+  :root{
+    --bg:#0e0f14; --panel:#161823; --panel2:#1d2030; --line:#2a2e42;
+    --text:#e8e9f0; --sub:#9aa0b8; --accent:#7c5cff; --accent2:#00d3a7;
+    --cell:#222536; --cell-on:var(--accent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 70% -10%, #1a1c2e 0%, var(--bg) 60%);
+    color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:20px 12px 48px;
+  }
+  header{text-align:center;margin-bottom:18px}
+  h1{font-size:1.7rem;letter-spacing:.06em}
+  h1 span{color:var(--accent)}
+  header p{color:var(--sub);font-size:.85rem;margin-top:6px}
+  .panel{
+    width:100%;max-width:860px;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  button{
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 16px;font-size:.95rem;cursor:pointer;transition:.15s;
+  }
+  button:hover{border-color:var(--accent);transform:translateY(-1px)}
+  button.playing{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bpm-box{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:.85rem}
+  .bpm-box input[type=range]{width:150px;accent-color:var(--accent)}
+  .bpm-val{color:var(--text);font-weight:600;min-width:3ch;text-align:right}
+  .swing-box{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:.85rem}
+  .swing-box input[type=range]{width:110px;accent-color:var(--accent2)}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .grid{display:grid;grid-template-columns:minmax(64px,90px) repeat(16,1fr);gap:5px;align-items:center}
+  .track-label{font-size:.8rem;color:var(--sub);user-select:none;display:flex;flex-direction:column;gap:2px}
+  .track-label small{opacity:.6}
+  .cell{
+    aspect-ratio:1/1;border-radius:6px;background:var(--cell);cursor:pointer;
+    border:1px solid transparent;transition:background .1s;
+  }
+  .cell:hover{background:#2c3050}
+  .cell.on{background:var(--cell-on);box-shadow:0 0 10px rgba(124,92,255,.55)}
+  .cell.beat{border-color:#3a3f60}
+  .cell.current{outline:2px solid var(--accent2);outline-offset:1px}
+  .patterns{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .patterns button{font-size:.8rem;padding:8px 12px}
+  footer{margin-top:16px;color:var(--sub);font-size:.75rem;text-align:center;line-height:1.7}
+  @media (max-width:640px){
+    .grid{grid-template-columns:44px repeat(16,1fr);gap:3px}
+    .track-label{font-size:.62rem}
+    h1{font-size:1.3rem}
+    .cell{border-radius:4px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Beat<span>Loom</span></h1>
+  <p>Web Audio API 合成音による 16ステップ・ビートシーケンサー。音源ファイル不要、すべてブラウザ内で生成します。</p>
+</header>
+
+<div class="panel">
+  <div class="controls">
+    <button id="playBtn">▶ 再生</button>
+    <button id="clearBtn">クリア</button>
+    <button id="randBtn">🎲 ランダム</button>
+    <div class="bpm-box">
+      BPM
+      <input type="range" id="bpm" min="60" max="200" value="120">
+      <span class="bpm-val" id="bpmVal">120</span>
+    </div>
+    <div class="swing-box">
+      スイング
+      <input type="range" id="swing" min="0" max="60" value="0">
+      <span class="bpm-val" id="swingVal">0%</span>
+    </div>
+    <select id="kit">
+      <option value="acoustic">アコースティック風</option>
+      <option value="electro">エレクトロ風</option>
+      <option value="lofi">Lo-Fi風</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="patterns">
+    <button data-p="rock">ロック</button>
+    <button data-p="hiphop">ヒップホップ</button>
+    <button data-p="house">ハウス</button>
+    <button data-p="breaks">ブレイクビーツ</button>
+  </div>
+</div>
+
+<footer>
+  セルをクリックしてオン/オフを切り替えます。・<br>
+  ※ このページは単一HTMLで完結し、外部ライブラリ・音源ファイルを使用しません。
+</footer>
+
+<script>
+(function(){
+  const TRACKS = [
+    {id:'kick',  name:'キック',   sub:'Kick'},
+    {id:'snare', name:'スネア',   sub:'Snare'},
+    {id:'hihat', name:'ハイハット', sub:'Hi-hat'},
+    {id:'open',  name:'オープンハット', sub:'Open hat'},
+    {id:'clap',  name:'クラップ',  sub:'Clap'},
+    {id:'tom',   name:'タム',     sub:'Tom'},
+    {id:'rim',   name:'リムショット', sub:'Rim'},
+    {id:'bass',  name:'ベース音', sub:'Bass note'}
+  ];
+  const STEPS = 16;
+  // state[trackId][step]
+  const state = {};
+  TRACKS.forEach(t => state[t.id] = new Array(STEPS).fill(false));
+
+  const PATTERNS = {
+    rock:    {kick:[0,8], snare:[4,12], hihat:[2,6,10,14]},
+    hiphop:  {kick:[0,3,10], snare:[4,12], hihat:[2,6,8,10,14], clap:[12]},
+    house:   {kick:[0,4,8,12], hihat:[2,6,10,14], open:[2,10], clap:[4,12]},
+    breaks:  {kick:[0,10], snare:[4,11,14], hihat:[2,6,8,12]}
+  };
+
+  let ctx = null;
+  let playing = false;
+  let currentStep = -1;
+  let nextNoteTime = 0;
+  let timerID = null;
+  let swingOffset = 0;
+
+  const grid = document.getElementById('grid');
+  const cellEls = {}; // trackId -> [els]
+
+  function buildGrid(){
+    TRACKS.forEach(t => {
+      const label = document.createElement('div');
+      label.className = 'track-label';
+      label.innerHTML = t.name + '<small>' + t.sub + '</small>';
+      grid.appendChild(label);
+      cellEls[t.id] = [];
+      for(let s=0; s<STEPS; s++){
+        const c = document.createElement('div');
+        c.className = 'cell' + (s % 4 === 0 ? ' beat' : '');
+        c.addEventListener('pointerdown', () => toggleCell(t.id, s));
+        grid.appendChild(c);
+        cellEls[t.id].push(c);
+      }
+    });
+  }
+
+  function toggleCell(track, step){
+    state[track][step] = !state[track][step];
+    cellEls[track][step].classList.toggle('on', state[track][step]);
+    if(ctx && state[track][step]) playSound(track, ctx.currentTime, 0.8);
+  }
+
+  function ensureAudio(){
+    if(!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+  }
+
+  function noiseBuffer(dur){
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = Math.random()*2 - 1;
+    return buf;
+  }
+
+  function playSound(track, time, vel){
+    if(!ctx) return;
+    const kit = document.getElementById('kit').value;
+    const now = time;
+    function env(gainNode, peak, dec){
+      const g = gainNode.gain;
+      g.setValueAtTime(0, now);
+      g.linearRampToValueAtTime(peak, now + 0.004);
+      g.exponentialRampToValueAtTime(0.0001, now + dec);
+    }
+    function noise(dest, dur, peak, dec, filterFreq, type){
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(dur);
+      const f = ctx.createBiquadFilter();
+      f.type = type || 'highpass';
+      f.frequency.value = filterFreq;
+      const g = ctx.createGain();
+      src.connect(f); f.connect(g); g.connect(dest);
+      env(g, peak, dec);
+      src.start(now); src.stop(now + dur + 0.02);
+    }
+    const master = ctx.destination;
+    const out = ctx.createGain();
+    out.gain.value = 0.9;
+    out.connect(master);
+
+    switch(track){
+      case 'kick': {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        const f0 = kit==='electro' ? 160 : kit==='lofi' ? 110 : 130;
+        o.frequency.setValueAtTime(f0, now);
+        o.frequency.exponentialRampToValueAtTime(f0/4, now + 0.12);
+        o.connect(g); g.connect(out);
+        env(g, vel, kit==='electro' ? 0.25 : 0.35);
+        o.start(now); o.stop(now + 0.5);
+        break;
+      }
+      case 'snare': {
+        noise(out, 0.2, vel*0.7, 0.18, 1800);
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(kit==='lofi'?160:200, now);
+        o.connect(g); g.connect(out);
+        env(g, vel*0.4, 0.1);
+        o.start(now); o.stop(now + 0.15);
+        break;
+      }
+      case 'hihat': {
+        noise(out, 0.06, vel*0.35, 0.05, kit==='lofi'?6000:8000);
+        break;
+      }
+      case 'open': {
+        noise(out, 0.35, vel*0.3, 0.3, 7000);
+        break;
+      }
+      case 'clap': {
+        for(let i=0;i<3;i++){
+          setTimeout(() => {
+            if(!ctx) return;
+            noise(out, 0.15, vel*0.5, 0.12, 1200, 'bandpass');
+          }, i*12);
+        }
+        break;
+      }
+      case 'tom': {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(kit==='electro'?300:220, now);
+        o.frequency.exponentialRampToValueAtTime(90, now + 0.2);
+        o.connect(g); g.connect(out);
+        env(g, vel*0.8, 0.25);
+        o.start(now); o.stop(now + 0.3);
+        break;
+      }
+      case 'rim': {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square';
+        o.frequency.setValueAtTime(1700, now);
+        o.connect(g); g.connect(out);
+        env(g, vel*0.15, 0.04);
+        o.start(now); o.stop(now + 0.06);
+        break;
+      }
+      case 'bass': {
+        const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        const notes = [55, 65.4, 73.4]; // A1, C2, D2
+        o.type = kit==='lofi' ? 'triangle' : 'sawtooth';
+        o.frequency.value = notes[currentStep % 4 === 0 ? 0 : (currentStep % 2)];
+        f.type = 'lowpass'; f.frequency.value = kit==='lofi'?400:700;
+        o.connect(f); f.connect(g); g.connect(out);
+        env(g, vel*0.5, 0.3);
+        o.start(now); o.stop(now + 0.35);
+        break;
+      }
+    }
+  }
+
+  function scheduler(){
+    const bpm = +document.getElementById('bpm').value;
+    const secPerStep = 60 / bpm / 4; // 16分音符
+    while(nextNoteTime < ctx.currentTime + 0.12){
+      const swing = (+document.getElementById('swing').value) / 100;
+      const isOdd = currentStep % 2 === 1;
+      const t = nextNoteTime + (isOdd ? secPerStep * swing * 0.5 : 0);
+      scheduleStep(currentStep, t);
+      nextNoteTime += secPerStep;
+      currentStep = (currentStep + 1) % STEPS;
+    }
+  }
+
+  function scheduleStep(step, time){
+    TRACKS.forEach(tr => {
+      if(state[tr.id][step]) playSound(tr.id, time, 1);
+    });
+    const delay = Math.max(0, (time - ctx.currentTime) * 1000);
+    setTimeout(() => {
+      if(!playing) return;
+      highlightStep(step);
+    }, delay);
+  }
+
+  function highlightStep(step){
+    if(currentEl){ currentEl.classList.remove('current'); }
+    currentEl = null;
+    TRACKS.forEach(tr => {
+      const el = cellEls[tr.id][step];
+      el.classList.add('current');
+      if(!currentEl) currentEl = el;
+    });
+    setTimeout(() => {
+      TRACKS.forEach(tr => cellEls[tr.id][step].classList.remove('current'));
+    }, 90);
+  }
+  let currentEl = null;
+
+  function start(){
+    ensureAudio();
+    playing = true;
+    currentStep = 0;
+    nextNoteTime = ctx.currentTime + 0.06;
+    timerID = setInterval(scheduler, 25);
+    playBtn.textContent = '⏸ 停止';
+    playBtn.classList.add('playing');
+  }
+  function stop(){
+    playing = false;
+    clearInterval(timerID);
+    playBtn.textContent = '▶ 再生';
+    playBtn.classList.remove('playing');
+  }
+
+  const playBtn = document.getElementById('playBtn');
+  playBtn.addEventListener('click', () => playing ? stop() : start());
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    TRACKS.forEach(tr => state[tr.id].fill(false));
+    refreshGrid();
+  });
+  document.getElementById('randBtn').addEventListener('click', () => {
+    TRACKS.forEach(tr => {
+      for(let s=0;s<STEPS;s++) state[tr.id][s] = Math.random() < (tr.id==='kick'?0.2:tr.id==='bass'?0.15:0.12);
+    });
+    refreshGrid();
+  });
+  document.querySelectorAll('.patterns button').forEach(b => {
+    b.addEventListener('click', () => {
+      const p = PATTERNS[b.dataset.p];
+      TRACKS.forEach(tr => state[tr.id].fill(false));
+      Object.entries(p).forEach(([track, steps]) => {
+        steps.forEach(s => state[track][s] = true);
+      });
+      refreshGrid();
+      if(!playing) start();
+    });
+  });
+  const bpmEl = document.getElementById('bpm');
+  bpmEl.addEventListener('input', () => {
+    document.getElementById('bpmVal').textContent = bpmEl.value;
+  });
+  const swingEl = document.getElementById('swing');
+  swingEl.addEventListener('input', () => {
+    document.getElementById('swingVal').textContent = swingEl.value + '%';
+  });
+
+  function refreshGrid(){
+    TRACKS.forEach(tr => {
+      for(let s=0;s<STEPS;s++){
+        cellEls[tr.id][s].classList.toggle('on', state[tr.id][s]);
+      }
+    });
+  }
+
+  buildGrid();
+})();
+</script>
+</body>
+</html>
