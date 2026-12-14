@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote
@@ -113,6 +114,15 @@ def collect_projects() -> list[dict[str, object]]:
             continue
         index_file = project_dir / "index.html"
         if not index_file.is_file():
+            html_anywhere = [p for p in project_dir.rglob("*") if p.suffix.lower() in (".html", ".htm")]
+            if html_anywhere:
+                rel_dir = f"projects/{project_dir.name}"
+                found = ", ".join(str(p.relative_to(project_dir)) for p in html_anywhere[:3])
+                print(
+                    f"[warn] {rel_dir}: index.html がルートにないためギャラリーに登録されません。"
+                    f"見つかったHTML: {found}（ビルド成果物はプロジェクトルート直下に配置してください）",
+                    file=sys.stderr,
+                )
             continue
 
         raw_html = index_file.read_text(encoding="utf-8", errors="replace")

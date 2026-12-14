@@ -38,7 +38,7 @@ flowchart LR
 詳しいエージェント向け規則は [`AGENTS.md`](./AGENTS.md) を参照してください。
 
 - `projects/YYYY-MM-DD_<英語ケバブケース>/` ディレクトリを作成し、その中に `index.html`（または任意の `.html`）と `README.md` を入れて `main` へ push（または PR）する。
-- **ビルド必須アプリ（Vite / webpack 等）**: `build` スクリプト付きの `package.json` とソースをコミットすれば push 時に CI が自動ビルドしてギャラリーに登録します（ソースはサブディレクトリに置き、ルートの `index.html` はコミットしない）。ローカルでビルドした成果物を直接コミットしても可。バンドラの `base` は必ず相対パス（`base: './'`）。詳細は [`AGENTS.md`](./AGENTS.md) 参照。
+- **ビルド必須アプリ（Vite / webpack 等）**: `build` スクリプト付きの `package.json` とソースをコミットすれば push 時に CI が自動ビルドしてギャラリーに登録します（ソースはサブディレクトリに置き、ルートの `index.html` はコミットしない）。ローカルでビルドした成果物を直接コミットしても可（この場合は `package.json` の `build` スクリプトを削除する。残しているとCIが再ビルドして失敗する）。バンドラの `base` は必ず相対パス（`base: './'`）。詳細は [`AGENTS.md`](./AGENTS.md) 参照。
 
 ---
 
