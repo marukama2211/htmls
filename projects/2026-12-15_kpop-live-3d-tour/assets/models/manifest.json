@@ -1,0 +1,50 @@
+{
+  "assets": [
+    {
+      "id": "stadium",
+      "label": "スタジアム",
+      "role": "venue"
+    },
+    {
+      "id": "stage",
+      "label": "ステージ",
+      "role": "venue"
+    },
+    {
+      "id": "screen",
+      "label": "ビジョン",
+      "role": "venue"
+    },
+    {
+      "id": "idol",
+      "label": "アイドル（1体）",
+      "role": "performer",
+      "instances": 5
+    },
+    {
+      "id": "lightstick",
+      "label": "ペンライト",
+      "role": "crowd",
+      "instances": "instanced"
+    },
+    {
+      "id": "speaker",
+      "label": "スピーカー",
+      "role": "venue",
+      "instances": 2
+    },
+    {
+      "id": "truss",
+      "label": "照明トラス",
+      "role": "lighting"
+    }
+  ],
+  "idolCostumes": [
+    "#f273a8",
+    "#6fc3f7",
+    "#8ee6b8",
+    "#f7d774",
+    "#c39bf7"
+  ],
+  "showDurationSec": 300
+}
