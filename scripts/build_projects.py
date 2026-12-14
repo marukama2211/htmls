@@ -43,6 +43,28 @@ def run(cmd: list[str], cwd: Path) -> None:
         raise RuntimeError(f"{' '.join(cmd)} が失敗しました (exit {result.returncode})")
 
 
+def clean_previous_output(project_dir: Path, output_dir: Path) -> None:
+    """前回のCIがコミットした成果物を掃除する。
+
+    sync-projectsワークフローはビルド成果物をプロジェクトルートへ配置して
+    コミットするため、2回目以降の実行ではルートに index.html や古いハッシュ付き
+    アセットが残る。ビルド出力と同名のルートエントリ（index.html、assets/ など）
+    を削除してから配置し直すことで、成果物を常にビルド出力と一致させ、古い
+    ハッシュ付きファイルの溜まりも防ぐ。
+    """
+    removed = False
+    for entry in output_dir.iterdir():
+        stale = project_dir / entry.name
+        if stale.is_dir() and not entry.is_file():
+            shutil.rmtree(stale)
+            removed = True
+        elif stale.is_file() or stale.is_symlink():
+            stale.unlink()
+            removed = True
+    if removed:
+        print(f"[clean] {project_dir.name}: 前回の成果物を削除しました")
+
+
 def build_project(project_dir: Path) -> None:
     if (project_dir / "package-lock.json").is_file():
         run(["npm", "ci", "--no-audit", "--no-fund"], project_dir)
@@ -58,12 +80,8 @@ def build_project(project_dir: Path) -> None:
         raise RuntimeError("ビルド成果物ディレクトリ（dist/ または build/）が見つかりません")
     if not (output_dir / "index.html").is_file():
         raise RuntimeError(f"{output_dir.name}/index.html が存在しません（出力先の設定を確認してください）")
-    if (project_dir / "index.html").exists():
-        raise RuntimeError(
-            "プロジェクトルートに index.html がコミットされています。"
-            "CIビルド対象ではソースをサブディレクトリに置き、ルートの index.html はコミットしないでください"
-        )
 
+    clean_previous_output(project_dir, output_dir)
     shutil.copytree(output_dir, project_dir, dirs_exist_ok=True)
     shutil.rmtree(output_dir)
     print(f"[build] {project_dir.name}: 成果物をプロジェクトルートへ配置しました")
