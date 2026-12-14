@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カーコンフィギュレーター</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="viewport-wrap">
+    <canvas id="viewport"></canvas>
+    <div id="loading" class="overlay-panel">
+      <div class="spinner"></div>
+      <p id="loading-msg">Three.jsを読み込み中…</p>
+      <button id="retry-btn" class="hidden">再試行</button>
+    </div>
+    <div id="hud-price">
+      <span class="price-label">価格</span>
+      <span id="price-value">¥0</span>
+    </div>
+    <div id="hud-hint">ドラッグ: 回転 / ホイール: ズーム</div>
+  </div>
+  <aside id="panel">
+    <h1>カーコンフィギュレーター</h1>
+    <section>
+      <h2>モデル</h2>
+      <div id="model-tabs" class="tabs"></div>
+    </section>
+    <section>
+      <h2>ボディカラー</h2>
+      <div id="color-swatches" class="swatches"></div>
+    </section>
+    <section>
+      <h2>ホイールサイズ</h2>
+      <div id="wheel-sizes" class="tabs"></div>
+    </section>
+    <section>
+      <h2>ホイールカラー</h2>
+      <div id="hub-swatches" class="swatches"></div>
+    </section>
+    <section>
+      <h2>オプション</h2>
+      <label class="option-row" id="smoke-row">
+        <input type="checkbox" id="opt-smoke">
+        <span>スモークガラス</span>
+        <span class="opt-price">+¥30,000</span>
+      </label>
+      <label class="option-row hidden" id="spoiler-row">
+        <input type="checkbox" id="opt-spoiler">
+        <span>リアウイング</span>
+        <span class="opt-price">+¥120,000</span>
+      </label>
+    </section>
+    <section id="summary">
+      <h2>内訳</h2>
+      <ul id="summary-list"></ul>
+    </section>
+  </aside>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
