@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-projects/ 配下の HTML アーティファクトを正規化し、
-projects.json を更新するスクリプト。
+projects/ 配下の Webアプリ（単一HTML / マルチファイル / ビルド成果物）を正規化し、
+projects.json を更新するスクリプト。エントリは各プロジェクトの index.html。
 """
 
 from __future__ import annotations
@@ -147,7 +147,7 @@ def collect_projects() -> list[dict[str, object]]:
                 "slug": slug,
                 "date": date_str,
                 "title": parser.title or slug,
-                "description": description or "単一HTMLアーティファクト",
+                "description": description or "Webアプリケーション",
                 "tags": parser.tags,
                 "pagesUrl": f"{BASE_PAGES_URL}{encoded_dir}/",
                 "repoUrl": f"{BASE_REPO_URL}{encoded_dir}",

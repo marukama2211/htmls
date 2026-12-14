@@ -2,13 +2,13 @@
 
 > **Live Gallery:** [https://marukama2211.github.io/htmls/](https://marukama2211.github.io/htmls/)
 
-LLM や自分で作成した**単一ファイル HTML アプリケーション・実験作・可視化ページ**を集約し、自動一覧化・公開するアーカイブ＆ポータルリポジトリです。
+LLM や自分で作成した**Webアプリケーション（単一HTML・マルチファイル・ビルド成果物を問わず）・実験作・可視化ページ**を集約し、自動一覧化・公開するアーカイブ＆ポータルリポジトリです。
 
 ---
 
 ## 仕組み（自動化パイプライン）
 
-人間や LLM がやることは **`projects/YYYY-MM-DD_<slug>/` に HTML と `README.md` を置くだけ** です。ファイル名の正規化と一覧データ（`projects.json`）の生成は GitHub Actions 上の Python スクリプト（`scripts/sync_projects.py`）が自動で処理します。
+人間や LLM がやることは **`projects/YYYY-MM-DD_<slug>/` に Webアプリ一式（エントリは `index.html`）と `README.md` を置くだけ** です。CSS / JS / 画像 / Web Workers / WebAssembly などの追加ファイルやサブディレクトリ構成は自由で、CDN読み込みも可。ファイル名の正規化と一覧データ（`projects.json`）の生成は GitHub Actions 上の Python スクリプト（`scripts/sync_projects.py`）が自動で処理します。
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
 ```
 
 ### 自動で行われること
-1. **ファイル名正規化**: `projects/<dir>/` 内に `index.html` が無い場合、任意の `.html` を自動で `index.html` にリネームします。
+1. **ファイル名正規化**: `projects/<dir>/` 内に `index.html` が無い場合、直下の任意の `.html` / `.htm` を自動で `index.html` にリネームします（サブディレクトリは走査しません）。
 2. **メタデータ抽出**: HTML 内の `<title>`・`<meta name="description">`・`<meta name="keywords">` を自動解析します。
 3. **データ更新**: ルートの [`projects.json`](./projects.json) を自動更新し、[`index.html`](./index.html)（GitHub Pages トップページ）のギャラリーに反映します。
 
@@ -37,6 +37,7 @@ flowchart LR
 詳しいエージェント向け規則は [`AGENTS.md`](./AGENTS.md) を参照してください。
 
 - `projects/YYYY-MM-DD_<英語ケバブケース>/` ディレクトリを作成し、その中に `index.html`（または任意の `.html`）と `README.md` を入れて `main` へ push（または PR）する。
+- **ビルド必須アプリ（Vite / webpack 等）**: ビルド成果物をプロジェクトルート直下に置く（`dist/` をネストしたままコミットしない）。バンドラの `base` は必ず相対パス（`base: './'`）。詳細は [`AGENTS.md`](./AGENTS.md) 参照。
 
 ---
 
@@ -46,7 +47,9 @@ flowchart LR
 htmls/
 ├── projects/               # プロジェクト格納先（ここに直接追加）
 │   └── YYYY-MM-DD_slug/
-│       ├── index.html      # メインHTML（任意名も自動でindex.html化）
+│       ├── index.html      # エントリHTML（任意名も自動でindex.html化）
+│       ├── assets/...      # 任意: JS/CSS/画像/Workers/WASM など自由に追加可
+│       ├── src/...         # 任意: ソース・ビルド設定の同梱も可（node_modules は不可）
 │       └── README.md       # 任意のプロジェクト説明
 ├── scripts/
 │   └── sync_projects.py    # HTML正規化・メタデータ抽出・projects.json更新スクリプト
