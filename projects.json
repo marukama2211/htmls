@@ -1,17 +1,5 @@
 [
   {
-    "id": "2026-12-15_nurburgring-driver",
-    "slug": "nurburgring-driver",
-    "date": "2026-12-15",
-    "title": "ニュルブルクリンク ドライバー体験 — LUMINA",
-    "description": "Three.js 製のドライブ体験。ニュルブルクリンク北コース風の全長 20.8km の閉ループを、AI 車 7 台と争いながら 1 周してゴールする。地元では「緑の地獄」と呼ばれる北コースらしい、長いストレート・急窄まりのコーナー・大きな標高差を再現した。",
-    "tags": [],
-    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-15_nurburgring-driver/",
-    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_nurburgring-driver",
-    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_nurburgring-driver/README.md",
-    "relativePath": "projects/2026-12-15_nurburgring-driver/index.html"
-  },
-  {
     "id": "2026-12-15_kpop-live-3d-tour",
     "slug": "kpop-live-3d-tour",
     "date": "2026-12-15",
