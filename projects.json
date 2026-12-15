@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-16_lumiere-vecteur",
+    "slug": "lumiere-vecteur",
+    "date": "2026-12-16",
+    "title": "LUMIÈRE VECTEUR — 10-Minute Procedural SVG Art Gallery",
+    "description": "**LUMIÈRE VECTEUR** は、計 **10分間（各展示室 2分 × 5室）** の鑑賞体験として設計された、単一HTMLファイル構成のプロシージャルSVGアートギャラリーです。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-16_lumiere-vecteur/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-16_lumiere-vecteur",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-16_lumiere-vecteur/README.md",
+    "relativePath": "projects/2026-12-16_lumiere-vecteur/index.html"
+  },
+  {
     "id": "2026-12-15_ronriban",
     "slug": "ronriban",
     "date": "2026-12-15",
