@@ -1,5 +1,27 @@
 [
   {
+    "id": "2026-12-15_mozitry",
+    "slug": "mozitry",
+    "date": "2026-12-15",
+    "title": "MOZI TRY — 日本語タイピング速度測定",
+    "description": "ブラウザだけで動く日本語タイピング速度測定ゲーム。常用漢字・IT用語・韻文など5つのモードでWPM・正確率・KENBAN級を測定できます。外部依存ゼロの単一HTML。",
+    "tags": [
+      "タイピング",
+      "タイピングゲーム",
+      "日本語",
+      "フリック入力不要",
+      "WPM",
+      "正確率",
+      "キーボード練習",
+      "ブラウザ",
+      "単一HTML"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-15_mozitry/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_mozitry",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_mozitry/README.md",
+    "relativePath": "projects/2026-12-15_mozitry/index.html"
+  },
+  {
     "id": "2026-12-15_kpop-live-3d-tour",
     "slug": "kpop-live-3d-tour",
     "date": "2026-12-15",
