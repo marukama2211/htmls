@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-15_ronriban",
+    "slug": "ronriban",
+    "date": "2026-12-15",
+    "title": "論理盤（RonriBan）— 論理回路＆CPUスタジオ",
+    "description": "論理盤（RonriBan）— デジタル論理回路＆8bitミニCPUビジュアル・シミュレータ",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-15_ronriban/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_ronriban",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_ronriban/README.md",
+    "relativePath": "projects/2026-12-15_ronriban/index.html"
+  },
+  {
     "id": "2026-12-15_mozitry",
     "slug": "mozitry",
     "date": "2026-12-15",
@@ -69,6 +81,18 @@
     "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_react-tetris",
     "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_react-tetris/README.md",
     "relativePath": "projects/2026-12-14_react-tetris/index.html"
+  },
+  {
+    "id": "2026-12-14_otokobo",
+    "slug": "otokobo",
+    "date": "2026-12-14",
+    "title": "音工房（OtoKobo）— Web Audio 4パート作曲スタジオ",
+    "description": "音工房（OtoKobo）— ブラウザで即合奏できるWeb Audio 4パート作曲＆ステップシーケンサー・スタジオ",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-14_otokobo/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_otokobo",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-14_otokobo/README.md",
+    "relativePath": "projects/2026-12-14_otokobo/index.html"
   },
   {
     "id": "2026-12-14_car-configurator",
