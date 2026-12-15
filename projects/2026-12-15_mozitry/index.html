@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOZI TRY — 日本語タイピング速度測定</title>
+<meta name="description" content="ブラウザだけで動く日本語タイピング速度測定ゲーム。常用漢字・IT用語・韻文など5つのモードでWPM・正確率・KENBAN級を測定できます。外部依存ゼロの単一HTML。">
+<meta name="keywords" content="タイピング,タイピングゲーム,日本語,フリック入力不要,WPM,正確率,キーボード練習,ブラウザ,単一HTML">
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b23; --panel2:#1d2430; --line:#2a3342;
+    --text:#e8edf4; --sub:#8b96a8; --accent:#4fd1c5; --accent2:#f6ad55;
+    --ok:#68d391; --ng:#fc8181; --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:24px 16px 48px;
+  }
+  header{text-align:center;margin-bottom:20px}
+  header h1{font-size:1.7rem;letter-spacing:.12em}
+  header h1 span{color:var(--accent)}
+  header p{color:var(--sub);font-size:.85rem;margin-top:6px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    width:100%; max-width:720px; padding:20px; margin-bottom:16px;
+  }
+  .modes{display:flex;gap:8px;flex-wrap:wrap}
+  .modes button{
+    flex:1 1 auto; min-width:110px; padding:10px 8px; border:1px solid var(--line);
+    border-radius:10px; background:var(--panel2); color:var(--sub);
+    font-size:.85rem; cursor:pointer; transition:.15s;
+  }
+  .modes button.on{border-color:var(--accent); color:var(--accent); background:rgba(79,209,197,.08)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:1.35rem;font-family:var(--mono)}
+  .stat i{font-style:normal;color:var(--sub);font-size:.72rem}
+  #board{font-family:var(--mono);font-size:1.25rem;line-height:2;word-break:break-all}
+  #done{color:var(--sub)}
+  #done .c{color:var(--accent)}
+  #done .e{color:var(--ng);background:rgba(252,129,129,.15);border-radius:3px}
+  #rest{color:var(--text)}
+  #kana{color:var(--accent2);font-size:.95rem;font-family:var(--mono);margin-top:6px;min-height:1.4em}
+  input#hidden{position:absolute;opacity:0;pointer-events:none}
+  .bar{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .2s}
+  .btns{display:flex;gap:10px;margin-top:16px}
+  .btns button{
+    flex:1;padding:12px;border:none;border-radius:10px;font-size:.95rem;cursor:pointer;font-weight:600;
+  }
+  #start{background:var(--accent);color:#0e1116}
+  #reset{background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
+  .msg{text-align:center;color:var(--sub);font-size:.85rem;margin-top:8px;min-height:1.2em}
+  #result .grade{font-size:2.6rem;text-align:center;color:var(--accent2);font-weight:800;letter-spacing:.1em}
+  #result table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
+  #result td{padding:8px 6px;border-bottom:1px solid var(--line)}
+  #result td:last-child{text-align:right;font-family:var(--mono)}
+  #history li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem;color:var(--sub);list-style:none}
+  #history b{color:var(--text);font-family:var(--mono)}
+  footer{color:var(--sub);font-size:.72rem;margin-top:8px;text-align:center}
+  @media(max-width:520px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    #board{font-size:1.05rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>MOZI <span>TRY</span></h1>
+  <p>日本語タイピング速度測定 — ブラウザだけで動作、保存は端末内のみ</p>
+</header>
+
+<div class="card">
+  <div class="modes" id="modes"></div>
+  <div class="stats">
+    <div class="stat"><b id="wpm">0</b><i>WPM</i></div>
+    <div class="stat"><b id="acc">100%</b><i>正確率</i></div>
+    <div class="stat"><b id="time">0.0</b><i>秒</i></div>
+    <div class="stat"><b id="prog">0%</b><i>進捗</i></div>
+  </div>
+  <div id="board"><span id="done"></span><span id="rest">「スタート」を押して、表示される文を入力してください</span></div>
+  <div id="kana"></div>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="btns">
+    <button id="start">スタート</button>
+    <button id="reset">リセット</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <input id="hidden" autocomplete="off" autocapitalize="none">
+</div>
+
+<div class="card" id="result" style="display:none">
+  <div class="grade" id="grade">-</div>
+  <table>
+    <tr><td>入力速度</td><td id="r-wpm">-</td></tr>
+    <tr><td>正確率</td><td id="r-acc">-</td></tr>
+    <tr><td>かかった時間</td><td id="r-time">-</td></tr>
+    <tr><td>入力文字数 / 誤打数</td><td id="r-chars">-</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <strong style="font-size:.9rem">履歴（端末内保存）</strong>
+  <ul id="history"></ul>
+</div>
+
+<footer>誤入力は自動で待機します。Backspace不要、確定した文字だけ進みます。</footer>
+
+<script>
+const SENTENCES = {
+  basic:{label:'常用文', texts:[
+    'きょうはとてもよく晴れて、遠くの山までくっきりと見える。',
+    'ちいさな親切を続けることが、やがて大きな信頼になる。',
+    '本を読む習慣は、思いがけない出会いを数多く運んでくれる。',
+    '朝の光が差し込む部屋で、一日の予定を静かに書き出す。',
+    '手を動かして学ぶことは、頭で理解するより記憶に残る。'
+  ]},
+  it:{label:'IT用語', texts:[
+    'バージョン管理システムは変更履歴を安全に記録する。',
+    'キャッシュを活用すると応答速度が大幅に向上する。',
+    '単体テストと結合テストを組み合わせて品質を担保する。',
+    '非同期処理では完了の待ち合わせ方を明確に設計する。',
+    'アクセシビリティは機能の一部ではなく前提条件である。'
+  ]},
+  poetic:{label:'韻文', texts:[
+    '波のこえ こだまして なつのかげり',
+    'ゆきのあかり まちをそおと るすにする',
+    'かぜたつや ひかりあつめる みずのうえ',
+    'あきやまを こえてゆくみち くもすずし',
+    'ほしをかぞえ ねむりにわたる よるのかい'
+  ]},
+  numbers:{label:'数字混合', texts:[
+    '会議は2026年12月15日の10時30分から第4会議室。',
+    '注文コードA-7392の在庫はあと12個、単価は980円。',
+    '平均スコアは87.5点で、前回より3.2点上がりました。',
+    'データ件数は15,842件、エラー率は0.07%でした。',
+    'バージョン2.4.1では処理時間が約40%短縮された。'
+  ]},
+  long:{label:'長文', texts:[
+    '良い道具とは、使う人の意識を道具に向けさせるのではなく、その先にある仕事そのものへ自然に集中させられるものを指す。つまり完成された道具は、ときに存在を忘れられるほど静かであるべきなのだ。',
+    '朝の散歩で見つけた小さな発見は、一日の態度をそっと変える。いつもの道でも、光の角度しだいで見慣れた景色が別の顔を見せる。観察の習慣は、特別な場所がなくても私たちを豊かにしてくれる。',
+    '学びはじめの頃は分からないことが多く、それ自体がしんどい。しかし覚えてしまった基礎は、次の応用へすすむための土台になる。苦手な部分を避けずに繰り返したぶんだけ、いつか速度として返ってくる。'
+  ]}
+};
+const GRADES=[
+  {min:6.5,name:'S+'},{min:5.5,name:'S'},{min:4.5,name:'A+'},{min:3.8,name:'A'},
+  {min:3.2,name:'B+'},{min:2.6,name:'B'},{min:2.1,name:'C+'},{min:1.6,name:'C'},{min:0,name:'D'}
+];
+let mode='basic', target='', typed='', idx=0, errors=0, started=null, running=false;
+const $=id=>document.getElementById(id);
+const modesEl=$('modes');
+Object.keys(SENTENCES).forEach(k=>{
+  const b=document.createElement('button');
+  b.textContent=SENTENCES[k].label; b.dataset.k=k;
+  b.onclick=()=>{ if(running)return; mode=k; pick(); };
+  modesEl.appendChild(b);
+});
+function syncModes(){ [...modesEl.children].forEach(b=>b.classList.toggle('on',b.dataset.k===mode)); }
+function pick(){
+  const arr=SENTENCES[mode].texts;
+  target=arr[Math.floor(Math.random()*arr.length)];
+  typed=''; idx=0; errors=0; started=null; running=false;
+  syncModes(); render();
+  $('result').style.display='none';
+  $('msg').textContent='「スタート」を押すか、テキストをクリックして入力開始';
+}
+function render(){
+  $('done').innerHTML = [...typed].map((c,i)=>{
+    const ok = target[i]===c;
+    return `<span class="${ok?'c':'e'}">${esc(c)}</span>`;
+  }).join('');
+  $('rest').textContent = target.slice(idx);
+  $('kana').textContent = '';
+  const p = idx/target.length;
+  $('prog').textContent = Math.round(p*100)+'%';
+  $('bar').style.width = (p*100)+'%';
+  updateStats();
+}
+function esc(c){ return c===' '?'&nbsp;':c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function updateStats(){
+  if(!started){ $('wpm').textContent=0; $('acc').textContent='100%'; $('time').textContent='0.0'; return; }
+  const s=(Date.now()-started)/1000;
+  $('time').textContent=s.toFixed(1);
+  $('wpm').textContent=Math.round(idx/(s/60)*10)/10;
+  const total=idx+errors;
+  $('acc').textContent=(total?Math.round(idx/total*100):100)+'%';
+}
+function start(){
+  if(running)return;
+  running=true; started=Date.now(); errors=0; idx=0; typed='';
+  $('msg').textContent='入力中… 画面をタップしてから入力してください（モバイル）';
+  $('result').style.display='none';
+  const h=$('hidden'); h.value=''; h.focus({preventScroll:true});
+  render(); tick();
+}
+function tick(){ if(running){ updateStats(); setTimeout(tick,100);} }
+function finish(){
+  running=false;
+  const s=(Date.now()-started)/1000;
+  const wpm=Math.round(idx/(s/60)*10)/10;
+  const acc=Math.round(idx/(idx+errors)*1000)/10;
+  const grade=(GRADES.find(g=>wpm>=g.min)||GRADES.at(-1)).name;
+  $('r-wpm').textContent=wpm+' WPM';
+  $('r-acc').textContent=acc+' %';
+  $('r-time').textContent=s.toFixed(1)+' 秒';
+  $('r-chars').textContent=idx+' / '+errors;
+  $('grade').textContent=grade;
+  $('result').style.display='block';
+  $('msg').textContent='';
+  const hist=JSON.parse(localStorage.getItem('mozitry')||'[]');
+  hist.unshift({d:new Date().toLocaleString('ja-JP'),mode:SENTENCES[mode].label,wpm,acc});
+  if(hist.length>10)hist.pop();
+  localStorage.setItem('mozitry',JSON.stringify(hist));
+  drawHistory();
+}
+function drawHistory(){
+  const hist=JSON.parse(localStorage.getItem('mozitry')||'[]');
+  $('history').innerHTML = hist.length
+    ? hist.map(h=>`<li><span>${h.d} ・ ${h.mode}</span><b>${h.wpm} WPM / ${h.acc}%</b></li>`).join('')
+    : '<li>まだ記録がありません</li>';
+}
+function handleChar(ch){
+  if(!running)return;
+  if(ch===target[idx]){
+    typed+=ch; idx++;
+    if(idx>=target.length){ finish(); render(); }
+    else render();
+  } else {
+    errors++;
+    updateStats();
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(!running && (e.key==='Enter')){ start(); return; }
+  if(e.metaKey||e.ctrlKey||e.altKey||e.key.length!==1)return;
+  if(running){ e.preventDefault(); handleChar(e.key); }
+});
+$('hidden').addEventListener('input',e=>{
+  const v=e.target.value;
+  for(const ch of v) handleChar(ch);
+  e.target.value='';
+});
+$('board').addEventListener('click',()=>{ if(running)$('hidden').focus({preventScroll:true}); });
+$('start').onclick=start;
+$('reset').onclick=()=>pick();
+drawHistory();
+pick();
+</script>
+</body>
+</html>
