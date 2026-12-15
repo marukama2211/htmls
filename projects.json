@@ -12,6 +12,26 @@
     "relativePath": "projects/2026-12-15_kpop-live-3d-tour/index.html"
   },
   {
+    "id": "2026-12-15_browser-timer",
+    "slug": "browser-timer",
+    "date": "2026-12-15",
+    "title": "Browser Timer — シンプルで美しいタイマー",
+    "description": "ポモドーロ・カウントダウン・ストップウォッチに対応した、単一HTMLで動く美しいブラウザタイマー。",
+    "tags": [
+      "timer",
+      "pomodoro",
+      "countdown",
+      "stopwatch",
+      "browser",
+      "ポモドーロ",
+      "タイマー"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-15_browser-timer/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_browser-timer",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-15_browser-timer/README.md",
+    "relativePath": "projects/2026-12-15_browser-timer/index.html"
+  },
+  {
     "id": "2026-12-14_react-tetris",
     "slug": "react-tetris",
     "date": "2026-12-14",
