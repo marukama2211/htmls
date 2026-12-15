@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser Timer — シンプルで美しいタイマー</title>
+  <meta name="description" content="ポモドーロ・カウントダウン・ストップウォッチに対応した、単一HTMLで動く美しいブラウザタイマー。" />
+  <meta name="keywords" content="timer, pomodoro, countdown, stopwatch, browser, ポモドーロ, タイマー" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #1a1d24;
+      --surface2: #242830;
+      --text: #e8eaed;
+      --muted: #8b919a;
+      --accent: #6ee7b7;
+      --accent-dim: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 16px;
+      --font: "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(110, 231, 183, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(52, 211, 153, 0.06), transparent);
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .mode-tabs button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tabs button:hover { color: var(--text); }
+    .mode-tabs button.active {
+      background: var(--surface2);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .timer-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 40px 28px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timer-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.7;
+    }
+
+    .display {
+      font-family: var(--mono);
+      font-size: clamp(3.2rem, 14vw, 4.6rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin: 12px 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display.running { color: var(--accent); }
+    .display.paused { color: var(--warn); }
+    .display.done { color: var(--danger); animation: pulse 1s ease infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 1.2em;
+      letter-spacing: 0.04em;
+    }
+
+    .progress-ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 8px;
+    }
+
+    .progress-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .progress-ring-wrap .track {
+      fill: none;
+      stroke: var(--surface2);
+      stroke-width: 6;
+    }
+
+    .progress-ring-wrap .bar {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear;
+    }
+
+    .progress-ring-wrap .center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      font: inherit;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.2s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0f0c;
+      min-width: 120px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dim); }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .btn-ghost:hover:not(:disabled) { background: #2e333c; }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .presets button {
+      border: 1px solid var(--surface2);
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.75rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .presets button:hover,
+    .presets button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .custom-input {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .custom-input input {
+      width: 72px;
+      background: var(--surface2);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text);
+      font: inherit;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 8px;
+      outline: none;
+    }
+    .custom-input input:focus { border-color: var(--accent); }
+
+    .custom-input span { color: var(--muted); font-size: 0.85rem; }
+
+    .hint {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      opacity: 0.7;
+      line-height: 1.5;
+    }
+
+    .session-count {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .session-count strong { color: var(--accent); }
+
+    @media (max-width: 400px) {
+      .timer-card { padding: 32px 16px 24px; }
+      .progress-ring-wrap { width: 180px; height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="app">
+    <header>
+      <h1>Browser Timer</h1>
+    </header>
+
+    <div class="mode-tabs" role="tablist">
+      <button type="button" data-mode="pomodoro" class="active" role="tab">ポモドーロ</button>
+      <button type="button" data-mode="countdown" role="tab">カウントダウン</button>
+      <button type="button" data-mode="stopwatch" role="tab">ストップウォッチ</button>
+    </div>
+
+    <div class="timer-card">
+      <div class="progress-ring-wrap" id="ringWrap">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="46"></circle>
+          <circle class="bar" id="progressBar" cx="50" cy="50" r="46"
+            stroke-dasharray="289.026" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="center">
+          <div class="display" id="display">25:00</div>
+          <div class="status" id="status">準備完了</div>
+        </div>
+      </div>
+
+      <div class="presets" id="presets">
+        <button type="button" data-min="25" class="active">25分</button>
+        <button type="button" data-min="15">15分</button>
+        <button type="button" data-min="10">10分</button>
+        <button type="button" data-min="5">5分</button>
+      </div>
+
+      <div class="custom-input" id="customInput" style="display:none; margin-top:16px;">
+        <input type="number" id="customMin" min="0" max="999" value="5" aria-label="分" />
+        <span>分</span>
+        <input type="number" id="customSec" min="0" max="59" value="0" aria-label="秒" />
+        <span>秒</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn btn-primary" id="btnStart">開始</button>
+      <button type="button" class="btn btn-ghost" id="btnReset">リセット</button>
+    </div>
+
+    <p class="session-count" id="sessionCount">今日のポモドーロ: <strong>0</strong></p>
+    <p class="hint">Space … 開始/一時停止　R … リセット</p>
+  </div>
+
+  <script>
+    (() => {
+      const CIRC = 2 * Math.PI * 46;
+
+      const $ = (sel) => document.querySelector(sel);
+      const display = $("#display");
+      const status = $("#status");
+      const progressBar = $("#progressBar");
+      const btnStart = $("#btnStart");
+      const btnReset = $("#btnReset");
+      const presets = $("#presets");
+      const customInput = $("#customInput");
+      const sessionCountEl = $("#sessionCount");
+
+      let mode = "pomodoro";
+      let phase = "focus";
+      let totalMs = 25 * 60 * 1000;
+      let remainingMs = totalMs;
+      let elapsedMs = 0;
+      let running = false;
+      let paused = false;
+      let rafId = null;
+      let lastTs = 0;
+      let pomodoroCount = 0;
+
+      const STORAGE_KEY = "browser-timer-v1";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (typeof data.pomodoroCount === "number") pomodoroCount = data.pomodoroCount;
+          const today = new Date().toDateString();
+          if (data.date !== today) pomodoroCount = 0;
+        } catch {}
+        updateSessionCount();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            pomodoroCount,
+            date: new Date().toDateString()
+          }));
+        } catch {}
+      }
+
+      function updateSessionCount() {
+        sessionCountEl.innerHTML = `今日のポモドーロ: <strong>${pomodoroCount}</strong>`;
+      }
+
+      function format(ms) {
+        const s = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      }
+
+      function setProgress(ratio) {
+        const offset = CIRC * (1 - Math.min(1, Math.max(0, ratio)));
+        progressBar.style.strokeDashoffset = offset;
+      }
+
+      function updateUI() {
+        if (mode === "stopwatch") {
+          display.textContent = format(elapsedMs);
+          setProgress(0);
+        } else {
+          display.textContent = format(remainingMs);
+          setProgress(totalMs > 0 ? remainingMs / totalMs : 0);
+        }
+
+        display.classList.remove("running", "paused", "done");
+        if (running && !paused) display.classList.add("running");
+        else if (paused) display.classList.add("paused");
+        else if (mode !== "stopwatch" && remainingMs <= 0) display.classList.add("done");
+
+        if (mode === "pomodoro") {
+          const labels = { focus: "集中", short: "短い休憩", long: "長い休憩" };
+          status.textContent = running
+            ? (paused ? "一時停止中" : labels[phase] + "中")
+            : (remainingMs <= 0 ? "完了" : labels[phase] + " — 準備完了");
+        } else if (mode === "countdown") {
+          status.textContent = running
+            ? (paused ? "一時停止中" : "カウント中")
+            : (remainingMs <= 0 ? "完了" : "準備完了");
+        } else {
+          status.textContent = running
+            ? (paused ? "一時停止中" : "計測中")
+            : "準備完了";
+        }
+
+        btnStart.textContent = running
+          ? (paused ? "再開" : "一時停止")
+          : (mode !== "stopwatch" && remainingMs <= 0 ? "再スタート" : "開始");
+      }
+
+      function playBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = 880;
+          osc.type = "sine";
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.6);
+          setTimeout(() => ctx.close(), 800);
+        } catch {}
+      }
+
+      function tick(ts) {
+        if (!running || paused) return;
+        if (!lastTs) lastTs = ts;
+        const delta = ts - lastTs;
+        lastTs = ts;
+
+        if (mode === "stopwatch") {
+          elapsedMs += delta;
+        } else {
+          remainingMs -= delta;
+          if (remainingMs <= 0) {
+            remainingMs = 0;
+            running = false;
+            paused = false;
+            playBeep();
+            if (mode === "pomodoro" && phase === "focus") {
+              pomodoroCount += 1;
+              saveState();
+              updateSessionCount();
+            }
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification("Timer", { body: "時間になりました" });
+            }
+            updateUI();
+            return;
+          }
+        }
+        updateUI();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (mode !== "stopwatch" && remainingMs <= 0) {
+          if (mode === "pomodoro") setPomodoroPhase(phase);
+          else applyCustomTime();
+        }
+        running = true;
+        paused = false;
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+        updateUI();
+      }
+
+      function pause() {
+        paused = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        updateUI();
+      }
+
+      function resume() {
+        paused = false;
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+        updateUI();
+      }
+
+      function toggle() {
+        if (!running) start();
+        else if (paused) resume();
+        else pause();
+      }
+
+      function reset() {
+        running = false;
+        paused = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        lastTs = 0;
+        if (mode === "stopwatch") {
+          elapsedMs = 0;
+        } else if (mode === "pomodoro") {
+          setPomodoroPhase(phase);
+        } else {
+          applyCustomTime();
+        }
+        updateUI();
+      }
+
+      function setPomodoroPhase(p) {
+        phase = p;
+        const mins = p === "focus" ? 25 : p === "short" ? 5 : 15;
+        totalMs = mins * 60 * 1000;
+        remainingMs = totalMs;
+        presets.querySelectorAll("button").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.min) === mins);
+        });
+      }
+
+      function applyCustomTime() {
+        const m = Math.max(0, parseInt($("#customMin").value, 10) || 0);
+        const s = Math.max(0, Math.min(59, parseInt($("#customSec").value, 10) || 0));
+        totalMs = (m * 60 + s) * 1000;
+        remainingMs = totalMs;
+      }
+
+      function setMode(m) {
+        if (running) {
+          running = false;
+          paused = false;
+          if (rafId) cancelAnimationFrame(rafId);
+        }
+        mode = m;
+        document.querySelectorAll(".mode-tabs button").forEach(b => {
+          b.classList.toggle("active", b.dataset.mode === m);
+        });
+
+        if (m === "pomodoro") {
+          presets.style.display = "flex";
+          customInput.style.display = "none";
+          setPomodoroPhase("focus");
+        } else if (m === "countdown") {
+          presets.style.display = "none";
+          customInput.style.display = "flex";
+          applyCustomTime();
+        } else {
+          presets.style.display = "none";
+          customInput.style.display = "none";
+          elapsedMs = 0;
+          remainingMs = 0;
+          totalMs = 0;
+        }
+        updateUI();
+      }
+
+      document.querySelectorAll(".mode-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+
+      presets.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (running) return;
+          const min = Number(btn.dataset.min);
+          if (min === 25) setPomodoroPhase("focus");
+          else if (min === 5) setPomodoroPhase("short");
+          else if (min === 15) setPomodoroPhase("long");
+          else {
+            phase = "focus";
+            totalMs = min * 60 * 1000;
+            remainingMs = totalMs;
+          }
+          presets.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          updateUI();
+        });
+      });
+
+      $("#customMin").addEventListener("change", () => { if (!running) { applyCustomTime(); updateUI(); } });
+      $("#customSec").addEventListener("change", () => { if (!running) { applyCustomTime(); updateUI(); } });
+
+      btnStart.addEventListener("click", toggle);
+      btnReset.addEventListener("click", reset);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches("input")) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          toggle();
+        } else if (e.key === "r" || e.key === "R") {
+          reset();
+        }
+      });
+
+      if ("Notification" in window && Notification.permission === "default") {
+        btnStart.addEventListener("click", () => {
+          if (Notification.permission === "default") Notification.requestPermission();
+        }, { once: true });
+      }
+
+      progressBar.style.strokeDasharray = String(CIRC);
+      loadState();
+      setMode("pomodoro");
+    })();
+  </script>
+</body>
+</html>
