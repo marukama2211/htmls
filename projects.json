@@ -16,11 +16,11 @@
     "slug": "chronograph-calendar",
     "date": "2026-12-16",
     "title": "CHRONOGRAPH & CALENDAR — Optical Timepiece",
-    "description": "Webアプリケーション",
+    "description": "A single-file Preact + HTM optical timepiece and visual calendar with automatic time-of-day geometric SVG backdrops (`DAWN`, `NOON`, `DUSK`, `NIGHT`) and 12 uni",
     "tags": [],
     "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-16_chronograph-calendar/",
     "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-16_chronograph-calendar",
-    "readmeUrl": null,
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-16_chronograph-calendar/README.md",
     "relativePath": "projects/2026-12-16_chronograph-calendar/index.html"
   },
   {
