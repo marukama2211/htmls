@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CHRONOGRAPH &amp; CALENDAR — Optical Timepiece</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Gallery Light (Default) */
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2F0EB;
+      --bg-backdrop: rgba(250, 249, 246, 0.72);
+      --text-primary: #111111;
+      --text-secondary: #5C5C5A;
+      --text-muted: #8A8A86;
+      --border-hairline: #E2E0D8;
+      --border-strong: #111111;
+      --accent: #C8102E;
+      --accent-soft: rgba(200, 16, 46, 0.08);
+      --scrim-clock: rgba(250, 249, 246, 0.62);
+
+      --ease-precision: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-morph: 500ms;
+      --transition-theme: background-color 500ms var(--ease-precision), color 500ms var(--ease-precision), border-color 500ms var(--ease-precision);
+    }
+
+    [data-theme="dark"] {
+      /* Optical Dark */
+      --bg-canvas: #0B0B0C;
+      --bg-surface: #121214;
+      --bg-subtle: #1A1A1D;
+      --bg-backdrop: rgba(11, 11, 12, 0.76);
+      --text-primary: #F4F4F2;
+      --text-secondary: #9E9E99;
+      --text-muted: #686864;
+      --border-hairline: rgba(255, 255, 255, 0.11);
+      --border-strong: #F4F4F2;
+      --accent: #D96B27;
+      --accent-soft: rgba(217, 107, 39, 0.14);
+      --scrim-clock: rgba(11, 11, 12, 0.58);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      transition: var(--transition-theme);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -48px;
+      left: 12px;
+      z-index: 100;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      transition: background-color 180ms var(--ease-precision), border-color 180ms var(--ease-precision), color 180ms var(--ease-precision);
+    }
+    button:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-subtle);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* App Shell: Fixed 100dvh Native Layout */
+    .app-shell {
+      position: relative;
+      display: grid;
+      grid-template-rows: 44px 1fr;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      transition: var(--transition-theme);
+    }
+
+    /* Fixed Top Bar */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: stretch;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      transition: var(--transition-theme);
+      min-width: 0;
+      z-index: 40;
+    }
+
+    .brand-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 clamp(10px, 2.5vw, 24px);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-mark {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-left: 1px solid var(--border-hairline);
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      width: 76px;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background-color: var(--bg-subtle);
+      color: var(--accent);
+    }
+
+    /* Main Workspace: Rigid Grid so Calendar NEVER moves */
+    .workspace {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(300px, 39%) 1fr;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Stage: Chronograph + Time-of-Day SVG Backdrop + Demo Switcher */
+    .chrono-stage {
+      position: relative;
+      display: grid;
+      grid-template-rows: 34px 1fr auto;
+      border-right: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      transition: var(--transition-theme);
+    }
+
+    .chrono-meta-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 34px;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: var(--transition-theme);
+    }
+
+    .clock-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      padding: clamp(12px, 2.5vh, 28px) clamp(16px, 3vw, 32px);
+    }
+
+    /* Procedural Time-of-Day SVG Background Layer */
+    .tod-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 500ms var(--ease-precision);
+    }
+
+    /* Subtle readability veil over background SVG */
+    .clock-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, var(--scrim-clock) 0%, transparent 78%);
+    }
+
+    /* Backdrop Blur Overlay (keeps calendar fixed underneath) */
+    .focus-backdrop {
+      position: fixed;
+      inset: 44px 0 0 0;
+      z-index: 20;
+      background-color: var(--bg-backdrop);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-morph) var(--ease-precision), background-color 500ms var(--ease-precision);
+    }
+
+    .focus-backdrop.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Interactive Clock Container (Glides via FLIP to center when focused) */
+    .clock-trigger {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      z-index: 30;
+    }
+    .clock-trigger:hover {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .clock-trigger.is-focused {
+      position: fixed;
+      inset: 44px 0 0 0;
+      margin: auto;
+      width: 100%;
+      height: calc(100dvh - 44px);
+      padding: clamp(20px, 4vw, 48px);
+      z-index: 30;
+    }
+
+    .dial-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2vh, 22px);
+      will-change: transform;
+    }
+
+    .clock-trigger.is-focused .dial-container {
+      flex-direction: row;
+      gap: clamp(28px, 6vw, 72px);
+    }
+
+    /* Larger frameless analog dial */
+    .dial-svg {
+      width: clamp(185px, 23vw, 275px);
+      height: clamp(185px, 23vw, 275px);
+      max-height: 40dvh;
+      max-width: 40dvh;
+      display: block;
+      flex-shrink: 0;
+      transition:
+        width var(--dur-morph) var(--ease-precision),
+        height var(--dur-morph) var(--ease-precision),
+        max-height var(--dur-morph) var(--ease-precision),
+        max-width var(--dur-morph) var(--ease-precision);
+    }
+
+    .clock-trigger.is-focused .dial-svg {
+      width: clamp(250px, 44dvh, 400px);
+      height: clamp(250px, 44dvh, 400px);
+      max-height: 58dvh;
+      max-width: 58dvh;
+    }
+
+    .digital-readout {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .clock-trigger.is-focused .digital-readout {
+      text-align: left;
+    }
+
+    .time-digits {
+      font-family: var(--font-mono);
+      font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: font-size var(--dur-morph) var(--ease-precision);
+    }
+
+    .clock-trigger.is-focused .time-digits {
+      font-size: clamp(2.85rem, 6.5vw, 5.25rem);
+    }
+
+    .time-seconds {
+      color: var(--accent);
+    }
+
+    .date-caption {
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: clamp(0.875rem, 1.4vw, 1.05rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: font-size var(--dur-morph) var(--ease-precision), margin-top var(--dur-morph) var(--ease-precision);
+    }
+
+    .clock-trigger.is-focused .date-caption {
+      margin-top: 14px;
+      font-size: clamp(1.05rem, 2vw, 1.45rem);
+    }
+
+    /* Procedural SVG Horizon Strip */
+    .horizon-panel {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      padding: 8px clamp(12px, 2.5vw, 24px) 10px;
+      transition: var(--transition-theme);
+    }
+
+    .horizon-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .horizon-svg {
+      width: 100%;
+      height: clamp(40px, 7.5dvh, 68px);
+      display: block;
+    }
+
+    /* Right Stage: Visual Calendar (Fixed in place) */
+    .calendar-stage {
+      position: relative;
+      display: grid;
+      grid-template-rows: 72px 28px 1fr auto;
+      background-color: var(--bg-surface);
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      transition: var(--transition-theme);
+    }
+
+    .cal-header {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      height: 72px;
+      padding: 0 clamp(12px, 2.5vw, 28px);
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cal-title-block {
+      display: grid;
+      grid-template-rows: 16px 34px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .cal-year {
+      font-family: var(--font-mono);
+      font-size: clamp(0.6875rem, 1.2vw, 0.75rem);
+      color: var(--text-secondary);
+      letter-spacing: 0.12em;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+
+    .cal-month {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(1.3rem, 2.8vw, 1.95rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 34px;
+      height: 34px;
+      white-space: nowrap;
+    }
+
+    .cal-nav {
+      display: grid;
+      grid-template-columns: 34px 62px 34px;
+      gap: 4px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .cal-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+    }
+
+    .weekday-row {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      height: 28px;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+      transition: var(--transition-theme);
+    }
+
+    .weekday-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      border-right: 1px solid var(--border-hairline);
+    }
+    .weekday-cell:last-child {
+      border-right: 0;
+    }
+    .weekday-cell.is-sun {
+      color: var(--accent);
+    }
+
+    /* Calendar Grid Wrapper containing Seasonal SVG Background */
+    .days-grid-wrap {
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .season-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .days-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .day-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: clamp(4px, 1vh, 10px) clamp(5px, 1vw, 12px);
+      border: 0;
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: transparent;
+      text-align: left;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .day-cell:nth-child(7n) {
+      border-right: 0;
+    }
+
+    .day-cell:nth-child(n+36) {
+      border-bottom: 0;
+    }
+
+    .day-cell:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-hairline);
+    }
+
+    .day-cell.is-outside {
+      color: var(--text-muted);
+      opacity: 0.52;
+    }
+
+    .day-cell.is-selected {
+      background-color: var(--bg-subtle);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .day-cell.is-today {
+      background-color: var(--accent-soft);
+    }
+
+    .day-cell.is-today::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: var(--accent);
+    }
+
+    .day-num {
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1.5vw, 1rem);
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .day-cell.is-sun:not(.is-outside) .day-num {
+      color: var(--accent);
+    }
+
+    .day-meta {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-family: var(--font-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .today-tag {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Fixed Telemetry Footer */
+    .telemetry-bar {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+      transition: var(--transition-theme);
+      min-width: 0;
+    }
+
+    .telemetry-item {
+      padding: 8px clamp(8px, 1.5vw, 16px);
+      border-right: 1px solid var(--border-hairline);
+      min-width: 0;
+    }
+    .telemetry-item:last-child {
+      border-right: 0;
+    }
+
+    .telemetry-label {
+      font-family: var(--font-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telemetry-value {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.6875rem, 1.2vw, 0.8125rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Narrow / Mobile & Galaxy Z Fold 3 Cover Display (320px-767px) */
+    @media (max-width: 767px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 132px 1fr;
+      }
+
+      .chrono-stage {
+        grid-template-rows: 1fr;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .chrono-meta-bar,
+      .horizon-panel {
+        display: none;
+      }
+
+      .clock-slot {
+        padding: 8px 14px;
+        justify-content: stretch;
+      }
+
+      .clock-trigger {
+        width: 100%;
+      }
+
+      .dial-container {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .clock-trigger.is-focused .dial-container {
+        flex-direction: column;
+        justify-content: center;
+        gap: 24px;
+      }
+
+      .dial-svg {
+        width: 82px;
+        height: 82px;
+        max-height: none;
+        max-width: none;
+      }
+
+      .clock-trigger.is-focused .dial-svg {
+        width: min(74vw, 280px);
+        height: min(74vw, 280px);
+        max-height: none;
+        max-width: none;
+      }
+
+      .digital-readout {
+        text-align: right;
+      }
+
+      .clock-trigger.is-focused .digital-readout {
+        text-align: center;
+      }
+
+      .time-digits {
+        font-size: clamp(1.35rem, 6.5vw, 1.85rem);
+      }
+
+      .clock-trigger.is-focused .time-digits {
+        font-size: clamp(2.25rem, 11vw, 3.25rem);
+      }
+
+      .date-caption {
+        margin-top: 2px;
+        font-size: 0.75rem;
+      }
+
+      .clock-trigger.is-focused .date-caption {
+        margin-top: 10px;
+        font-size: 0.95rem;
+      }
+
+      .calendar-stage {
+        grid-template-rows: 56px 24px 1fr auto;
+      }
+
+      .cal-header {
+        height: 56px;
+        padding: 0 10px;
+        gap: 8px;
+      }
+
+      .cal-title-block {
+        grid-template-rows: 14px 26px;
+      }
+
+      .cal-year {
+        font-size: 0.65rem;
+        line-height: 14px;
+      }
+
+      .cal-month {
+        font-size: clamp(1.1rem, 5.2vw, 1.35rem);
+        line-height: 26px;
+        height: 26px;
+      }
+
+      .cal-nav {
+        grid-template-columns: 28px 52px 28px;
+        gap: 4px;
+        height: 28px;
+      }
+
+      .weekday-row {
+        height: 24px;
+      }
+
+      .day-cell {
+        padding: 4px 5px;
+      }
+
+      .day-meta {
+        display: none;
+      }
+
+      .telemetry-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .telemetry-item:nth-child(2) {
+        border-right: 0;
+      }
+      .telemetry-item:nth-child(1),
+      .telemetry-item:nth-child(2) {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+    }
+
+    /* Ultra-narrow Z Fold 3 Cover (<= 360px) */
+    @media (max-width: 360px) {
+      .brand-title {
+        letter-spacing: 0.06em;
+        font-size: 0.625rem;
+      }
+
+      .mode-btn {
+        width: 58px;
+        font-size: 0.625rem;
+      }
+
+      .dial-svg {
+        width: 70px;
+        height: 70px;
+      }
+
+      .cal-month {
+        font-size: 1.125rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to calendar</a>
+  <div id="app"></div>
+
+  <script type="application/json" id="config">
+    {
+      "appTitle": "CHRONOGRAPH // CAL",
+      "weekdays": ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+      "monthsEn": [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ],
+      "moonPhaseNames": [
+        "New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous",
+        "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"
+      ]
+    }
+  </script>
+
+  <script type="application/json" id="seed-data">
+    {
+      "defaultTheme": "light"
+    }
+  </script>
+
+  <script type="text/plain" id="mod-math">
+    // Computes deterministic astronomical, seasonal, and procedural geometry metrics.
+    const MathKit = {
+      // Returns ISO-8601 week number (1-53) for a given local date.
+      getISOWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      },
+      // Returns 1-based day of year and total days in that year.
+      getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60000);
+        const doy = Math.floor(diff / 86400000);
+        const isLeap = new Date(date.getFullYear(), 1, 29).getMonth() === 1;
+        return { doy, total: isLeap ? 366 : 365 };
+      },
+      // Approximates lunar cycle age (0..1) and illumination percentage.
+      getLunarMetrics(date) {
+        const synodic = 29.53058867;
+        const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+        const target = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+        const days = (target - ref) / 86400000;
+        const cycle = ((days % synodic) + synodic) % synodic;
+        const phase = cycle / synodic;
+        const illumination = Math.round((1 - Math.cos(phase * Math.PI * 2)) * 50);
+        const idx = Math.floor(((phase + 0.0625) % 1) * 8);
+        return { phase, illumination, idx, ageDays: cycle.toFixed(1) };
+      },
+      // Maps month index (0-11) to northern-hemisphere meteorological season.
+      getSeason(monthIdx) {
+        if (monthIdx >= 2 && monthIdx <= 4) return "SPRING";
+        if (monthIdx >= 5 && monthIdx <= 7) return "SUMMER";
+        if (monthIdx >= 8 && monthIdx <= 10) return "AUTUMN";
+        return "WINTER";
+      },
+      // Maps local hour (0-23) to time-of-day preset.
+      resolveTod(mode, hour) {
+        if (mode !== "AUTO") return mode;
+        if (hour >= 5 && hour < 9) return "DAWN";
+        if (hour >= 9 && hour < 17) return "NOON";
+        if (hour >= 17 && hour < 20) return "DUSK";
+        return "NIGHT";
+      },
+      // Generates smooth multi-octave SVG ridge path strings.
+      buildRidgePath(width, height, baseY, amp, seedOffset) {
+        const steps = 48;
+        let d = `M 0 ${height} L 0 ${baseY.toFixed(1)}`;
+        for (let i = 0; i <= steps; i++) {
+          const x = (i / steps) * width;
+          const t = (i / steps) * Math.PI * 2;
+          const y = baseY
+            - Math.sin(t * 1.4 + seedOffset) * amp * 0.55
+            - Math.cos(t * 3.1 + seedOffset * 1.7) * amp * 0.28
+            - Math.sin(t * 6.3 + seedOffset * 0.6) * amp * 0.12;
+          d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        d += ` L ${width} ${height} Z`;
+        return d;
+      }
+    };
+    return MathKit;
+  </script>
+
+  <script type="text/plain" id="mod-tod-bg">
+    // Renders a subtle, low-contrast numerical geometric SVG background for the active time of day.
+    function TodBackgroundSVG({ tod, MathKit, html }) {
+      const palettes = {
+        DAWN: {
+          glow: "#EAB308",
+          glow2: "#FDE047",
+          skyTop: "#FEF08A",
+          skyMid: "#FACC15",
+          ridge1: "#A1883C",
+          ridge2: "#715E29",
+          sunX: 88,
+          sunY: 256,
+          sunR: 54
+        },
+        NOON: {
+          glow: "#0EA5E9",
+          glow2: "#F59E0B",
+          skyTop: "#38BDF8",
+          skyMid: "#34D399",
+          ridge1: "#0D9488",
+          ridge2: "#2563EB",
+          sunX: 200,
+          sunY: 66,
+          sunR: 40
+        },
+        DUSK: {
+          glow: "#C84B31",
+          glow2: "#FB7185",
+          skyTop: "#D98A6C",
+          skyMid: "#E07A5F",
+          ridge1: "#6B4C4B",
+          ridge2: "#3B2B2E",
+          sunX: 315,
+          sunY: 270,
+          sunR: 56
+        },
+        NIGHT: {
+          glow: "#3B5998",
+          glow2: "#818CF8",
+          skyTop: "#1F2A44",
+          skyMid: "#312E81",
+          ridge1: "#4F5D75",
+          ridge2: "#2B3445",
+          sunX: 300,
+          sunY: 85,
+          sunR: 26
+        }
+      };
+      const p = palettes[tod] || palettes.NOON;
+
+      const ridgeA = MathKit.buildRidgePath(400, 400, 308, 36, tod === "DAWN" ? 0.5 : tod === "DUSK" ? 2.4 : 1.3);
+      const ridgeB = MathKit.buildRidgePath(400, 400, 344, 24, tod === "NIGHT" ? 3.8 : 2.9);
+
+      // Deterministic stars for NIGHT
+      const stars = [];
+      if (tod === "NIGHT") {
+        for (let i = 1; i <= 28; i++) {
+          const sx = ((i * 137.508) % 380) + 10;
+          const sy = ((i * 73.17) % 230) + 14;
+          const sr = (i % 3 === 0) ? 1.4 : 0.85;
+          stars.push(html`<circle key=${i} cx=${sx.toFixed(1)} cy=${sy.toFixed(1)} r=${sr} fill="var(--text-secondary)" fill-opacity="0.34" />`);
+        }
+      }
+
+      // Golden dawn sunbeams
+      const dawnRays = [];
+      if (tod === "DAWN") {
+        for (let i = 0; i < 9; i++) {
+          const ang = (-75 + i * 18) * (Math.PI / 180);
+          const x2 = p.sunX + Math.cos(ang) * 260;
+          const y2 = p.sunY + Math.sin(ang) * 260;
+          dawnRays.push(html`
+            <line
+              key=${`ray-${i}`}
+              x1=${p.sunX}
+              y1=${p.sunY}
+              x2=${x2.toFixed(1)}
+              y2=${y2.toFixed(1)}
+              stroke="#EAB308"
+              stroke-opacity="0.18"
+              stroke-width="1.1"
+              stroke-dasharray=${i % 2 === 0 ? "none" : "4 6"}
+            />
+          `);
+        }
+      }
+
+      // Colorful prismatic noon geometry (multi-hue arcs + geometric prism facets)
+      const noonAccents = [];
+      if (tod === "NOON") {
+        const prismColors = ["#0EA5E9", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6"];
+        prismColors.forEach((col, idx) => {
+          noonAccents.push(html`
+            <circle
+              key=${`prism-ring-${idx}`}
+              cx=${p.sunX}
+              cy=${p.sunY}
+              r=${p.sunR + 22 + idx * 34}
+              fill="none"
+              stroke=${col}
+              stroke-opacity=${(0.24 - idx * 0.025).toFixed(3)}
+              stroke-width="1.2"
+              stroke-dasharray=${idx % 2 === 1 ? "6 4" : "none"}
+            />
+          `);
+        });
+        // Geometric sunlit prism polygons in corners
+        noonAccents.push(html`
+          <polygon key="facet-1" points="0,0 165,0 62,148 0,92" fill="#38BDF8" fill-opacity="0.14" />
+          <polygon key="facet-2" points="400,0 245,0 338,142 400,84" fill="#FACC15" fill-opacity="0.15" />
+          <polygon key="facet-3" points="0,330 140,248 215,340 0,400" fill="#10B981" fill-opacity="0.12" />
+          <polygon key="facet-4" points="400,315 265,244 195,342 400,400" fill="#EC4899" fill-opacity="0.10" />
+        `);
+      }
+
+      // Geometric solar/lunar orbital arcs.
+      const orbitalArcs = [1, 2, 3].map((ring) => html`
+        <circle
+          key=${ring}
+          cx=${p.sunX}
+          cy=${p.sunY}
+          r=${p.sunR + ring * 26}
+          fill="none"
+          stroke=${p.glow}
+          stroke-opacity=${(tod === "DAWN" ? 0.22 - ring * 0.04 : 0.16 - ring * 0.035).toFixed(3)}
+          stroke-width="0.8"
+          stroke-dasharray=${ring === 2 ? "3 5" : "none"}
+        />
+      `);
+
+      return html`
+        <svg class="tod-svg-bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="tod-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color=${p.skyTop} stop-opacity=${tod === "NOON" ? "0.24" : tod === "DAWN" ? "0.22" : "0.14"} />
+              <stop offset="55%" stop-color=${p.skyMid} stop-opacity=${tod === "NOON" ? "0.14" : tod === "DAWN" ? "0.14" : "0.06"} />
+              <stop offset="100%" stop-color=${p.glow} stop-opacity="0.02" />
+            </linearGradient>
+            <radialGradient id="tod-orb" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color=${p.glow2} stop-opacity=${tod === "DAWN" ? "0.34" : tod === "NOON" ? "0.28" : "0.22"} />
+              <stop offset="60%" stop-color=${p.glow} stop-opacity=${tod === "DAWN" ? "0.16" : "0.08"} />
+              <stop offset="100%" stop-color=${p.glow} stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <g data-layer="atmosphere">
+            <rect x="0" y="0" width="400" height="400" fill="url(#tod-grad)" />
+            <circle cx=${p.sunX} cy=${p.sunY} r=${p.sunR * 2.5} fill="url(#tod-orb)" />
+            ${dawnRays}
+            ${noonAccents}
+            ${orbitalArcs}
+            <circle cx=${p.sunX} cy=${p.sunY} r=${p.sunR * 0.48} fill=${p.glow2} fill-opacity=${tod === "DAWN" || tod === "NOON" ? "0.28" : "0.16"} />
+          </g>
+
+          <g data-layer="celestial-points">
+            ${stars}
+          </g>
+
+          <g data-layer="terrain">
+            <path d=${ridgeA} fill=${p.ridge1} fill-opacity=${tod === "NOON" ? "0.18" : "0.15"} />
+            <path d=${ridgeB} fill=${p.ridge2} fill-opacity=${tod === "NOON" ? "0.22" : "0.18"} />
+          </g>
+        </svg>
+      `;
+    }
+    return TodBackgroundSVG;
+  </script>
+
+  <script type="text/plain" id="mod-season-bg">
+    // Renders a unique, low-contrast numerical geometric SVG watermark for each of the 12 months.
+    function SeasonBackgroundSVG({ monthIdx, MathKit, html }) {
+      const m = ((monthIdx % 12) + 12) % 12;
+      const elements = [];
+
+      if (m === 0) {
+        // JAN: Hatsu-hinode (rising geometric sun + pine needle fans)
+        for (let r = 1; r <= 5; r++) {
+          elements.push(html`<circle key=${`sun-${r}`} cx="300" cy="360" r=${r * 46} fill="none" stroke="#C8102E" stroke-width="0.9" stroke-opacity=${(0.16 - r * 0.022).toFixed(3)} />`);
+        }
+        elements.push(html`<circle key="sun-core" cx="300" cy="360" r="34" fill="#C8102E" fill-opacity="0.11" />`);
+        for (let i = 0; i < 7; i++) {
+          const ang = (-150 + i * 20) * (Math.PI / 180);
+          elements.push(html`<line key=${`ray-${i}`} x1="300" y1="360" x2=${(300 + Math.cos(ang) * 280).toFixed(1)} y2=${(360 + Math.sin(ang) * 280).toFixed(1)} stroke="#2E6F40" stroke-width="0.8" stroke-opacity="0.13" stroke-dasharray="4 5" />`);
+        }
+      } else if (m === 1) {
+        // FEB: Ume (5-petal round plum blossoms) + frost diamond lattice
+        for (let x = 60; x <= 540; x += 120) {
+          elements.push(html`<line key=${`g-${x}`} x1=${x} y1="0" x2=${x + 80} y2="400" stroke="#6B8CAE" stroke-width="0.6" stroke-opacity="0.10" />`);
+        }
+        for (let i = 1; i <= 10; i++) {
+          const cx = ((i * 167.3) % 520) + 40;
+          const cy = ((i * 93.7) % 320) + 40;
+          const s = 0.75 + (i % 3) * 0.22;
+          const petals = [0, 72, 144, 216, 288].map((deg) => html`<circle key=${deg} cx="0" cy="-8" r="5" fill="#B8336A" transform=${`rotate(${deg})`} />`);
+          elements.push(html`<g key=${i} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${s})`} opacity="0.15">${petals}<circle cx="0" cy="0" r="2.2" fill="#D97706" /></g>`);
+        }
+      } else if (m === 2) {
+        // MAR: Sakura (notched 5-petal blossoms) + vernal breeze
+        for (let i = 1; i <= 14; i++) {
+          const cx = ((i * 151.3) % 540) + 30;
+          const cy = ((i * 89.7) % 350) + 25;
+          const rot = (i * 47) % 360;
+          const s = 0.68 + (i % 3) * 0.25;
+          const petals = [0, 72, 144, 216, 288].map((deg) => html`<path key=${deg} d="M 0 -11 L 2 -8 L 4 -10 C 5 -5 4 -2 0 0 C -4 -2 -5 -5 -4 -10 L -2 -8 Z" fill="#D96B8A" transform=${`rotate(${deg})`} />`);
+          elements.push(html`<g key=${i} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${rot}) scale(${s})`} opacity="0.16">${petals}</g>`);
+        }
+        elements.push(html`<path key="breeze" d="M -20 310 Q 180 240 340 280 T 640 210" fill="none" stroke="#7C9885" stroke-width="1" stroke-opacity="0.16" stroke-dasharray="4 6" />`);
+      } else if (m === 3) {
+        // APR: Fresh green shoots & concentric dew ripples
+        for (let i = 1; i <= 9; i++) {
+          const cx = ((i * 179.1) % 520) + 40;
+          const cy = ((i * 113.3) % 300) + 50;
+          elements.push(html`
+            <g key=${i} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`} opacity="0.15">
+              <circle cx="0" cy="0" r="14" fill="none" stroke="#38BDF8" stroke-width="0.8" />
+              <circle cx="0" cy="0" r="26" fill="none" stroke="#38BDF8" stroke-width="0.6" stroke-dasharray="3 4" />
+              <path d="M 0 6 Q 10 -8 2 -16 Q -8 -4 0 6 Z" fill="#3D9970" />
+            </g>
+          `);
+        }
+      } else if (m === 4) {
+        // MAY: Cascading geometric wisteria & crisp wind lines
+        for (let k = 0; k < 5; k++) {
+          const x = 80 + k * 115;
+          const len = 4 + (k % 3);
+          const dots = [];
+          for (let j = 0; j < len; j++) {
+            const r = 7 - j * 0.8;
+            dots.push(html`<polygon key=${j} points=${`0,${-r} ${r},0 0,${r} ${-r},0`} transform=${`translate(0, ${j * 18})`} fill="#7C3AED" fill-opacity=${(0.18 - j * 0.022).toFixed(3)} />`);
+          }
+          elements.push(html`<g key=${`wis-${k}`} transform=${`translate(${x}, 24)`}>${dots}</g>`);
+        }
+        elements.push(html`<path key="wind1" d="M 0 285 Q 200 255 400 290 T 620 265" fill="none" stroke="#0D9488" stroke-width="1" stroke-opacity="0.15" />`);
+        elements.push(html`<path key="wind2" d="M 0 315 Q 190 285 390 320 T 620 295" fill="none" stroke="#0D9488" stroke-width="0.8" stroke-opacity="0.12" />`);
+      } else if (m === 5) {
+        // JUN: Tsuyu rain streaks & geometric 4-petal hydrangea
+        for (let i = 1; i <= 18; i++) {
+          const rx = ((i * 127.7) % 560) + 20;
+          const ry = ((i * 71.3) % 280) + 20;
+          elements.push(html`<line key=${`rain-${i}`} x1=${rx.toFixed(1)} y1=${ry.toFixed(1)} x2=${(rx - 10).toFixed(1)} y2=${(ry + 36).toFixed(1)} stroke="#3B82F6" stroke-width="0.8" stroke-opacity="0.14" />`);
+        }
+        for (let c = 0; c < 4; c++) {
+          const cx = 110 + c * 130;
+          const cy = c % 2 === 0 ? 120 : 270;
+          const florets = [0, 90, 180, 270].map((deg) => html`<polygon key=${deg} points="0,-14 6,-7 0,0 -6,-7" fill="#8B5CF6" transform=${`rotate(${deg})`} />`);
+          elements.push(html`<g key=${`hyd-${c}`} transform=${`translate(${cx}, ${cy})`} opacity="0.15">${florets}</g>`);
+        }
+      } else if (m === 6) {
+        // JUL: Tanabata Milky Way diagonal stars & geometric bamboo nodes
+        for (let i = 1; i <= 26; i++) {
+          const t = i / 27;
+          const sx = t * 560 + 20 + Math.sin(i * 2.1) * 35;
+          const sy = 360 - t * 320 + Math.cos(i * 1.7) * 35;
+          elements.push(html`<circle key=${`star-${i}`} cx=${sx.toFixed(1)} cy=${sy.toFixed(1)} r=${i % 4 === 0 ? 2 : 1.1} fill="#0EA5E9" fill-opacity="0.20" />`);
+        }
+        [70, 530].forEach((bx, bi) => {
+          elements.push(html`
+            <g key=${`bam-${bi}`} opacity="0.13">
+              <line x1=${bx} y1="20" x2=${bx} y2="380" stroke="#10B981" stroke-width="2" />
+              <line x1=${bx - 8} y1="120" x2=${bx + 8} y2="120" stroke="#10B981" stroke-width="1.2" />
+              <line x1=${bx - 8} y1="240" x2=${bx + 8} y2="240" stroke="#10B981" stroke-width="1.2" />
+            </g>
+          `);
+        });
+      } else if (m === 7) {
+        // AUG: Geometric Hanabi (fireworks) & summer wave arcs
+        const bursts = [
+          { x: 150, y: 120, r: 62, c: "#F97316" },
+          { x: 440, y: 95, r: 52, c: "#EAB308" },
+          { x: 310, y: 210, r: 44, c: "#EC4899" }
+        ];
+        bursts.forEach((b, bi) => {
+          const spokes = [];
+          for (let k = 0; k < 12; k++) {
+            const ang = (k * 30) * (Math.PI / 180);
+            spokes.push(html`<line key=${k} x1=${(b.x + Math.cos(ang) * 10).toFixed(1)} y1=${(b.y + Math.sin(ang) * 10).toFixed(1)} x2=${(b.x + Math.cos(ang) * b.r).toFixed(1)} y2=${(b.y + Math.sin(ang) * b.r).toFixed(1)} stroke=${b.c} stroke-width="0.9" stroke-dasharray="3 3" />`);
+          }
+          elements.push(html`<g key=${`hanabi-${bi}`} opacity="0.18"><circle cx=${b.x} cy=${b.y} r=${b.r * 0.65} fill="none" stroke=${b.c} stroke-width="0.8" />${spokes}</g>`);
+        });
+        for (let w = 0; w < 3; w++) {
+          const d = MathKit.buildRidgePath(600, 400, 325 + w * 22, 11, w * 1.1);
+          elements.push(html`<path key=${`wave-${w}`} d=${d} fill="none" stroke="#0284C7" stroke-width="0.9" stroke-opacity="0.14" />`);
+        }
+      } else if (m === 8) {
+        // SEP: Tsukimi (Harvest Moon concentric halo) & susuki curves
+        [44, 72, 102].forEach((r, idx) => {
+          elements.push(html`<circle key=${`moon-${idx}`} cx="465" cy="95" r=${r} fill=${idx === 0 ? "#D97706" : "none"} fill-opacity="0.11" stroke="#D97706" stroke-width="0.9" stroke-opacity=${(0.18 - idx * 0.04).toFixed(3)} />`);
+        });
+        for (let s = 0; s < 5; s++) {
+          const sx = 60 + s * 36;
+          elements.push(html`<path key=${`susuki-${s}`} d=${`M ${sx} 400 Q ${sx + 25} 260 ${sx + 85} 190`} fill="none" stroke="#64748B" stroke-width="1" stroke-opacity="0.14" />`);
+        }
+      } else if (m === 9) {
+        // OCT: 8-petal geometric cosmos blossoms + autumn horizon
+        for (let i = 1; i <= 9; i++) {
+          const cx = ((i * 181.7) % 520) + 40;
+          const cy = ((i * 103.9) % 310) + 45;
+          const petals = [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => html`<ellipse key=${deg} cx="0" cy="-10" rx="2.6" ry="6.5" fill="#DB2777" transform=${`rotate(${deg})`} />`);
+          elements.push(html`<g key=${`cos-${i}`} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${i * 19})`} opacity="0.14">${petals}<circle cx="0" cy="0" r="3" fill="#EA580C" /></g>`);
+        }
+      } else if (m === 10) {
+        // NOV: Momiji (maple) & Ginkgo fan leaves + autumn ridge
+        const ridge = MathKit.buildRidgePath(600, 400, 340, 28, 1.7);
+        elements.push(html`<path key="hill" d=${ridge} fill="#8C6239" fill-opacity="0.09" />`);
+        for (let i = 1; i <= 12; i++) {
+          const cx = ((i * 173.1) % 540) + 30;
+          const cy = ((i * 97.3) % 340) + 30;
+          const rot = (i * 53) % 360;
+          if (i % 2 === 0) {
+            elements.push(html`<g key=${i} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${rot})`} opacity="0.15"><polygon points="0,-11 8,-2 5,6 0,3 -5,6 -8,-2" fill="#B83B1D" /><line x1="0" y1="-9" x2="0" y2="9" stroke="#8C6239" stroke-width="0.8" /></g>`);
+          } else {
+            elements.push(html`<g key=${i} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${rot})`} opacity="0.15"><path d="M 0 8 L -9 -4 Q 0 -11 9 -4 Z" fill="#D4A017" /></g>`);
+          }
+        }
+      } else {
+        // DEC: 6-fold hexagonal snow crystals + alpine snowdrift
+        const alpine = MathKit.buildRidgePath(600, 400, 345, 32, 3.1);
+        elements.push(html`<path key="alpine" d=${alpine} fill="#708090" fill-opacity="0.09" />`);
+        for (let i = 1; i <= 9; i++) {
+          const cx = ((i * 193.7) % 520) + 40;
+          const cy = ((i * 107.9) % 310) + 35;
+          const r = 10 + (i % 3) * 5;
+          const arms = [0, 60, 120].map((deg) => html`
+            <g key=${deg} transform=${`rotate(${deg})`}>
+              <line x1="0" y1=${-r} x2="0" y2=${r} stroke="#4A6FA5" stroke-width="0.9" />
+              <polyline points=${`${-r * 0.3},${-r * 0.55} 0,${-r * 0.35} ${r * 0.3},${-r * 0.55}`} fill="none" stroke="#4A6FA5" stroke-width="0.8" />
+              <polyline points=${`${-r * 0.3},${r * 0.55} 0,${r * 0.35} ${r * 0.3},${r * 0.55}`} fill="none" stroke="#4A6FA5" stroke-width="0.8" />
+            </g>
+          `);
+          elements.push(html`<g key=${i} transform=${`translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`} opacity="0.16">${arms}</g>`);
+        }
+      }
+
+      return html`
+        <svg class="season-svg-bg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g data-layer="season-motif">${elements}</g>
+        </svg>
+      `;
+    }
+    return SeasonBackgroundSVG;
+  </script>
+
+  <script type="text/plain" id="mod-dial">
+    // Renders the frameless precision optical SVG chronograph dial and hands.
+    function ChronographDial({ now, lunar, html }) {
+      const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+      const min = now.getMinutes() + sec / 60;
+      const hr = (now.getHours() % 12) + min / 60;
+
+      const secAngle = sec * 6;
+      const minAngle = min * 6;
+      const hrAngle = hr * 30;
+
+      const ticks = [];
+      for (let i = 0; i < 60; i++) {
+        const a = (i * 6) * (Math.PI / 180);
+        const isMajor = i % 5 === 0;
+        const r1 = isMajor ? 83 : 88;
+        const r2 = 95;
+        ticks.push(html`
+          <line
+            key=${i}
+            x1=${(100 + Math.sin(a) * r1).toFixed(2)}
+            y1=${(100 - Math.cos(a) * r1).toFixed(2)}
+            x2=${(100 + Math.sin(a) * r2).toFixed(2)}
+            y2=${(100 - Math.cos(a) * r2).toFixed(2)}
+            stroke="currentColor"
+            stroke-width=${isMajor ? "1.8" : "0.75"}
+            stroke-opacity=${isMajor ? "0.92" : "0.38"}
+          />
+        `);
+      }
+
+      const moonX = 100;
+      const moonY = 138;
+      const moonR = 11;
+      const phaseAngle = lunar.phase * Math.PI * 2;
+      const sweepOffset = Math.cos(phaseAngle) * moonR;
+
+      return html`
+        <svg class="dial-svg" viewBox="0 0 200 200" aria-label="Precision analog chronograph">
+          <circle cx="100" cy="100" r="95" fill="none" stroke="var(--border-hairline)" stroke-width="0.9" />
+          <circle cx="100" cy="100" r="73" fill="none" stroke="var(--border-hairline)" stroke-width="0.5" stroke-dasharray="2 3" />
+
+          <g color="var(--text-primary)">${ticks}</g>
+
+          <text x="100" y="58" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="6.5" letter-spacing="1.8">OPTICAL // 32K</text>
+
+          <g transform=${`translate(${moonX}, ${moonY})`}>
+            <circle cx="0" cy="0" r=${moonR + 3} fill="none" stroke="var(--border-hairline)" stroke-width="0.7" />
+            <circle cx="0" cy="0" r=${moonR} fill="var(--bg-subtle)" stroke="var(--text-muted)" stroke-width="0.6" />
+            <path
+              d=${`M 0 ${-moonR} A ${moonR} ${moonR} 0 0 ${lunar.phase < 0.5 ? 1 : 0} 0 ${moonR} A ${Math.abs(sweepOffset).toFixed(2)} ${moonR} 0 0 ${sweepOffset > 0 ? 0 : 1} 0 ${-moonR} Z`}
+              fill="var(--text-primary)"
+              fill-opacity="0.85"
+            />
+          </g>
+
+          <g transform=${`rotate(${hrAngle.toFixed(2)} 100 100)`}>
+            <line x1="100" y1="108" x2="100" y2="46" stroke="var(--text-primary)" stroke-width="2.8" stroke-linecap="square" />
+          </g>
+
+          <g transform=${`rotate(${minAngle.toFixed(2)} 100 100)`}>
+            <line x1="100" y1="112" x2="100" y2="23" stroke="var(--text-primary)" stroke-width="1.7" stroke-linecap="square" />
+          </g>
+
+          <g transform=${`rotate(${secAngle.toFixed(2)} 100 100)`}>
+            <line x1="100" y1="120" x2="100" y2="15" stroke="var(--accent)" stroke-width="1.1" stroke-linecap="square" />
+            <circle cx="100" cy="100" r="3.2" fill="var(--accent)" />
+          </g>
+        </svg>
+      `;
+    }
+    return ChronographDial;
+  </script>
+
+  <script type="text/plain" id="mod-horizon">
+    // Renders the frameless procedural numerical terrain horizon and solar azimuth indicator.
+    function ProceduralHorizon({ now, MathKit, html }) {
+      const hourFrac = (now.getHours() * 60 + now.getMinutes()) / 1440;
+      const sunX = 16 + hourFrac * 368;
+      const sunArc = Math.sin(Math.max(0, Math.min(1, (hourFrac - 0.25) / 0.5)) * Math.PI);
+      const sunY = 66 - sunArc * 48;
+      const isDay = hourFrac >= 0.25 && hourFrac <= 0.75;
+
+      const ridgeBack = MathKit.buildRidgePath(400, 80, 44, 18, 0.8);
+      const ridgeMid = MathKit.buildRidgePath(400, 80, 56, 13, 2.1);
+      const ridgeFront = MathKit.buildRidgePath(400, 80, 67, 8, 4.3);
+
+      return html`
+        <div class="horizon-panel">
+          <div class="horizon-label-row">
+            <span>SOLAR ELEVATION // ${(sunArc * 90).toFixed(0)}°</span>
+            <span>DAY PROGRESS ${(hourFrac * 100).toFixed(1)}%</span>
+          </div>
+          <svg class="horizon-svg" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="40" x2="400" y2="40" stroke="var(--border-hairline)" stroke-width="0.6" stroke-dasharray="2 4" />
+            <line x1=${sunX.toFixed(1)} y1="0" x2=${sunX.toFixed(1)} y2="80" stroke="var(--border-hairline)" stroke-width="0.6" />
+            <circle
+              cx=${sunX.toFixed(1)}
+              cy=${sunY.toFixed(1)}
+              r="4.5"
+              fill=${isDay ? "var(--accent)" : "none"}
+              stroke="var(--accent)"
+              stroke-width="1.2"
+            />
+            <path d=${ridgeBack} fill="var(--text-muted)" fill-opacity="0.16" />
+            <path d=${ridgeMid} fill="var(--text-secondary)" fill-opacity="0.22" />
+            <path d=${ridgeFront} fill="var(--text-primary)" fill-opacity="0.28" />
+          </svg>
+        </div>
+      `;
+    }
+    return ProceduralHorizon;
+  </script>
+
+  <script type="text/plain" id="mod-calendar">
+    // Renders the visual month grid, seasonal SVG background, and fixed telemetry strip.
+    function VisualCalendar({ viewYear, viewMonth, today, selectedDate, onSelectDate, onChangeMonth, onResetToday, config, MathKit, SeasonBackgroundSVG, html }) {
+      const firstOfMonth = new Date(viewYear, viewMonth, 1);
+      const startOffset = firstOfMonth.getDay();
+      const gridStart = new Date(viewYear, viewMonth, 1 - startOffset);
+      const season = MathKit.getSeason(viewMonth);
+
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const isOutside = d.getMonth() !== viewMonth;
+        const isToday = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+        const isSelected = d.getFullYear() === selectedDate.getFullYear() && d.getMonth() === selectedDate.getMonth() && d.getDate() === selectedDate.getDate();
+        const isSun = d.getDay() === 0;
+        const doyInfo = MathKit.getDayOfYear(d);
+
+        const cls = [
+          "day-cell",
+          isOutside ? "is-outside" : "",
+          isToday ? "is-today" : "",
+          isSelected ? "is-selected" : "",
+          isSun ? "is-sun" : ""
+        ].filter(Boolean).join(" ");
+
+        cells.push(html`
+          <button
+            type="button"
+            key=${`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`}
+            class=${cls}
+            onClick=${() => onSelectDate(d)}
+            aria-label=${`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`}
+          >
+            <span class="day-num">${String(d.getDate()).padStart(2, "0")}</span>
+            <span class="day-meta">
+              <span>${isToday ? html`<span class="today-tag">NOW</span>` : `D${String(doyInfo.doy).padStart(3, "0")}`}</span>
+            </span>
+          </button>
+        `);
+      }
+
+      const selWeek = MathKit.getISOWeek(selectedDate);
+      const selDoy = MathKit.getDayOfYear(selectedDate);
+      const selLunar = MathKit.getLunarMetrics(selectedDate);
+      const selQuarter = Math.floor(selectedDate.getMonth() / 3) + 1;
+
+      return html`
+        <section id="main-content" class="calendar-stage" aria-label="Visual Calendar">
+          <div class="cal-header">
+            <div class="cal-title-block">
+              <span class="cal-year">${viewYear} // ${String(viewMonth + 1).padStart(2, "0")} · ${season}</span>
+              <h1 class="cal-month">${config.monthsEn[viewMonth]}</h1>
+            </div>
+            <div class="cal-nav" role="group" aria-label="Month navigation">
+              <button type="button" class="cal-nav-btn" onClick=${() => onChangeMonth(-1)} aria-label="Previous month">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                  <polyline points="6.5,1.5 3,5 6.5,8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" />
+                </svg>
+              </button>
+              <button type="button" class="cal-nav-btn" onClick=${onResetToday}>TODAY</button>
+              <button type="button" class="cal-nav-btn" onClick=${() => onChangeMonth(1)} aria-label="Next month">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                  <polyline points="3.5,1.5 7,5 3.5,8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="weekday-row" aria-hidden="true">
+            ${config.weekdays.map((wd, idx) => html`
+              <div key=${wd} class=${`weekday-cell ${idx === 0 ? "is-sun" : ""}`}>${wd}</div>
+            `)}
+          </div>
+
+          <div class="days-grid-wrap">
+            <${SeasonBackgroundSVG} monthIdx=${viewMonth} MathKit=${MathKit} html=${html} />
+            <div class="days-grid" role="grid">
+              ${cells}
+            </div>
+          </div>
+
+          <div class="telemetry-bar" aria-live="polite">
+            <div class="telemetry-item">
+              <div class="telemetry-label">SELECTED</div>
+              <div class="telemetry-value">${selectedDate.getFullYear()}.${String(selectedDate.getMonth() + 1).padStart(2, "0")}.${String(selectedDate.getDate()).padStart(2, "0")}</div>
+            </div>
+            <div class="telemetry-item">
+              <div class="telemetry-label">ISO WEEK / QTR</div>
+              <div class="telemetry-value">W${String(selWeek).padStart(2, "0")} // Q${selQuarter}</div>
+            </div>
+            <div class="telemetry-item">
+              <div class="telemetry-label">DAY OF YEAR</div>
+              <div class="telemetry-value">${selDoy.doy} / ${selDoy.total}</div>
+            </div>
+            <div class="telemetry-item">
+              <div class="telemetry-label">LUNAR PHASE</div>
+              <div class="telemetry-value">${selLunar.illumination}% (${selLunar.ageDays}d)</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+    return VisualCalendar;
+  </script>
+
+  <script type="module">
+    import { html, render, useState, useEffect, useLayoutEffect, useRef } from "https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.module.js";
+
+    // Reads JSON script tag safely.
+    function readJSON(id) {
+      return JSON.parse(document.getElementById(id).textContent);
+    }
+
+    // Compiles a text/plain module block via new Function.
+    function loadMod(id) {
+      const endTag = "</scr" + "ipt>";
+      const raw = document.getElementById(id).textContent.split("<\\/scr" + "ipt>").join(endTag);
+      return new Function(raw)();
+    }
+
+    // Validates JSON blocks and module syntax before mounting.
+    function runSelfCheck() {
+      readJSON("config");
+      readJSON("seed-data");
+      ["mod-math", "mod-tod-bg", "mod-season-bg", "mod-dial", "mod-horizon", "mod-calendar"].forEach(loadMod);
+    }
+
+    try {
+      runSelfCheck();
+      const config = readJSON("config");
+      const seed = readJSON("seed-data");
+      const MathKit = loadMod("mod-math");
+      const TodBackgroundSVG = loadMod("mod-tod-bg");
+      const SeasonBackgroundSVG = loadMod("mod-season-bg");
+      const ChronographDial = loadMod("mod-dial");
+      const ProceduralHorizon = loadMod("mod-horizon");
+      const VisualCalendar = loadMod("mod-calendar");
+
+      // Root application component managing real-time clock, time-of-day demo switcher, FLIP focus glide, and seasonal calendar.
+      function App() {
+        const [now, setNow] = useState(() => new Date());
+        const [theme, setTheme] = useState(seed.defaultTheme);
+        const [clockFocus, setClockFocus] = useState(false);
+        const [viewYear, setViewYear] = useState(() => new Date().getFullYear());
+        const [viewMonth, setViewMonth] = useState(() => new Date().getMonth());
+        const [selectedDate, setSelectedDate] = useState(() => new Date());
+
+        const dialContainerRef = useRef(null);
+        const prevRectRef = useRef(null);
+
+        useEffect(() => {
+          document.documentElement.setAttribute("data-theme", theme);
+        }, [theme]);
+
+        useEffect(() => {
+          const timer = setInterval(() => {
+            setNow(new Date());
+          }, 250);
+          return () => clearInterval(timer);
+        }, []);
+
+        // Captures resting/focused rect and toggles focus mode for FLIP glide.
+        const handleToggleClockFocus = () => {
+          if (dialContainerRef.current) {
+            prevRectRef.current = dialContainerRef.current.getBoundingClientRect();
+          }
+          setClockFocus((prev) => !prev);
+        };
+
+        // Runs 0.5s FLIP translation so the clock glides smoothly in place without shifting the calendar.
+        useLayoutEffect(() => {
+          const el = dialContainerRef.current;
+          const first = prevRectRef.current;
+          if (!el || !first) return;
+
+          const last = el.getBoundingClientRect();
+          const dx = (first.left + first.width / 2) - (last.left + last.width / 2);
+          const dy = (first.top + first.height / 2) - (last.top + last.height / 2);
+
+          el.style.transition = "none";
+          el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+          el.getBoundingClientRect();
+
+          el.style.transition = "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)";
+          el.style.transform = "translate3d(0px, 0px, 0)";
+          prevRectRef.current = null;
+        }, [clockFocus]);
+
+        const handleChangeMonth = (delta) => {
+          const next = new Date(viewYear, viewMonth + delta, 1);
+          setViewYear(next.getFullYear());
+          setViewMonth(next.getMonth());
+        };
+
+        const handleResetToday = () => {
+          const t = new Date();
+          setViewYear(t.getFullYear());
+          setViewMonth(t.getMonth());
+          setSelectedDate(t);
+        };
+
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        const lunar = MathKit.getLunarMetrics(now);
+        const tzOffset = -now.getTimezoneOffset() / 60;
+        const tzLabel = `UTC${tzOffset >= 0 ? "+" : ""}${tzOffset}`;
+        const activeTod = MathKit.resolveTod("AUTO", now.getHours());
+
+        return html`
+          <div class="app-shell">
+            <header class="topbar">
+              <div class="brand-cell">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-title">${config.appTitle}</span>
+              </div>
+              <div class="topbar-controls">
+                <button
+                  type="button"
+                  class="mode-btn"
+                  aria-pressed=${theme === "dark"}
+                  onClick=${() => setTheme(theme === "light" ? "dark" : "light")}
+                >
+                  ${theme === "light" ? "DARK" : "LIGHT"}
+                </button>
+              </div>
+            </header>
+
+            <main class="workspace">
+              <aside class="chrono-stage" aria-label="Chronograph">
+                <div class="chrono-meta-bar">
+                  <span>${tzLabel}</span>
+                  <span>${activeTod} // ${config.moonPhaseNames[lunar.idx]}</span>
+                </div>
+
+                <div class="clock-slot">
+                  <${TodBackgroundSVG} tod=${activeTod} MathKit=${MathKit} html=${html} />
+                  <div class="clock-scrim" aria-hidden="true"></div>
+                  <div
+                    class=${`focus-backdrop ${clockFocus ? "is-active" : ""}`}
+                    aria-hidden="true"
+                  ></div>
+                  <button
+                    type="button"
+                    class=${`clock-trigger ${clockFocus ? "is-focused" : ""}`}
+                    aria-pressed=${clockFocus}
+                    aria-label="Toggle centered clock focus"
+                    onClick=${handleToggleClockFocus}
+                  >
+                    <div class="dial-container" ref=${dialContainerRef}>
+                      <${ChronographDial} now=${now} lunar=${lunar} html=${html} />
+                      <div class="digital-readout">
+                        <div class="time-digits">${hh}:${mm}:<span class="time-seconds">${ss}</span></div>
+                        <div class="date-caption">
+                          ${now.getFullYear()} / ${String(now.getMonth() + 1).padStart(2, "0")} / ${String(now.getDate()).padStart(2, "0")} (${config.weekdays[now.getDay()]})
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                <${ProceduralHorizon} now=${now} MathKit=${MathKit} html=${html} />
+              </aside>
+
+              <${VisualCalendar}
+                viewYear=${viewYear}
+                viewMonth=${viewMonth}
+                today=${now}
+                selectedDate=${selectedDate}
+                onSelectDate=${(d) => {
+                  setSelectedDate(d);
+                  if (d.getMonth() !== viewMonth || d.getFullYear() !== viewYear) {
+                    setViewYear(d.getFullYear());
+                    setViewMonth(d.getMonth());
+                  }
+                }}
+                onChangeMonth=${handleChangeMonth}
+                onResetToday=${handleResetToday}
+                config=${config}
+                MathKit=${MathKit}
+                SeasonBackgroundSVG=${SeasonBackgroundSVG}
+                html=${html}
+              />
+            </main>
+          </div>
+        `;
+      }
+
+      render(html`<${App} />`, document.getElementById("app"));
+    } catch (err) {
+      document.getElementById("app").innerHTML =
+        `<div style="padding:24px;font-family:monospace;color:#C8102E;">Runtime Error: ${String(err && err.message ? err.message : err)}</div>`;
+    }
+  </script>
+</body>
+</html>
