@@ -1,7 +1,21 @@
-# Chronograph & Visual Calendar
+# CHRONOGRAPH & CALENDAR — Optical Timepiece
 
-A single-file Preact + HTM optical timepiece and visual calendar with automatic time-of-day geometric SVG backdrops (`DAWN`, `NOON`, `DUSK`, `NIGHT`) and 12 unique monthly seasonal SVG watermarks (`January`–`December`).
+## 概要
 
-- **Zero-scroll native-app layout (`100dvh`)** responsive from desktop to narrow cover displays (`320px–360px`).
-- **0.5s FLIP clock focus glide** with `backdrop-filter: blur(18px)` keeping the calendar fixed underneath.
-- **Gallery Light** default theme with optional **Optical Dark** toggle.
+**CHRONOGRAPH & CALENDAR** は、現在時刻に連動する時間帯別SVG背景と、12カ月すべて固有の季節モチーフSVG背景を備えた、単一HTMLファイル構成のオリジナル時計＆ビジュアルカレンダーアプリです。  
+予定登録やパーソナライズ機能を持たない純粋な観賞用タイムピースとして設計されており、画面全体が縦スクロールしないネイティブアプリ風の固定レイアウト（`100dvh`）を採用しています。
+
+## 主な特徴
+
+- **ブラウザで `index.html` を開くだけで動作**（ビルド不要・単一HTMLファイル）
+- **時間帯自動連動の幾何学SVG背景**: 端末の現在時刻に応じて **DAWN（朝光）** / **NOON（日中）** / **DUSK（夕暮れ）** / **NIGHT（夜間）** へ自動で切り替わります
+- **12カ月固有の季節SVGウォーターマーク**: 1月（初日の出と松）から12月（雪結晶と雪原）まで、表示月に合わせた低コントラストの幾何学モチーフをカレンダー背面に配置しています
+- **0.5秒 FLIP フォーカス遷移**: 時計部分をタップ／クリックすると、カレンダーを背面に固定したまま背景ぼかしとともに画面中央へ滑らかに拡大表示されます
+- **テーマ切替**: デフォルトの *Gallery Light*（ライト）と *Optical Dark*（ダーク）を切り替え可能です
+
+## 使い方
+
+- **時計エリアをタップ／クリック**: 拡大フォーカス表示の切り替え（再度タップで元の位置へ復帰）
+- **カレンダー上部の `<` / `TODAY` / `>`**: 表示月の切り替えと当月・当日へのリセット
+- **日付セルをタップ／クリック**: 選択日の ISO週番号・四半期・年間通算日・月齢テレメトリを下部バーに表示
+- **右上の `DARK` / `LIGHT` ボタン**: カラーテーマの切り替え
