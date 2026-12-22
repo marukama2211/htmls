@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>手書きタイムラプス — Monochrome Sketch</title>
+<meta name="description" content="純ベクターのモノクロラフスケッチ（全1,328ストローク）を作画工程順に再生する手書きタイムラプス風アニメーション。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #FAF9F6;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F2F0EB;
+    --text-primary: #111111;
+    --text-secondary: #5C5C5A;
+    --text-tertiary: #8A8A86;
+    --border-hairline: #E5E4DF;
+    --border-strong: #C9C7C0;
+    --accent-leica: #C8102E;
+    --paper-shadow: 0 10px 34px rgba(17, 17, 17, 0.08);
+    --paper-bg: #FFFFFF;
+    --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg-canvas: #0B0B0C;
+    --bg-surface: #141416;
+    --bg-subtle: #1C1C1F;
+    --text-primary: #F4F4F2;
+    --text-secondary: #A1A19E;
+    --text-tertiary: #6B6B68;
+    --border-hairline: #27272B;
+    --border-strong: #3B3B42;
+    --accent-leica: #E0243D;
+    --paper-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+    --paper-bg: #FBFBF9;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-radius: 0px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-rows: 48px minmax(0, 1fr) auto;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .brand-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    height: 28px;
+    padding: 0 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .icon-btn.is-active {
+    border-color: var(--text-primary);
+    background: var(--text-primary);
+    color: var(--bg-surface);
+  }
+
+  .icon-btn .dot {
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    display: inline-block;
+  }
+
+  .icon-btn.nib-btn.is-active .dot {
+    background: var(--accent-leica);
+  }
+
+  /* Stage */
+  .stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sheet-frame {
+    position: relative;
+    height: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1199 / 1312;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--paper-shadow);
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .sheet-frame svg#sketch-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Optional subtle paper tooth overlay */
+  .paper-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: multiply;
+    transition: opacity 0.25s ease;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(20, 20, 18, 0.018) 0px,
+        rgba(20, 20, 18, 0.018) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(20, 20, 18, 0.015) 0px,
+        rgba(20, 20, 18, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+  }
+
+  .sheet-frame.has-grain .paper-grain {
+    opacity: 1;
+  }
+
+  /* Floating phase indicator inside stage corner */
+  .stage-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(17, 17, 17, 0.14);
+    color: #111111;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  .stage-hud-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent-leica);
+    flex-shrink: 0;
+  }
+
+  .stage-hud-dot.paused {
+    background: #8A8A86;
+  }
+
+  .stage-hud-label {
+    font-weight: 500;
+  }
+
+  .stage-hud-pct {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #5C5C5A;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle pause badge */
+  .pause-hint {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    pointer-events: none;
+    padding: 3px 7px;
+    background: rgba(17, 17, 17, 0.78);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .sheet-frame.is-paused .pause-hint {
+    opacity: 1;
+  }
+
+  /* Active nib cursor SVG group */
+  #pen-nib-cursor {
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+
+  /* Transport Deck */
+  .deck {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-hairline);
+    padding: 10px 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .scrubber-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .time-readout {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+  }
+
+  .time-readout.right {
+    text-align: right;
+    min-width: 82px;
+  }
+
+  .scrubber-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 20px;
+  }
+
+  .scrubber-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--border-hairline);
+    pointer-events: none;
+  }
+
+  .scrubber-fill {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    background: var(--accent-leica);
+    width: 0%;
+    pointer-events: none;
+  }
+
+  .scrubber-tick {
+    position: absolute;
+    top: 6px;
+    width: 1px;
+    height: 8px;
+    background: var(--border-strong);
+    pointer-events: none;
+  }
+
+  input[type="range"].scrubber {
+    position: relative;
+    z-index: 2;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  input[type="range"].scrubber:focus {
+    outline: none;
+  }
+
+  input[type="range"].scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 16px;
+    background: var(--text-primary);
+    border: 1px solid var(--bg-surface);
+    cursor: ew-resize;
+  }
+
+  input[type="range"].scrubber::-moz-range-thumb {
+    width: 10px;
+    height: 16px;
+    background: var(--text-primary);
+    border: 1px solid var(--bg-surface);
+    border-radius: 0;
+    cursor: ew-resize;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .transport-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    appearance: none;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--text-primary);
+  }
+
+  .ctrl-btn.primary {
+    background: var(--text-primary);
+    color: var(--bg-surface);
+    border-color: var(--text-primary);
+    min-width: 82px;
+    justify-content: center;
+  }
+
+  .ctrl-btn.primary:hover {
+    background: var(--accent-leica);
+    border-color: var(--accent-leica);
+  }
+
+  .speed-group {
+    display: inline-flex;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .speed-btn {
+    appearance: none;
+    height: 28px;
+    padding: 0 8px;
+    border: none;
+    border-right: 1px solid var(--border-hairline);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .speed-btn:last-child {
+    border-right: none;
+  }
+
+  .speed-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+
+  .speed-btn.is-active {
+    background: var(--text-primary);
+    color: var(--bg-surface);
+  }
+
+  .phase-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .phase-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phase-btn {
+    appearance: none;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border-hairline);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .phase-btn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .phase-btn.is-current {
+    border-color: var(--accent-leica);
+    color: var(--accent-leica);
+    font-weight: 600;
+  }
+
+  .phase-btn .phase-idx {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    opacity: 0.7;
+  }
+
+  /* Mobile compact layout */
+  @media (max-width: 680px) {
+    .topbar {
+      padding: 0 12px;
+    }
+    .brand-meta {
+      display: none;
+    }
+    .stage {
+      padding: 10px 12px;
+    }
+    .deck {
+      padding: 8px 12px 10px;
+      gap: 8px;
+    }
+    .controls-row {
+      gap: 8px;
+    }
+    .phase-group {
+      width: 100%;
+    }
+    .time-readout.right {
+      min-width: 68px;
+    }
+    .icon-btn span.lbl-hide-sm {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-title" style="margin:0;">手書きタイムラプス</h1>
+      <span class="brand-meta">1199×1312 / 1328 strokes</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btn-nib" class="icon-btn nib-btn is-active" aria-pressed="true" title="ペン先ガイド表示">
+        <span class="dot"></span><span class="lbl-hide-sm">ペン先</span>
+      </button>
+      <button type="button" id="btn-grain" class="icon-btn has-paper" aria-pressed="true" title="紙目テクスチャ切替">
+        <span class="lbl-hide-sm">紙目</span>
+      </button>
+      <button type="button" id="btn-theme" class="icon-btn" aria-pressed="false" title="ダークモード切替">
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="sheet-frame has-grain" id="sheet-frame" title="クリックで再生 / 一時停止">
+      <svg id="sketch-svg" viewBox="0 0 1199 1312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="モノクロラフスケッチの手書きタイムラプス">
+        <rect x="0" y="0" width="1199" height="1312" fill="#FFFFFF"/>
+        <g id="layer-sketch-hatching"></g>
+        <g id="layer-sketch-blush"></g>
+        <g id="layer-sketch-face-accents"></g>
+        <g id="layer-sketch-construction"></g>
+        <g id="layer-sketch-primary"></g>
+        <g id="layer-sketch-eyes"></g>
+        <g id="pen-nib-cursor" opacity="0">
+          <circle cx="0" cy="0" r="14" fill="none" stroke="#C8102E" stroke-width="1.6" stroke-opacity="0.72"/>
+          <circle cx="0" cy="0" r="3.2" fill="#C8102E"/>
+          <line x1="-22" y1="0" x2="-15" y2="0" stroke="#C8102E" stroke-width="1.2" stroke-opacity="0.55"/>
+          <line x1="15" y1="0" x2="22" y2="0" stroke="#C8102E" stroke-width="1.2" stroke-opacity="0.55"/>
+          <line x1="0" y1="-22" x2="0" y2="-15" stroke="#C8102E" stroke-width="1.2" stroke-opacity="0.55"/>
+          <line x1="0" y1="15" x2="0" y2="22" stroke="#C8102E" stroke-width="1.2" stroke-opacity="0.55"/>
+        </g>
+      </svg>
+      <div class="paper-grain" aria-hidden="true"></div>
+      <div class="stage-hud" aria-live="polite">
+        <span class="stage-hud-dot" id="hud-dot"></span>
+        <span class="stage-hud-label" id="hud-label">下描き</span>
+        <span class="stage-hud-pct" id="hud-pct">0%</span>
+      </div>
+      <div class="pause-hint">PAUSED</div>
+    </div>
+  </main>
+
+  <footer class="deck">
+    <div class="scrubber-row">
+      <span class="time-readout" id="time-readout">00:00</span>
+      <div class="scrubber-wrap">
+        <div class="scrubber-track"></div>
+        <div class="scrubber-fill" id="scrubber-fill"></div>
+        <span class="scrubber-tick" style="left:10.00%" title="主線ペン入れ"></span>
+<span class="scrubber-tick" style="left:62.00%" title="瞳・まつ毛"></span>
+<span class="scrubber-tick" style="left:77.00%" title="鼻・口元"></span>
+<span class="scrubber-tick" style="left:80.00%" title="頬の照れ線"></span>
+<span class="scrubber-tick" style="left:85.00%" title="陰影ハッチング"></span>
+        <input type="range" id="scrubber" class="scrubber" min="0" max="1000" value="0" aria-label="タイムライン">
+      </div>
+      <span class="time-readout right" id="stroke-readout">0 / 1328</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="transport-group">
+        <button type="button" id="btn-play" class="ctrl-btn primary">一時停止</button>
+        <button type="button" id="btn-replay" class="ctrl-btn" title="最初から再生">最初から</button>
+        <div class="speed-group" role="group" aria-label="再生速度">
+          <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+          <button type="button" class="speed-btn is-active" data-speed="1">1×</button>
+          <button type="button" class="speed-btn" data-speed="2">2×</button>
+          <button type="button" class="speed-btn" data-speed="4">4×</button>
+          <button type="button" class="speed-btn" data-speed="8">8×</button>
+        </div>
+      </div>
+
+      <nav class="phase-group" aria-label="工程ジャンプ">
+        <button type="button" class="phase-btn" data-phase="0" data-start="0.0" title="下描き"><span class="phase-idx">01</span><span>下描き</span></button>
+<button type="button" class="phase-btn" data-phase="1" data-start="0.1" title="主線ペン入れ"><span class="phase-idx">02</span><span>主線</span></button>
+<button type="button" class="phase-btn" data-phase="2" data-start="0.62" title="瞳・まつ毛"><span class="phase-idx">03</span><span>瞳</span></button>
+<button type="button" class="phase-btn" data-phase="3" data-start="0.77" title="鼻・口元"><span class="phase-idx">04</span><span>口元</span></button>
+<button type="button" class="phase-btn" data-phase="4" data-start="0.8" title="頬の照れ線"><span class="phase-idx">05</span><span>頬</span></button>
+<button type="button" class="phase-btn" data-phase="5" data-start="0.85" title="陰影ハッチング"><span class="phase-idx">06</span><span>陰影</span></button>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<script src="./assets/data_0.js"></script>
+<script src="./assets/data_1.js"></script>
+<script src="./assets/data_2.js"></script>
+<script src="./assets/data_3.js"></script>
+<script>
+(async function () {
+  const b64 = window.__SKETCH_B64 || "";
+  const binStr = atob(b64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  const ds = new DecompressionStream("gzip");
+  const writer = ds.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  const text = await new Response(ds.readable).text();
+  const SKETCH_DATA = JSON.parse(text);
+  delete window.__SKETCH_B64;
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const BASE_DURATION_MS = 22000;
+
+  const svgEl = document.getElementById("sketch-svg");
+  const sheetFrame = document.getElementById("sheet-frame");
+  const nibCursor = document.getElementById("pen-nib-cursor");
+  const hudDot = document.getElementById("hud-dot");
+  const hudLabel = document.getElementById("hud-label");
+  const hudPct = document.getElementById("hud-pct");
+  const scrubber = document.getElementById("scrubber");
+  const scrubberFill = document.getElementById("scrubber-fill");
+  const timeReadout = document.getElementById("time-readout");
+  const strokeReadout = document.getElementById("stroke-readout");
+  const btnPlay = document.getElementById("btn-play");
+  const btnReplay = document.getElementById("btn-replay");
+  const btnNib = document.getElementById("btn-nib");
+  const btnGrain = document.getElementById("btn-grain");
+  const btnTheme = document.getElementById("btn-theme");
+  const themeLabel = document.getElementById("theme-label");
+  const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
+  const phaseBtns = Array.from(document.querySelectorAll(".phase-btn"));
+
+  const layerEls = SKETCH_DATA.phases.map(ph => document.getElementById(ph.layer));
+
+  // Build SVG DOM elements once for crisp 60fps vector playback
+  const nodes = SKETCH_DATA.steps.map(step => {
+    const attrs = SKETCH_DATA.attrs[step.a];
+    const el = document.createElementNS(SVG_NS, step.t === "e" ? "ellipse" : "path");
+    if (step.t === "p") {
+      el.setAttribute("d", step.d);
+    }
+    for (const k in attrs) {
+      el.setAttribute(k, attrs[k]);
+    }
+    const baseOpacity = attrs.opacity !== undefined ? parseFloat(attrs.opacity) : 1;
+    el.style.opacity = "0";
+    layerEls[step.p].appendChild(el);
+
+    let len = 0;
+    if (step.k === "s" && step.t === "p") {
+      try {
+        len = el.getTotalLength();
+      } catch (_) {
+        len = 0;
+      }
+      if (len > 0) {
+        el.style.strokeDasharray = len + " " + len;
+        el.style.strokeDashoffset = String(len);
+      }
+    }
+
+    return {
+      el,
+      step,
+      len,
+      baseOpacity,
+      state: 0 // 0=hidden, 1=drawing, 2=done
+    };
+  });
+
+  let progress = 0; // 0..1
+  let playing = true;
+  let speed = 1;
+  let showNib = true;
+  let showGrain = true;
+  let dark = false;
+  let lastTs = 0;
+  let lastPhaseIdx = -1;
+
+  btnGrain.classList.add("is-active");
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return mm + ":" + ss;
+  }
+
+  function renderFrame(p) {
+    let activeNode = null;
+    let drawnCount = 0;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const s = n.step.s;
+      const e = n.step.e;
+
+      if (p <= s) {
+        if (n.state !== 0) {
+          n.el.style.opacity = "0";
+          if (n.len > 0) n.el.style.strokeDashoffset = String(n.len);
+          n.state = 0;
+        }
+      } else if (p >= e) {
+        drawnCount++;
+        if (n.state !== 2) {
+          n.el.style.opacity = String(n.baseOpacity);
+          if (n.len > 0) n.el.style.strokeDashoffset = "0";
+          n.state = 2;
+        }
+      } else {
+        drawnCount++;
+        const local = (p - s) / Math.max(1e-6, e - s);
+        const eased = 1 - Math.pow(1 - local, 2);
+        n.state = 1;
+        activeNode = { n, local: eased };
+
+        if (n.step.k === "s" && n.len > 0) {
+          n.el.style.opacity = String(n.baseOpacity);
+          n.el.style.strokeDashoffset = String(n.len * (1 - eased));
+        } else if (n.step.k === "e") {
+          n.el.style.opacity = String(n.baseOpacity * eased);
+        } else {
+          // Tapered G-pen ribbon fill: swift crisp ink deposit
+          const fade = Math.min(1, local * 1.6);
+          n.el.style.opacity = String(n.baseOpacity * fade);
+        }
+      }
+    }
+
+    // Move pen nib cursor along active stroke
+    if (showNib && activeNode && p < 0.999) {
+      const st = activeNode.n.step;
+      const t = activeNode.local;
+      const nx = st.x + (st.u - st.x) * t;
+      const ny = st.y + (st.v - st.y) * t;
+      nibCursor.setAttribute("transform", "translate(" + nx.toFixed(1) + "," + ny.toFixed(1) + ")");
+      nibCursor.setAttribute("opacity", "1");
+    } else {
+      nibCursor.setAttribute("opacity", "0");
+    }
+
+    // Phase label update
+    let phIdx = 0;
+    for (let i = 0; i < SKETCH_DATA.phases.length; i++) {
+      if (p >= SKETCH_DATA.phases[i].start) phIdx = i;
+    }
+    if (phIdx !== lastPhaseIdx) {
+      lastPhaseIdx = phIdx;
+      hudLabel.textContent = SKETCH_DATA.phases[phIdx].label;
+      phaseBtns.forEach((b, idx) => {
+        b.classList.toggle("is-current", idx === phIdx);
+      });
+    }
+
+    const pct = Math.round(p * 100);
+    hudPct.textContent = pct + "%";
+    scrubber.value = String(Math.round(p * 1000));
+    scrubberFill.style.width = (p * 100).toFixed(2) + "%";
+    timeReadout.textContent = fmtTime((BASE_DURATION_MS / 1000) * p);
+    strokeReadout.textContent = drawnCount + " / " + nodes.length;
+  }
+
+  function setPlaying(next) {
+    playing = next;
+    btnPlay.textContent = playing ? "一時停止" : (progress >= 1 ? "もう一度" : "再生");
+    sheetFrame.classList.toggle("is-paused", !playing && progress < 1);
+    hudDot.classList.toggle("paused", !playing);
+    if (playing) {
+      lastTs = 0;
+      if (progress >= 1) progress = 0;
+    }
+  }
+
+  function tick(ts) {
+    if (playing) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(100, ts - lastTs);
+      lastTs = ts;
+      progress += (dt * speed) / BASE_DURATION_MS;
+      if (progress >= 1) {
+        progress = 1;
+        renderFrame(progress);
+        setPlaying(false);
+      } else {
+        renderFrame(progress);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Events
+  btnPlay.addEventListener("click", () => {
+    if (!playing && progress >= 1) {
+      progress = 0;
+      setPlaying(true);
+    } else {
+      setPlaying(!playing);
+    }
+  });
+
+  sheetFrame.addEventListener("click", () => {
+    if (!playing && progress >= 1) {
+      progress = 0;
+      setPlaying(true);
+    } else {
+      setPlaying(!playing);
+    }
+  });
+
+  btnReplay.addEventListener("click", () => {
+    progress = 0;
+    renderFrame(0);
+    setPlaying(true);
+  });
+
+  scrubber.addEventListener("input", () => {
+    progress = parseInt(scrubber.value, 10) / 1000;
+    renderFrame(progress);
+  });
+
+  speedBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      speed = parseFloat(btn.dataset.speed);
+      speedBtns.forEach(b => b.classList.toggle("is-active", b === btn));
+    });
+  });
+
+  phaseBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      progress = parseFloat(btn.dataset.start);
+      renderFrame(progress);
+      if (!playing) setPlaying(true);
+    });
+  });
+
+  btnNib.addEventListener("click", () => {
+    showNib = !showNib;
+    btnNib.classList.toggle("is-active", showNib);
+    btnNib.setAttribute("aria-pressed", String(showNib));
+    renderFrame(progress);
+  });
+
+  btnGrain.addEventListener("click", () => {
+    showGrain = !showGrain;
+    sheetFrame.classList.toggle("has-grain", showGrain);
+    btnGrain.classList.toggle("is-active", showGrain);
+    btnGrain.setAttribute("aria-pressed", String(showGrain));
+  });
+
+  btnTheme.addEventListener("click", () => {
+    dark = !dark;
+    if (dark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeLabel.textContent = "Light";
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      themeLabel.textContent = "Dark";
+    }
+    btnTheme.classList.toggle("is-active", dark);
+    btnTheme.setAttribute("aria-pressed", String(dark));
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", e => {
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      btnPlay.click();
+    } else if (e.key === "r" || e.key === "R") {
+      btnReplay.click();
+    } else if (e.key === "ArrowLeft") {
+      progress = Math.max(0, progress - 0.03);
+      renderFrame(progress);
+    } else if (e.key === "ArrowRight") {
+      progress = Math.min(1, progress + 0.03);
+      renderFrame(progress);
+    }
+  });
+
+  // Initial render & autoplay
+  renderFrame(0);
+  setPlaying(true);
+  requestAnimationFrame(tick);
+
+})();
+</script>
+</body>
+</html>
