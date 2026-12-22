@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-19_chrono-digital-clock",
+    "slug": "chrono-digital-clock",
+    "date": "2026-12-19",
+    "title": "CHRONO — Precision Optical Digital Clock",
+    "description": "Continuous responsive digital chronograph with real-time Vernier seconds scale, astronomical solar altitude curve, and Swiss editorial typography.",
+    "tags": [
+      "digital clock",
+      "chronograph",
+      "vernier scale",
+      "solar altitude",
+      "responsive",
+      "timepiece"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-19_chrono-digital-clock/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-19_chrono-digital-clock",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-19_chrono-digital-clock/README.md",
+    "relativePath": "projects/2026-12-19_chrono-digital-clock/index.html"
+  },
+  {
     "id": "2026-12-16_lumiere-vecteur",
     "slug": "lumiere-vecteur",
     "date": "2026-12-16",
