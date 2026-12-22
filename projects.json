@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-23_sketch-timelapse",
+    "slug": "sketch-timelapse",
+    "date": "2026-12-23",
+    "title": "手書きタイムラプス — Monochrome Sketch",
+    "description": "純ベクターのモノクロラフスケッチ（全1,328ストローク）を作画工程順に再生する手書きタイムラプス風アニメーション。",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-23_sketch-timelapse/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-23_sketch-timelapse",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-23_sketch-timelapse/README.md",
+    "relativePath": "projects/2026-12-23_sketch-timelapse/index.html"
+  },
+  {
     "id": "2026-12-19_chrono-digital-clock",
     "slug": "chrono-digital-clock",
     "date": "2026-12-19",
