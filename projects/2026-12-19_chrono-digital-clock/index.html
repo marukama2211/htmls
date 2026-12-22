@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CHRONO — Precision Optical Digital Clock</title>
+  <meta name="description" content="Continuous responsive digital chronograph with real-time Vernier seconds scale, astronomical solar altitude curve, and Swiss editorial typography." />
+  <meta name="keywords" content="digital clock, chronograph, vernier scale, solar altitude, responsive, timepiece" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Typography */
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Shippori Mincho', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+      /* Gallery Light Theme (Default) */
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2F0EB;
+      --text-primary: #111111;
+      --text-secondary: #5C5C5A;
+      --text-muted: #8A8A86;
+      --border-hairline: #E5E4DF;
+      --border-strong: #C8C6BE;
+
+      /* Single Restrained Accent (Leica Crimson) */
+      --accent: #C8102E;
+      --accent-tint: rgba(200, 16, 46, 0.08);
+      --solar-fill: rgba(17, 17, 17, 0.055);
+      --solar-grid: rgba(17, 17, 17, 0.08);
+
+      /* Motion */
+      --ease-precision: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-theme: 500ms;
+      --duration-fast: 180ms;
+      --transition-surface:
+        background-color var(--duration-theme) var(--ease-precision),
+        color var(--duration-theme) var(--ease-precision),
+        border-color var(--duration-theme) var(--ease-precision);
+
+      /* Layout Metrics */
+      --topbar-h: clamp(38px, 6dvh, 48px);
+    }
+
+    [data-theme="dark"] {
+      /* Optical & Automotive Dark Theme */
+      --bg-canvas: #0B0B0C;
+      --bg-surface: #141416;
+      --bg-subtle: #1C1C1F;
+      --text-primary: #F4F4F2;
+      --text-secondary: #A0A09B;
+      --text-muted: #6E6E6A;
+      --border-hairline: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
+      /* Elevated crimson luminance for >=4.5:1 legibility on #0B0B0C */
+      --accent: #E23B52;
+      --accent-tint: rgba(226, 59, 82, 0.14);
+      --solar-fill: rgba(244, 244, 242, 0.075);
+      --solar-grid: rgba(255, 255, 255, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px;
+      box-shadow: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow-x: clip;
+      overflow-y: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums lining-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: var(--transition-surface);
+    }
+
+    /* Native 100dvh shell */
+    .shell {
+      display: grid;
+      grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
+      width: 100%;
+      height: 100dvh;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--bg-canvas);
+      transition: var(--transition-surface);
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 1.5vw, 12px);
+      height: var(--topbar-h);
+      padding: 0 clamp(6px, 2vw, 24px);
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      min-width: 0;
+      transition: var(--transition-surface);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 1.2vw, 10px);
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .brand-pip {
+      width: clamp(6px, 1.2vw, 8px);
+      height: clamp(6px, 1.2vw, 8px);
+      background-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-mono);
+      font-size: clamp(0.625rem, 1.4vw, 0.75rem);
+      font-weight: 500;
+      letter-spacing: clamp(0.06em, 0.6vw, 0.16em);
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .brand-sub {
+        display: inline;
+      }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.9vw, 8px);
+      flex: 0 0 auto;
+    }
+
+    /* Independent 4-sided borders on every button */
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(40px, 11vw, 60px);
+      height: clamp(24px, 3.8dvh, 28px);
+      padding: 0;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: clamp(0.5625rem, 1.2vw, 0.6875rem);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        background-color var(--duration-fast) var(--ease-precision),
+        border-color var(--duration-fast) var(--ease-precision),
+        color var(--duration-fast) var(--ease-precision);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Main Content Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1.45fr) minmax(110px, 1fr);
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left / Primary Time Stage */
+    .clock-stage {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) minmax(44px, clamp(58px, 11dvh, 92px));
+      padding: clamp(8px, 2.2vh, 28px) clamp(8px, 3vw, 48px) clamp(8px, 1.8vh, 24px);
+      gap: clamp(4px, 1.4vh, 18px);
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      transition: var(--transition-surface);
+    }
+
+    /* Fixed-height independent metadata header rows (zero shift on variable text length) */
+    .stage-meta {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2px, 0.5vh, 6px);
+      min-width: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    .date-serif {
+      font-family: var(--font-serif);
+      font-size: clamp(0.875rem, 2.6vw, 1.5rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      height: 1.25em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .weekday-label {
+      font-family: var(--font-mono);
+      font-size: clamp(0.5625rem, 1.2vw, 0.72rem);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .format-slot {
+      font-family: var(--font-mono);
+      font-size: clamp(0.5625rem, 1.2vw, 0.72rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      width: 4ch;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .tz-label {
+      font-family: var(--font-mono);
+      font-size: clamp(0.5625rem, 1.15vw, 0.6875rem);
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      text-align: right;
+    }
+
+    /* Container-query clock wrapper */
+    .clock-face-wrap {
+      container-type: inline-size;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .clock-readout {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 0.96;
+      color: var(--text-primary);
+      white-space: nowrap;
+      user-select: all;
+      font-size: min(clamp(1.2rem, 15.8cqi, 8.2rem), 19dvh);
+    }
+
+    .clock-colon {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .clock-sec {
+      color: var(--text-primary);
+    }
+
+    .clock-dec {
+      font-size: 0.36em;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--accent);
+      margin-left: 0.12em;
+      width: 2ch;
+      display: inline-block;
+      text-align: left;
+    }
+
+    /* Vernier scale container (1:1 ResizeObserver SVG) */
+    .vernier-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .fit-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Right / Observatory Rail (Solar Curve + Specs) */
+    .observatory-panel {
+      display: grid;
+      grid-template-rows: auto minmax(64px, 1fr) auto;
+      padding: clamp(8px, 1.8vh, 22px) clamp(8px, 2.6vw, 32px);
+      gap: clamp(6px, 1.2vh, 14px);
+      background-color: var(--bg-surface);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      transition: var(--transition-surface);
+    }
+
+    .obs-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .micro-label {
+      font-family: var(--font-mono);
+      font-size: clamp(0.5625rem, 1.1vw, 0.6875rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .obs-alt {
+      font-family: var(--font-mono);
+      font-size: clamp(0.625rem, 1.25vw, 0.78rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .obs-alt .accent-val {
+      color: var(--accent);
+    }
+
+    .solar-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .solar-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(4px, 1vw, 12px);
+      padding-top: clamp(6px, 1vh, 10px);
+      border-top: 1px solid var(--border-hairline);
+      min-width: 0;
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .spec-key {
+      font-family: var(--font-mono);
+      font-size: clamp(0.5rem, 1vw, 0.625rem);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: clamp(0.625rem, 1.3vw, 0.8125rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* Bottom Telemetry Bar */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background-color: var(--bg-canvas);
+      border-top: 1px solid var(--border-hairline);
+      min-width: 0;
+      transition: var(--transition-surface);
+    }
+
+    .telemetry-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      padding: clamp(5px, 1vh, 10px) clamp(8px, 2vw, 24px);
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .telemetry-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .telemetry-cell:nth-child(n+3) {
+      border-bottom: 0;
+    }
+
+    .telemetry-key {
+      font-family: var(--font-mono);
+      font-size: clamp(0.5rem, 1vw, 0.625rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telemetry-val {
+      font-family: var(--font-mono);
+      font-size: clamp(0.625rem, 1.4vw, 0.875rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Wide Desktop / Tablet Landscape / Unfolded Foldable */
+    @media (min-width: 900px) and (min-height: 460px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+
+      .clock-stage {
+        border-bottom: 0;
+        border-right: 1px solid var(--border-hairline);
+        grid-template-rows: auto minmax(0, 1fr) minmax(72px, 104px);
+      }
+
+      .clock-readout {
+        font-size: min(clamp(3rem, 15.8cqi, 8.8rem), 22dvh);
+      }
+
+      .observatory-panel {
+        grid-template-rows: auto minmax(160px, 1fr) auto;
+      }
+
+      .solar-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
+        padding-top: 14px;
+      }
+
+      .telemetry-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .telemetry-cell {
+        border-bottom: 0;
+      }
+
+      .telemetry-cell:nth-child(2n) {
+        border-right: 1px solid var(--border-hairline);
+      }
+
+      .telemetry-cell:last-child {
+        border-right: 0;
+      }
+    }
+
+    /* Short Landscape (e.g., 640x360, 844x390 rotated phones) */
+    @media (max-height: 459px) and (min-width: 480px) {
+      :root {
+        --topbar-h: 34px;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1.38fr) minmax(190px, 0.9fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+
+      .clock-stage {
+        border-bottom: 0;
+        border-right: 1px solid var(--border-hairline);
+        padding: 8px 16px;
+        gap: 6px;
+        grid-template-rows: auto minmax(0, 1fr) minmax(42px, 58px);
+      }
+
+      .date-serif {
+        font-size: clamp(0.8125rem, 2.2vw, 1.1rem);
+      }
+
+      .clock-readout {
+        font-size: min(clamp(1.6rem, 15.8cqi, 4.4rem), 24dvh);
+      }
+
+      .observatory-panel {
+        padding: 8px 14px;
+        gap: 4px;
+        grid-template-rows: auto minmax(56px, 1fr) auto;
+      }
+
+      .solar-specs {
+        padding-top: 4px;
+        gap: 4px 8px;
+      }
+
+      .telemetry-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .telemetry-cell {
+        border-bottom: 0;
+        padding: 4px 10px;
+      }
+
+      .telemetry-cell:nth-child(2n) {
+        border-right: 1px solid var(--border-hairline);
+      }
+
+      .telemetry-cell:last-child {
+        border-right: 0;
+      }
+    }
+
+    /* Ultra-short viewport fallback (<= 290px height) */
+    @media (max-height: 290px) {
+      .solar-specs,
+      .telemetry-bar {
+        display: none;
+      }
+      .shell {
+        grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+      }
+      .observatory-panel {
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+    }
+
+    /* Ultra-narrow cover / split-pane widths (<= 260px) */
+    @media (max-width: 260px) {
+      .brand-wordmark {
+        letter-spacing: 0.04em;
+        font-size: 0.5625rem;
+      }
+      .ctrl-btn {
+        width: 36px;
+        height: 22px;
+        font-size: 0.5rem;
+        letter-spacing: 0.04em;
+      }
+      .clock-stage {
+        grid-template-rows: auto minmax(0, 1fr) 44px;
+        padding: 6px 8px;
+      }
+      .solar-specs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3px;
+      }
+      .spec-val {
+        font-size: 0.5625rem;
+      }
+      .observatory-panel {
+        padding: 6px 8px;
+      }
+    }
+
+    /* Extreme micro-pane safeguard (<= 190px wide) */
+    @media (max-width: 190px) {
+      .solar-specs,
+      .brand-pip {
+        display: none;
+      }
+      .telemetry-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .telemetry-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 3px 6px;
+      }
+      .telemetry-cell:nth-child(n+3) {
+        display: none;
+      }
+      .telemetry-cell:nth-child(2) {
+        border-bottom: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="application/json" id="config">
+    {
+      "brand": "CHRONO",
+      "brandSub": "OPTICAL CHRONOGRAPH // 001",
+      "weekdaysEn": ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+      "weekdaysJa": ["日", "月", "火", "水", "木", "金", "土"],
+      "zoneCoords": {
+        "Asia/Tokyo": { "lat": 35.68, "lon": 139.76, "label": "TOKYO 35.68°N" },
+        "Asia/Seoul": { "lat": 37.57, "lon": 126.98, "label": "SEOUL 37.57°N" },
+        "Asia/Singapore": { "lat": 1.35, "lon": 103.82, "label": "SGP 1.35°N" },
+        "Europe/London": { "lat": 51.51, "lon": -0.13, "label": "LONDON 51.51°N" },
+        "Europe/Paris": { "lat": 48.86, "lon": 2.35, "label": "PARIS 48.86°N" },
+        "Europe/Berlin": { "lat": 52.52, "lon": 13.41, "label": "BERLIN 52.52°N" },
+        "America/New_York": { "lat": 40.71, "lon": -74.01, "label": "NYC 40.71°N" },
+        "America/Los_Angeles": { "lat": 34.05, "lon": -118.24, "label": "LA 34.05°N" },
+        "Australia/Sydney": { "lat": -33.87, "lon": 151.21, "label": "SYD 33.87°S" },
+        "UTC": { "lat": 35.0, "lon": 0.0, "label": "UTC MERIDIAN" }
+      }
+    }
+  </script>
+
+  <script type="application/json" id="seed-data">
+    {
+      "defaultTheme": "light",
+      "defaultHourFormat": 24
+    }
+  </script>
+
+  <script type="text/plain" id="mod-astro">
+    // Pure astronomical and calendar utilities (NOAA compact solar position model).
+    const Astro = {
+      pad2(n) {
+        return String(n).padStart(2, "0");
+      },
+      isLeapYear(year) {
+        return new Date(year, 1, 29).getMonth() === 1;
+      },
+      getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60000);
+        const doy = Math.floor(diff / 86400000);
+        return { doy, total: Astro.isLeapYear(date.getFullYear()) ? 366 : 365 };
+      },
+      getISOWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      },
+      formatMinutesHM(mins) {
+        if (mins == null || !Number.isFinite(mins)) return "--:--";
+        const wrapped = ((Math.round(mins) % 1440) + 1440) % 1440;
+        return `${Astro.pad2(Math.floor(wrapped / 60))}:${Astro.pad2(wrapped % 60)}`;
+      },
+      formatDurationHM(mins) {
+        if (mins == null || !Number.isFinite(mins) || mins < 0) return "--:--";
+        const total = Math.round(mins);
+        return `${Astro.pad2(Math.floor(total / 60))}h ${Astro.pad2(total % 60)}m`;
+      },
+      resolveLocation(date, config) {
+        let tz = "UTC";
+        try {
+          tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        } catch (_) {
+          tz = "UTC";
+        }
+        const preset = config.zoneCoords && config.zoneCoords[tz];
+        if (preset) {
+          return { lat: preset.lat, lon: preset.lon, label: preset.label, tz };
+        }
+        const offsetMin = -date.getTimezoneOffset();
+        const lon = offsetMin / 4;
+        const signLon = lon >= 0 ? "E" : "W";
+        return {
+          lat: 35.0,
+          lon,
+          label: `EST ${Math.abs(lon).toFixed(0)}°${signLon}`,
+          tz
+        };
+      },
+      // Returns solar elevation (deg), declination (deg), and EoT (min) at local minute `localMin`.
+      solarPositionAt(doy, totalDays, localMin, tzOffsetMin, latDeg, lonDeg) {
+        const hour = localMin / 60;
+        const gamma = (2 * Math.PI / totalDays) * (doy - 1 + (hour - 12) / 24);
+        const eqtime = 229.18 * (
+          0.000075
+          + 0.001868 * Math.cos(gamma)
+          - 0.032077 * Math.sin(gamma)
+          - 0.014615 * Math.cos(2 * gamma)
+          - 0.040849 * Math.sin(2 * gamma)
+        );
+        const declRad =
+          0.006918
+          - 0.399912 * Math.cos(gamma)
+          + 0.070257 * Math.sin(gamma)
+          - 0.006758 * Math.cos(2 * gamma)
+          + 0.000907 * Math.sin(2 * gamma)
+          - 0.002697 * Math.cos(3 * gamma)
+          + 0.00148 * Math.sin(3 * gamma);
+
+        const timeOffset = eqtime + 4 * lonDeg - tzOffsetMin;
+        const tst = localMin + timeOffset;
+        const haDeg = (tst / 4) - 180;
+        const haRad = haDeg * (Math.PI / 180);
+        const latRad = latDeg * (Math.PI / 180);
+
+        const sinAlt = Math.max(-1, Math.min(1,
+          Math.sin(latRad) * Math.sin(declRad)
+          + Math.cos(latRad) * Math.cos(declRad) * Math.cos(haRad)
+        ));
+        const altDeg = Math.asin(sinAlt) * (180 / Math.PI);
+        return {
+          altDeg,
+          declDeg: declRad * (180 / Math.PI),
+          eqtimeMin: eqtime
+        };
+      },
+      // Samples the 24-hour elevation profile and solves sunrise/transit/sunset for the day.
+      computeDailySolar(date, loc) {
+        const { doy, total } = Astro.getDayOfYear(date);
+        const tzOffsetMin = -date.getTimezoneOffset();
+        const step = 10;
+        const samples = [];
+        for (let m = 0; m <= 1440; m += step) {
+          const pos = Astro.solarPositionAt(doy, total, m, tzOffsetMin, loc.lat, loc.lon);
+          samples.push({ min: m, alt: pos.altDeg });
+        }
+
+        const noonApprox = Astro.solarPositionAt(doy, total, 720, tzOffsetMin, loc.lat, loc.lon);
+        const declRad = noonApprox.declDeg * (Math.PI / 180);
+        const latRad = loc.lat * (Math.PI / 180);
+        const zenithRad = 90.833 * (Math.PI / 180);
+        const cosHa = (Math.cos(zenithRad) / (Math.cos(latRad) * Math.cos(declRad)))
+          - (Math.tan(latRad) * Math.tan(declRad));
+
+        const transitMin = 720 - 4 * loc.lon - noonApprox.eqtimeMin + tzOffsetMin;
+        let sunriseMin = null;
+        let sunsetMin = null;
+        let daylightMin = null;
+        let polarState = "NORMAL";
+
+        if (cosHa < -1) {
+          polarState = "POLAR_DAY";
+          daylightMin = 1440;
+        } else if (cosHa > 1) {
+          polarState = "POLAR_NIGHT";
+          daylightMin = 0;
+        } else {
+          const haDeg = Math.acos(cosHa) * (180 / Math.PI);
+          sunriseMin = transitMin - haDeg * 4;
+          sunsetMin = transitMin + haDeg * 4;
+          daylightMin = sunsetMin - sunriseMin;
+        }
+
+        return {
+          doy,
+          total,
+          tzOffsetMin,
+          samples,
+          sunriseMin,
+          transitMin,
+          sunsetMin,
+          daylightMin,
+          polarState,
+          declDeg: noonApprox.declDeg,
+          eqtimeMin: noonApprox.eqtimeMin
+        };
+      }
+    };
+    return Astro;
+  </script>
+
+  <script type="text/plain" id="mod-resize">
+    // Tracks real pixel dimensions via ResizeObserver so SVGs maintain a crisp 1:1 viewBox.
+    function createResizeHook(useState, useEffect, useRef) {
+      return function useElementSize(fallbackW, fallbackH) {
+        const ref = useRef(null);
+        const [size, setSize] = useState({ width: fallbackW, height: fallbackH });
+
+        useEffect(() => {
+          const el = ref.current;
+          if (!el) return;
+
+          const update = (w, h) => {
+            const rw = Math.max(40, Math.round(w));
+            const rh = Math.max(24, Math.round(h));
+            setSize((prev) => (prev.width === rw && prev.height === rh ? prev : { width: rw, height: rh }));
+          };
+
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            update(rect.width, rect.height);
+          }
+
+          if (typeof ResizeObserver !== "undefined") {
+            const ro = new ResizeObserver((entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              const cr = entry.contentRect;
+              if (cr.width > 0 && cr.height > 0) {
+                update(cr.width, cr.height);
+              }
+            });
+            ro.observe(el);
+            return () => ro.disconnect();
+          }
+
+          const onResize = () => {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) update(r.width, r.height);
+          };
+          window.addEventListener("resize", onResize);
+          return () => window.removeEventListener("resize", onResize);
+        }, []);
+
+        return [ref, size];
+      };
+    }
+    return createResizeHook;
+  </script>
+
+  <script type="text/plain" id="mod-vernier">
+    // Renders a dual-track optical Vernier seconds scale at 60fps with 1:1 pixel geometry.
+    function VernierScaleSvg({ now, useElementSize, html }) {
+      const [wrapRef, size] = useElementSize(480, 76);
+      const w = size.width;
+      const h = size.height;
+
+      const secContinuous = now.getSeconds() + now.getMilliseconds() / 1000;
+      const padX = Math.min(18, Math.max(6, Math.round(w * 0.025)));
+      const trackW = Math.max(20, w - padX * 2);
+
+      const compact = h < 52;
+      const topRailY = compact ? Math.round(h * 0.62) + 0.5 : Math.round(h * 0.36) + 0.5;
+      const vernierRailY = Math.round(h * 0.72) + 0.5;
+
+      const labelStep = w < 210 ? 30 : w < 320 ? 15 : w < 520 ? 10 : 5;
+      const ticks = [];
+      for (let s = 0; s <= 60; s++) {
+        const x = Math.round(padX + (s / 60) * trackW) + 0.5;
+        const isMajor = s % 5 === 0;
+        const tickLen = isMajor ? (compact ? 9 : 11) : (compact ? 4 : 5);
+        ticks.push(html`
+          <line
+            key=${`t-${s}`}
+            x1=${x}
+            y1=${topRailY - tickLen}
+            x2=${x}
+            y2=${topRailY}
+            stroke=${isMajor ? "var(--text-primary)" : "var(--text-muted)"}
+            stroke-width="1"
+            stroke-opacity=${isMajor ? "0.75" : "0.5"}
+          />
+        `);
+        if (s % labelStep === 0 && h >= 40) {
+          const anchor = s === 0 ? "start" : s === 60 ? "end" : "middle";
+          ticks.push(html`
+            <text
+              key=${`l-${s}`}
+              x=${s === 0 ? x - 1 : s === 60 ? x + 1 : x}
+              y=${topRailY - tickLen - 4}
+              text-anchor=${anchor}
+              fill="var(--text-secondary)"
+              font-family="var(--font-mono)"
+              font-size=${w < 240 ? "8" : "9"}
+              letter-spacing="0.04em"
+            >${String(s).padStart(2, "0")}</text>
+          `);
+        }
+      }
+
+      const needleX = Math.round((padX + (secContinuous / 60) * trackW) * 2) / 2;
+
+      // Sliding sub-second Vernier rail centered on the current continuous second.
+      const halfSpan = w < 260 ? 1.5 : w < 440 ? 2.0 : 2.5;
+      const centerX = w / 2;
+      const pxPerSec = trackW / (halfSpan * 2);
+      const startDec = Math.floor((secContinuous - halfSpan) * 10);
+      const endDec = Math.ceil((secContinuous + halfSpan) * 10);
+      const vernierTicks = [];
+
+      if (!compact) {
+        for (let d = startDec; d <= endDec; d++) {
+          const tVal = d / 10;
+          const vx = centerX + (tVal - secContinuous) * pxPerSec;
+          if (vx < padX - 4 || vx > w - padX + 4) continue;
+          const modD = ((d % 10) + 10) % 10;
+          const isSec = modD === 0;
+          const isHalf = modD === 5;
+          const vLen = isSec ? 11 : isHalf ? 7 : 4;
+          const snappedX = Math.round(vx * 2) / 2;
+          vernierTicks.push(html`
+            <line
+              key=${`v-${d}`}
+              x1=${snappedX}
+              y1=${vernierRailY}
+              x2=${snappedX}
+              y2=${vernierRailY + vLen}
+              stroke=${isSec ? "var(--text-primary)" : "var(--text-muted)"}
+              stroke-width="1"
+              stroke-opacity=${isSec ? "0.85" : isHalf ? "0.6" : "0.38"}
+            />
+          `);
+          if (isSec && h >= 64) {
+            const secNum = ((Math.round(tVal) % 60) + 60) % 60;
+            vernierTicks.push(html`
+              <text
+                key=${`vl-${d}`}
+                x=${snappedX}
+                y=${vernierRailY + vLen + 10}
+                text-anchor="middle"
+                fill="var(--text-muted)"
+                font-family="var(--font-mono)"
+                font-size="8.5"
+              >${String(secNum).padStart(2, "0")}</text>
+            `);
+          }
+        }
+      }
+
+      const cxSnap = Math.round(centerX) + 0.5;
+
+      return html`
+        <div class="vernier-wrap" ref=${wrapRef} aria-hidden="true">
+          <svg class="fit-svg" viewBox=${`0 0 ${w} ${h}`} width=${w} height=${h}>
+            <defs>
+              <clipPath id="vernier-clip">
+                <rect x=${padX} y="0" width=${trackW} height=${h} />
+              </clipPath>
+            </defs>
+
+            <line x1=${padX} y1=${topRailY} x2=${w - padX} y2=${topRailY} stroke="var(--border-hairline)" stroke-width="1" />
+            <line x1=${padX} y1=${topRailY} x2=${needleX} y2=${topRailY} stroke="var(--text-primary)" stroke-width="1.5" />
+            <g>${ticks}</g>
+            <line x1=${needleX} y1=${topRailY - 14} x2=${needleX} y2=${topRailY + 5} stroke="var(--accent)" stroke-width="1.5" />
+
+            ${!compact && html`
+              <g clip-path="url(#vernier-clip)">
+                <line x1=${padX} y1=${vernierRailY} x2=${w - padX} y2=${vernierRailY} stroke="var(--border-hairline)" stroke-width="1" />
+                ${vernierTicks}
+              </g>
+              <line x1=${cxSnap} y1=${vernierRailY - 5} x2=${cxSnap} y2=${vernierRailY + 13} stroke="var(--accent)" stroke-width="1.5" />
+            `}
+          </svg>
+        </div>
+      `;
+    }
+    return VernierScaleSvg;
+  </script>
+
+  <script type="text/plain" id="mod-solar">
+    // Renders the astronomical 24-hour solar altitude curve with crisp 1:1 ResizeObserver scaling.
+    function SolarAltitudeSvg({ nowMin, daily, currentAltDeg, useElementSize, html }) {
+      const [wrapRef, size] = useElementSize(360, 180);
+      const w = size.width;
+      const h = size.height;
+
+      const padL = w < 220 ? 22 : 30;
+      const padR = w < 220 ? 8 : 14;
+      const padT = h < 90 ? 10 : 14;
+      const padB = h < 90 ? 16 : 22;
+      const plotW = Math.max(40, w - padL - padR);
+      const plotH = Math.max(30, h - padT - padB);
+
+      const minAlt = -90;
+      const maxAlt = 90;
+      const xOf = (min) => padL + (min / 1440) * plotW;
+      const yOf = (alt) => padT + ((maxAlt - alt) / (maxAlt - minAlt)) * plotH;
+
+      const horizonY = Math.round(yOf(0)) + 0.5;
+      const guides = h < 90 ? [0] : h < 140 ? [-30, 0, 30] : [-60, -30, 0, 30, 60];
+      const hourTicks = w < 220 ? [0, 12, 24] : [0, 6, 12, 18, 24];
+
+      // Full curve path and closed fill path strictly clipped above horizon.
+      const pts = daily.samples.map((p) => `${xOf(p.min).toFixed(1)},${yOf(p.alt).toFixed(1)}`);
+      const curveD = `M ${pts.join(" L ")}`;
+      const areaD = `M ${xOf(0).toFixed(1)},${horizonY} L ${pts.join(" L ")} L ${xOf(1440).toFixed(1)},${horizonY} Z`;
+
+      const nowX = xOf(nowMin);
+      const nowY = yOf(currentAltDeg);
+      const isDay = currentAltDeg >= 0;
+      const labelLeft = nowX > w - 66;
+      const labelX = labelLeft ? nowX - 7 : nowX + 7;
+      const labelY = Math.max(padT + 9, Math.min(h - padB - 4, nowY + (currentAltDeg > 52 ? 12 : -6)));
+
+      const srMarker = daily.sunriseMin != null && daily.sunriseMin >= 0 && daily.sunriseMin <= 1440
+        ? xOf(daily.sunriseMin) : null;
+      const ssMarker = daily.sunsetMin != null && daily.sunsetMin >= 0 && daily.sunsetMin <= 1440
+        ? xOf(daily.sunsetMin) : null;
+
+      return html`
+        <div class="solar-wrap" ref=${wrapRef} aria-label="24-hour solar altitude curve">
+          <svg class="fit-svg" viewBox=${`0 0 ${w} ${h}`} width=${w} height=${h}>
+            <defs>
+              <clipPath id="solar-above-clip">
+                <rect x=${padL} y=${padT} width=${plotW} height=${Math.max(0, horizonY - padT)} />
+              </clipPath>
+              <clipPath id="solar-below-clip">
+                <rect x=${padL} y=${horizonY} width=${plotW} height=${Math.max(0, padT + plotH - horizonY)} />
+              </clipPath>
+            </defs>
+
+            ${guides.map((deg) => {
+              const gy = Math.round(yOf(deg)) + 0.5;
+              const isHorizon = deg === 0;
+              return html`
+                <g key=${`g-${deg}`}>
+                  <line
+                    x1=${padL}
+                    y1=${gy}
+                    x2=${w - padR}
+                    y2=${gy}
+                    stroke=${isHorizon ? "var(--border-strong)" : "var(--solar-grid)"}
+                    stroke-width="1"
+                    stroke-dasharray=${isHorizon ? "none" : "2 4"}
+                  />
+                  <text
+                    x=${padL - 5}
+                    y=${gy + 3}
+                    text-anchor="end"
+                    fill=${isHorizon ? "var(--text-secondary)" : "var(--text-muted)"}
+                    font-family="var(--font-mono)"
+                    font-size="8"
+                  >${deg > 0 ? `+${deg}` : deg}°</text>
+                </g>
+              `;
+            })}
+
+            ${hourTicks.map((hr) => {
+              const hx = Math.round(xOf(hr * 60)) + 0.5;
+              const anchor = hr === 0 ? "start" : hr === 24 ? "end" : "middle";
+              return html`
+                <g key=${`h-${hr}`}>
+                  <line
+                    x1=${hx}
+                    y1=${horizonY - 2.5}
+                    x2=${hx}
+                    y2=${horizonY + 2.5}
+                    stroke="var(--text-muted)"
+                    stroke-width="1"
+                    stroke-opacity="0.5"
+                  />
+                  <text
+                    x=${hx}
+                    y=${h - 4}
+                    text-anchor=${anchor}
+                    fill="var(--text-muted)"
+                    font-family="var(--font-mono)"
+                    font-size="8"
+                  >${String(hr).padStart(2, "0")}</text>
+                </g>
+              `;
+            })}
+
+            <path d=${areaD} fill="var(--solar-fill)" clip-path="url(#solar-above-clip)" />
+            <path d=${curveD} fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-opacity="0.65" clip-path="url(#solar-below-clip)" />
+            <path d=${curveD} fill="none" stroke="var(--text-primary)" stroke-width="1.5" clip-path="url(#solar-above-clip)" />
+
+            ${srMarker != null && html`
+              <polygon
+                points=${`${srMarker},${horizonY - 3.5} ${srMarker + 3.5},${horizonY} ${srMarker},${horizonY + 3.5} ${srMarker - 3.5},${horizonY}`}
+                fill="var(--bg-surface)"
+                stroke="var(--text-primary)"
+                stroke-width="1"
+              />
+            `}
+            ${ssMarker != null && html`
+              <polygon
+                points=${`${ssMarker},${horizonY - 3.5} ${ssMarker + 3.5},${horizonY} ${ssMarker},${horizonY + 3.5} ${ssMarker - 3.5},${horizonY}`}
+                fill="var(--bg-surface)"
+                stroke="var(--text-primary)"
+                stroke-width="1"
+              />
+            `}
+
+            <line
+              x1=${nowX.toFixed(1)}
+              y1=${padT}
+              x2=${nowX.toFixed(1)}
+              y2=${padT + plotH}
+              stroke="var(--accent)"
+              stroke-width="1"
+              stroke-opacity="0.45"
+              stroke-dasharray="2 3"
+            />
+            <circle
+              cx=${nowX.toFixed(1)}
+              cy=${nowY.toFixed(1)}
+              r="3.5"
+              fill=${isDay ? "var(--accent)" : "var(--bg-surface)"}
+              stroke="var(--accent)"
+              stroke-width="1.5"
+            />
+            ${w >= 170 && h >= 76 && html`
+              <text
+                x=${labelX.toFixed(1)}
+                y=${labelY.toFixed(1)}
+                text-anchor=${labelLeft ? "end" : "start"}
+                fill="var(--accent)"
+                font-family="var(--font-mono)"
+                font-size="8.5"
+                font-weight="500"
+              >${currentAltDeg >= 0 ? "+" : ""}${currentAltDeg.toFixed(1)}°</text>
+            `}
+          </svg>
+        </div>
+      `;
+    }
+    return SolarAltitudeSvg;
+  </script>
+
+  <script type="text/plain" id="mod-telemetry">
+    // Renders the astronomical spec cells and the bottom 4-metric telemetry bar.
+    function SolarSpecs({ daily, Astro, html }) {
+      const srLabel = daily.polarState === "NORMAL" ? Astro.formatMinutesHM(daily.sunriseMin) : daily.polarState === "POLAR_DAY" ? "24H" : "--:--";
+      const ssLabel = daily.polarState === "NORMAL" ? Astro.formatMinutesHM(daily.sunsetMin) : daily.polarState === "POLAR_DAY" ? "24H" : "--:--";
+      const transitLabel = Astro.formatMinutesHM(daily.transitMin);
+      const declSign = daily.declDeg >= 0 ? "+" : "";
+      const eotSign = daily.eqtimeMin >= 0 ? "+" : "";
+
+      return html`
+        <div class="solar-specs">
+          <div class="spec-item">
+            <span class="spec-key">Sunrise</span>
+            <span class="spec-val">${srLabel}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Transit</span>
+            <span class="spec-val">${transitLabel}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Sunset</span>
+            <span class="spec-val">${ssLabel}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Daylight</span>
+            <span class="spec-val">${Astro.formatDurationHM(daily.daylightMin)}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Declination</span>
+            <span class="spec-val">${declSign}${daily.declDeg.toFixed(2)}°</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Eq. of Time</span>
+            <span class="spec-val">${eotSign}${daily.eqtimeMin.toFixed(1)}m</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function TelemetryBar({ now, daily, nowMin, Astro, html }) {
+      const utcStr = `${Astro.pad2(now.getUTCHours())}:${Astro.pad2(now.getUTCMinutes())}:${Astro.pad2(now.getUTCSeconds())}`;
+      const isoWeek = Astro.getISOWeek(now);
+      const qtr = Math.floor(now.getMonth() / 3) + 1;
+
+      let daylightPct = "0.0%";
+      if (daily.polarState === "POLAR_DAY") {
+        daylightPct = "100.0%";
+      } else if (daily.polarState === "POLAR_NIGHT") {
+        daylightPct = "0.0%";
+      } else if (daily.sunriseMin != null && daily.sunsetMin != null) {
+        if (nowMin <= daily.sunriseMin) {
+          daylightPct = "PRE 0%";
+        } else if (nowMin >= daily.sunsetMin) {
+          daylightPct = "POST 100%";
+        } else {
+          const pct = ((nowMin - daily.sunriseMin) / (daily.sunsetMin - daily.sunriseMin)) * 100;
+          daylightPct = `${pct.toFixed(1)}%`;
+        }
+      }
+
+      return html`
+        <footer class="telemetry-bar" aria-label="Time telemetry">
+          <div class="telemetry-cell">
+            <span class="telemetry-key">UTC Reference</span>
+            <span class="telemetry-val">${utcStr}</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-key">Day of Year</span>
+            <span class="telemetry-val">${String(daily.doy).padStart(3, "0")} / ${daily.total}</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-key">ISO Week / Qtr</span>
+            <span class="telemetry-val">W${Astro.pad2(isoWeek)} // Q${qtr}</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-key">Daylight Cycle</span>
+            <span class="telemetry-val">${daylightPct}</span>
+          </div>
+        </footer>
+      `;
+    }
+
+    return { SolarSpecs, TelemetryBar };
+  </script>
+
+  <script type="module">
+    import { html, render, useState, useEffect, useRef } from "https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.module.js";
+
+    function readJSON(id) {
+      return JSON.parse(document.getElementById(id).textContent);
+    }
+
+    function loadMod(id) {
+      const raw = document.getElementById(id).textContent;
+      return new Function(raw)();
+    }
+
+    function runSelfCheck() {
+      readJSON("config");
+      readJSON("seed-data");
+      ["mod-astro", "mod-resize", "mod-vernier", "mod-solar", "mod-telemetry"].forEach(loadMod);
+    }
+
+    try {
+      runSelfCheck();
+      const config = readJSON("config");
+      const seed = readJSON("seed-data");
+      const Astro = loadMod("mod-astro");
+      const createResizeHook = loadMod("mod-resize");
+      const VernierScaleSvg = loadMod("mod-vernier");
+      const SolarAltitudeSvg = loadMod("mod-solar");
+      const { SolarSpecs, TelemetryBar } = loadMod("mod-telemetry");
+      const useElementSize = createResizeHook(useState, useEffect, useRef);
+
+      function App() {
+        const [now, setNow] = useState(() => new Date());
+        const [theme, setTheme] = useState(seed.defaultTheme);
+        const [hourFormat, setHourFormat] = useState(seed.defaultHourFormat);
+
+        const solarCacheRef = useRef({ key: "", loc: null, daily: null });
+
+        useEffect(() => {
+          document.documentElement.setAttribute("data-theme", theme);
+        }, [theme]);
+
+        useEffect(() => {
+          const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          let rafId = null;
+          let intervalId = null;
+
+          const startLoop = () => {
+            if (reduced) {
+              intervalId = setInterval(() => setNow(new Date()), 1000);
+            } else {
+              const tick = () => {
+                setNow(new Date());
+                rafId = requestAnimationFrame(tick);
+              };
+              rafId = requestAnimationFrame(tick);
+            }
+          };
+
+          const stopLoop = () => {
+            if (rafId != null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            if (intervalId != null) {
+              clearInterval(intervalId);
+              intervalId = null;
+            }
+          };
+
+          const onVisibility = () => {
+            stopLoop();
+            if (!document.hidden) {
+              setNow(new Date());
+              startLoop();
+            }
+          };
+
+          startLoop();
+          document.addEventListener("visibilitychange", onVisibility);
+          return () => {
+            stopLoop();
+            document.removeEventListener("visibilitychange", onVisibility);
+          };
+        }, []);
+
+        useEffect(() => {
+          const onKey = (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const k = e.key ? e.key.toLowerCase() : "";
+            if (k === "t") setTheme((prev) => (prev === "light" ? "dark" : "light"));
+            if (k === "h") setHourFormat((prev) => (prev === 24 ? 12 : 24));
+          };
+          window.addEventListener("keydown", onKey);
+          return () => window.removeEventListener("keydown", onKey);
+        }, []);
+
+        // Recompute daily solar curve once per local calendar day.
+        const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+        if (solarCacheRef.current.key !== dayKey) {
+          const loc = Astro.resolveLocation(now, config);
+          solarCacheRef.current = {
+            key: dayKey,
+            loc,
+            daily: Astro.computeDailySolar(now, loc)
+          };
+        }
+        const { loc, daily } = solarCacheRef.current;
+
+        const hoursRaw = now.getHours();
+        const displayHour = hourFormat === 12 ? (hoursRaw % 12 || 12) : hoursRaw;
+        const hh = Astro.pad2(displayHour);
+        const mm = Astro.pad2(now.getMinutes());
+        const ss = Astro.pad2(now.getSeconds());
+        const dec = String(Math.floor(now.getMilliseconds() / 100));
+        const meridiem = hourFormat === 12 ? (hoursRaw < 12 ? "AM" : "PM") : "24H";
+
+        const nowMin = hoursRaw * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const currentPos = Astro.solarPositionAt(daily.doy, daily.total, nowMin, daily.tzOffsetMin, loc.lat, loc.lon);
+        const tzOffsetHrs = -now.getTimezoneOffset() / 60;
+        const tzTag = `UTC${tzOffsetHrs >= 0 ? "+" : ""}${tzOffsetHrs}`;
+        const dateJa = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+        return html`
+          <div class="shell">
+            <header class="topbar">
+              <div class="brand">
+                <span class="brand-pip" aria-hidden="true"></span>
+                <span class="brand-wordmark">${config.brand}</span>
+                <span class="brand-sub">${config.brandSub}</span>
+              </div>
+              <div class="controls" role="group" aria-label="Display controls">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  aria-pressed=${hourFormat === 12}
+                  aria-label="Toggle 24-hour and 12-hour format"
+                  onClick=${() => setHourFormat((prev) => (prev === 24 ? 12 : 24))}
+                >${hourFormat === 24 ? "24H" : "12H"}</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  aria-pressed=${theme === "dark"}
+                  aria-label="Toggle light and dark theme"
+                  onClick=${() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+                >${theme === "light" ? "DARK" : "LIGHT"}</button>
+              </div>
+            </header>
+
+            <main class="workspace">
+              <section class="clock-stage" aria-label="Digital chronograph">
+                <div class="stage-meta">
+                  <div class="meta-row">
+                    <span class="date-serif">${dateJa}</span>
+                    <span class="weekday-label">${config.weekdaysJa[now.getDay()]} · ${config.weekdaysEn[now.getDay()]}</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="format-slot" aria-live="polite">${meridiem}</span>
+                    <span class="tz-label">${loc.label} · ${tzTag}</span>
+                  </div>
+                </div>
+
+                <div class="clock-face-wrap">
+                  <div class="clock-readout" role="timer" aria-live="off">
+                    <span>${hh}</span><span class="clock-colon">:</span><span>${mm}</span><span class="clock-colon">:</span><span class="clock-sec">${ss}</span><span class="clock-dec">.${dec}</span>
+                  </div>
+                </div>
+
+                <${VernierScaleSvg} now=${now} useElementSize=${useElementSize} html=${html} />
+              </section>
+
+              <aside class="observatory-panel" aria-label="Solar altitude and ephemeris">
+                <div class="obs-header">
+                  <span class="micro-label">Solar Altitude</span>
+                  <span class="obs-alt">
+                    EL <span class="accent-val">${currentPos.altDeg >= 0 ? "+" : ""}${currentPos.altDeg.toFixed(1)}°</span>
+                  </span>
+                </div>
+
+                <${SolarAltitudeSvg}
+                  nowMin=${nowMin}
+                  daily=${daily}
+                  currentAltDeg=${currentPos.altDeg}
+                  useElementSize=${useElementSize}
+                  html=${html}
+                />
+
+                <${SolarSpecs} daily=${daily} Astro=${Astro} html=${html} />
+              </aside>
+            </main>
+
+            <${TelemetryBar} now=${now} daily=${daily} nowMin=${nowMin} Astro=${Astro} html=${html} />
+          </div>
+        `;
+      }
+
+      render(html`<${App} />`, document.getElementById("app"));
+    } catch (err) {
+      document.getElementById("app").innerHTML =
+        `<div style="padding:24px;font-family:monospace;color:#C8102E;">Runtime Error: ${String(err && err.message ? err.message : err)}</div>`;
+    }
+  </script>
+</body>
+</html>
