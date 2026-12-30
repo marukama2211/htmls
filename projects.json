@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-31_local-inference",
+    "slug": "local-inference",
+    "date": "2026-12-31",
+    "title": "LOCAL INFERENCE — Alpine Cartographic LLM",
+    "description": "WebGPUとWASM自動フォールバックに対応したブラウザ完結型ローカルLLM推論器。Transformers.js v4と日本語軽量モデル（Qwen2.5 / LFM2.5 / Gemma 2・3 / Qwen3）を単一HTMLで実行。",
+    "tags": [
+      "Local LLM",
+      "WebGPU",
+      "WebAssembly",
+      "Transformers.js",
+      "ONNX",
+      "日本語LLM",
+      "ブラウザAI"
+    ],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-31_local-inference/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-31_local-inference",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-31_local-inference/README.md",
+    "relativePath": "projects/2026-12-31_local-inference/index.html"
+  },
+  {
+    "id": "2026-12-30_koseki",
+    "slug": "koseki",
+    "date": "2026-12-30",
+    "title": "光跡（Kōseki）— 2D光学レイトレーシング・スタジオ",
+    "description": "スネルの法則・フレネル反射・コーシー波長分散に基づく物理ベース2D光学レイトレーシング＆レンズ・プリズム実験スタジオ",
+    "tags": [],
+    "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-30_koseki/",
+    "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-30_koseki",
+    "readmeUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-30_koseki/README.md",
+    "relativePath": "projects/2026-12-30_koseki/index.html"
+  },
+  {
     "id": "2026-12-23_sketch-timelapse",
     "slug": "sketch-timelapse",
     "date": "2026-12-23",
