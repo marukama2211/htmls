@@ -30,7 +30,7 @@ SAMPLE_PROJECTS = [
         "slug": "sample-tool",
         "date": "2026-12-10",
         "title": "Sample <Tool> & Demo",
-        "description": "ブラウザだけで動く無料ツール",
+        "description": "ブラウザだけで動く無料ツール <!-- SEO_JSONLD_END --> <script>alert(1)</script>",
         "tags": [],
         "pagesUrl": "https://marukama2211.github.io/htmls/projects/2026-12-10_sample-tool/",
         "repoUrl": "https://github.com/marukama2211/htmls/tree/main/projects/2026-12-10_sample-tool",
@@ -55,6 +55,17 @@ class TestSyncProjectsSEO(unittest.TestCase):
             summary = sync_projects.extract_readme_summary(readme)
             self.assertEqual(summary, "強調タイトル を含む説明文です。")
 
+    def test_metadata_parser_extracts_valid_x_category(self) -> None:
+        parser = sync_projects.MetadataParser()
+        parser.feed(
+            '<html><head><title>Book</title><meta name="x-category" content="Learning"></head></html>'
+        )
+        self.assertEqual(parser.category, "learning")
+
+        invalid_parser = sync_projects.MetadataParser()
+        invalid_parser.feed('<html><head><meta name="x-category" content="unknown"></head></html>')
+        self.assertIsNone(invalid_parser.category)
+
     def test_generate_sitemap_xml_valid_and_deterministic(self) -> None:
         xml_str = sync_projects.generate_sitemap_xml(SAMPLE_PROJECTS)
         root = ET.fromstring(xml_str)
@@ -69,10 +80,16 @@ class TestSyncProjectsSEO(unittest.TestCase):
         self.assertEqual(lastmods[1], "2026-12-16")
         self.assertEqual(xml_str, sync_projects.generate_sitemap_xml(SAMPLE_PROJECTS))
 
-    def test_build_jsonld_block_is_non_commercial_and_valid_json(self) -> None:
+    def test_build_jsonld_block_escapes_all_lt_and_is_non_commercial(self) -> None:
         block = sync_projects.build_jsonld_block(SAMPLE_PROJECTS)
         self.assertIn('<script type="application/ld+json">', block)
         json_text = block.split('<script type="application/ld+json">', 1)[1].rsplit("</script>", 1)[0].strip()
+        # 生の `<` が一切残らないこと（<!-- / <script / </script> / マーカー誤爆防止）
+        self.assertNotIn("<", json_text)
+        self.assertNotIn("<!--", json_text)
+        self.assertNotIn("<script", json_text)
+        self.assertIn("\\u003c", json_text)
+
         data = json.loads(json_text)
         self.assertEqual(data["@context"], "https://schema.org")
         graph = data["@graph"]
@@ -88,7 +105,7 @@ class TestSyncProjectsSEO(unittest.TestCase):
         self.assertNotIn('"Offer"', json_text)
         self.assertNotIn('"price"', json_text)
 
-    def test_inject_seo_into_index_html_is_idempotent_and_escapes_html(self) -> None:
+    def test_inject_seo_into_index_html_is_idempotent_even_with_marker_in_description(self) -> None:
         template = (
             "<!doctype html><html><head>"
             "<!-- SEO_JSONLD_START --><!-- SEO_JSONLD_END -->"
@@ -105,13 +122,21 @@ class TestSyncProjectsSEO(unittest.TestCase):
             self.assertTrue(changed1)
             self.assertIn("Sample &lt;Tool&gt; &amp; Demo", content1)
             self.assertIn("application/ld+json", content1)
-            self.assertIn("https://marukama2211.github.io/htmls/projects/2026-12-16_lumiere-vecteur/", content1)
+            # マーカーが正確に1組ずつだけ存在すること
+            self.assertEqual(content1.count(sync_projects.SEO_JSONLD_END), 1)
 
             # 2回目は完全冪等
             changed2 = sync_projects.inject_seo_into_index_html(SAMPLE_PROJECTS, index_path)
             content2 = index_path.read_text(encoding="utf-8")
             self.assertFalse(changed2)
             self.assertEqual(content1, content2)
+
+    def test_inject_seo_raises_when_markers_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            index_path = Path(tmp) / "index.html"
+            index_path.write_text("<!doctype html><html><body></body></html>", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                sync_projects.inject_seo_into_index_html(SAMPLE_PROJECTS, index_path)
 
 
 if __name__ == "__main__":

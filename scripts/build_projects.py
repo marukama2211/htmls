@@ -7,7 +7,8 @@ package.json に build スクリプトを持つプロジェクトおよび porta
 - ビルド対象プロジェクトはソースをサブディレクトリ（例: src/）に置き、
   プロジェクトルートの index.html はコミットしない（CI が成果物から生成する）。
 - 成果物ディレクトリは dist/ または build/。配置後に削除される。
-- portal/ はリポジトリルートの index.html と assets/portal/ へビルド出力する。
+- portal/ は portal/package-lock.json を必須として `npm ci` で再現ビルドし、
+  portal/dist/ をルート index.html と assets/portal/ へ配置後に portal/dist/ を削除する。
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PROJECTS_DIR = ROOT_DIR / "projects"
 PORTAL_DIR = ROOT_DIR / "portal"
+PORTAL_DIST_DIR = PORTAL_DIR / "dist"
 PORTAL_ASSETS_DIR = ROOT_DIR / "assets" / "portal"
 OUTPUT_DIR_NAMES = ("dist", "build")
 
@@ -84,18 +86,28 @@ def build_project(project_dir: Path) -> None:
 
 
 def build_portal() -> None:
-    """portal/（React + Tealmac UI）をビルドし、ルート index.html と assets/portal/ を更新する。"""
+    """portal/（React + Tealmac UI）を `npm ci` で再現ビルドし、ルート index.html と assets/portal/ を更新する。"""
     if not has_build_script(PORTAL_DIR):
         return
+    if not (PORTAL_DIR / "package-lock.json").is_file():
+        raise RuntimeError("portal/package-lock.json が存在しません（再現性確保のため npm ci 必須）")
+
     print("[build] portal: ビルドを開始")
+    run(["npm", "ci", "--no-audit", "--no-fund"], PORTAL_DIR)
+    run(["npm", "run", "build"], PORTAL_DIR)
+
+    dist_index = PORTAL_DIST_DIR / "index.html"
+    dist_assets = PORTAL_DIST_DIR / "assets" / "portal"
+    if not dist_index.is_file():
+        raise RuntimeError("portal/dist/index.html が生成されませんでした")
+
     if PORTAL_ASSETS_DIR.is_dir():
         shutil.rmtree(PORTAL_ASSETS_DIR)
-    if (PORTAL_DIR / "package-lock.json").is_file():
-        run(["npm", "ci", "--no-audit", "--no-fund"], PORTAL_DIR)
-    else:
-        run(["npm", "install", "--no-audit", "--no-fund"], PORTAL_DIR)
-    run(["npm", "run", "build"], PORTAL_DIR)
-    print("[build] portal: ルート index.html と assets/portal/ を更新しました")
+    if dist_assets.is_dir():
+        shutil.copytree(dist_assets, PORTAL_ASSETS_DIR)
+    shutil.copy2(dist_index, ROOT_DIR / "index.html")
+    shutil.rmtree(PORTAL_DIST_DIR)
+    print("[build] portal: portal/dist からルート index.html と assets/portal/ を更新しました")
 
 
 def main() -> None:

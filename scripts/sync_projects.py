@@ -24,6 +24,8 @@ PORTAL_DESCRIPTION = (
     "ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
 )
 
+VALID_CATEGORIES = frozenset({"game", "design", "tool", "learning"})
+
 SEO_JSONLD_START = "<!-- SEO_JSONLD_START -->"
 SEO_JSONLD_END = "<!-- SEO_JSONLD_END -->"
 SEO_CATALOG_START = "<!-- SEO_CATALOG_START -->"
@@ -37,7 +39,7 @@ INDEX_HTML_PATH = ROOT_DIR / "index.html"
 
 
 class MetadataParser(HTMLParser):
-    """HTML から title / meta description / keywords を抽出する軽量パーサー。"""
+    """HTML から title / meta description / keywords / x-category を抽出する軽量パーサー。"""
 
     def __init__(self) -> None:
         super().__init__()
@@ -45,6 +47,7 @@ class MetadataParser(HTMLParser):
         self.title_parts: list[str] = []
         self.description = ""
         self.tags: list[str] = []
+        self.category: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag_lower = tag.lower()
@@ -61,6 +64,10 @@ class MetadataParser(HTMLParser):
                     cleaned = item.strip()
                     if cleaned and cleaned not in self.tags:
                         self.tags.append(cleaned)
+            elif name == "x-category" and content and not self.category:
+                normalized = content.lower()
+                if normalized in VALID_CATEGORIES:
+                    self.category = normalized
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "title":
@@ -78,16 +85,13 @@ class MetadataParser(HTMLParser):
 def clean_markdown_text(text: str) -> str:
     """README等に含まれるインラインMarkdown記法をプレーンテキストへ正規化する。"""
     cleaned = text
-    # 画像・リンク記法をラベルテキストのみに展開
     cleaned = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", cleaned)
     cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
-    # インラインコード・太字・斜体・取り消し線を除去
     cleaned = re.sub(r"`([^`]+)`", r"\1", cleaned)
     cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
     cleaned = re.sub(r"__([^_]+)__", r"\1", cleaned)
     cleaned = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", cleaned)
     cleaned = re.sub(r"~~([^~]+)~~", r"\1", cleaned)
-    # 先頭の引用・箇条書き記号を除去
     cleaned = re.sub(r"^\s*(?:>+|[-*+])\s+", "", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned
@@ -185,20 +189,21 @@ def collect_projects() -> list[dict[str, object]]:
         rel_dir = f"projects/{dir_name}"
         encoded_dir = f"projects/{quote(dir_name)}"
 
-        projects.append(
-            {
-                "id": dir_name,
-                "slug": slug,
-                "date": date_str,
-                "title": parser.title or slug,
-                "description": description or "Webアプリケーション",
-                "tags": parser.tags,
-                "pagesUrl": f"{BASE_PAGES_URL}{encoded_dir}/",
-                "repoUrl": f"{BASE_REPO_URL}{encoded_dir}",
-                "readmeUrl": f"{BASE_REPO_URL}{encoded_dir}/README.md" if has_readme else None,
-                "relativePath": f"{rel_dir}/index.html",
-            }
-        )
+        entry: dict[str, object] = {
+            "id": dir_name,
+            "slug": slug,
+            "date": date_str,
+            "title": parser.title or slug,
+            "description": description or "Webアプリケーション",
+            "tags": parser.tags,
+            "pagesUrl": f"{BASE_PAGES_URL}{encoded_dir}/",
+            "repoUrl": f"{BASE_REPO_URL}{encoded_dir}",
+            "readmeUrl": f"{BASE_REPO_URL}{encoded_dir}/README.md" if has_readme else None,
+            "relativePath": f"{rel_dir}/index.html",
+        }
+        if parser.category:
+            entry["category"] = parser.category
+        projects.append(entry)
 
     return projects
 
@@ -307,7 +312,8 @@ def build_jsonld_block(projects: list[dict[str, object]]) -> str:
         ],
     }
 
-    serialized = json.dumps(graph, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    # `<` をすべて `\u003c` へエスケープし、</script> / <!-- / <script / マーカー誤爆を防ぐ
+    serialized = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", "\\u003c")
     return f'<script type="application/ld+json">\n{serialized}\n</script>'
 
 
@@ -347,9 +353,9 @@ def build_static_catalog_html(projects: list[dict[str, object]]) -> str:
 
 def _replace_marker_block(content: str, start_marker: str, end_marker: str, payload: str) -> str:
     pattern = re.compile(re.escape(start_marker) + r".*?" + re.escape(end_marker), re.DOTALL)
-    replacement = f"{start_marker}\n{payload}\n{end_marker}"
     if not pattern.search(content):
-        return content
+        raise ValueError(f"SEO注入マーカーが見つかりません: {start_marker} ... {end_marker}")
+    replacement = f"{start_marker}\n{payload}\n{end_marker}"
     return pattern.sub(lambda _: replacement, content, count=1)
 
 
@@ -359,7 +365,7 @@ def inject_seo_into_index_html(
 ) -> bool:
     """index.html 内のマーカー間に JSON-LD と静的カタログHTMLを冪等に注入する。"""
     if not index_path.is_file():
-        return False
+        raise FileNotFoundError(f"index.html が見つかりません: {index_path}")
     original = index_path.read_text(encoding="utf-8")
     updated = _replace_marker_block(original, SEO_JSONLD_START, SEO_JSONLD_END, build_jsonld_block(projects))
     updated = _replace_marker_block(
