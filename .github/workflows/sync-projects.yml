@@ -8,6 +8,7 @@ on:
       - README.md
       - index.html
       - projects.json
+      - sitemap.xml
       - AGENTS.md
   workflow_dispatch:
 
@@ -16,14 +17,18 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  sync-projects:
+  build-and-sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: リポジトリをチェックアウト
+      - name: リポジトリをチェックアウト（認証情報なし）
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Pythonをセットアップ
         uses: actions/setup-python@v5
@@ -35,11 +40,48 @@ jobs:
         with:
           node-version: '22'
 
-      - name: ビルド必須プロジェクトをビルド
+      - name: OGP画像（1200x630 PNG）を生成
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin fonts-noto-cjk
+          rsvg-convert -w 1200 -h 630 assets/og-card.svg -o assets/og-card.png
+
+      - name: ポータルおよびビルド必須プロジェクトをビルド
         run: python3 scripts/build_projects.py
 
-      - name: プロジェクトを同期
+      - name: プロジェクトとSEOメタデータを同期
         run: python3 scripts/sync_projects.py
+
+      - name: 生成物をアーカイブ
+        run: |
+          tar -czf generated-outputs.tar.gz \
+            projects \
+            projects.json \
+            sitemap.xml \
+            index.html \
+            assets/portal \
+            assets/og-card.png
+
+      - name: 生成物をartifactとしてアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-outputs
+          path: generated-outputs.tar.gz
+          retention-days: 1
+
+  commit-outputs:
+    needs: build-and-sync
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: 生成物artifactをダウンロード
+        uses: actions/download-artifact@v4
+        with:
+          name: sync-outputs
 
       - name: 変更をコミットしてプッシュ
         run: |
@@ -47,19 +89,20 @@ jobs:
             if [ "$attempt" -gt 1 ]; then
               git fetch origin main
               git reset --hard origin/main
-              python3 scripts/build_projects.py
-              python3 scripts/sync_projects.py
             fi
 
-            if [ -z "$(git status --porcelain -- projects projects.json)" ]; then
+            rm -rf assets/portal
+            tar -xzf generated-outputs.tar.gz
+
+            if [ -z "$(git status --porcelain -- projects projects.json sitemap.xml index.html assets/portal assets/og-card.png)" ]; then
               echo "変更はありません。"
               exit 0
             fi
 
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A projects projects.json
-            git commit -m "chore: projectsのHTMLを正規化しprojects.jsonを更新 [skip ci]"
+            git add -A projects projects.json sitemap.xml index.html assets/portal assets/og-card.png
+            git commit -m "chore: ポータル・projectsをビルドしprojects.jsonとSEOメタデータを更新 [skip ci]"
 
             if git push origin HEAD:main; then
               exit 0

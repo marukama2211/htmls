@@ -1,0 +1,46 @@
+name: Verify PR (Tests & Portal Build)
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: リポジトリをチェックアウト（認証情報なし）
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pythonをセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Node.jsをセットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Python SEO・同期テストを実行
+        run: PYTHONPATH=scripts python3 -m unittest scripts/test_sync_projects.py -v
+
+      - name: Portal 依存解決・テスト・ビルドを実行
+        working-directory: portal
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+
+      - name: SEO注入の冪等性を検証
+        run: |
+          cp portal/dist/index.html index.html
+          python3 scripts/sync_projects.py
+          python3 scripts/sync_projects.py

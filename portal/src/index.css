@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Official Tealmac UI Preset: preset-tealmac (MIT)
+ * Extracted verbatim from https://ui.tealmac.com/r/presets/tealmac.json
+ * Typography & interaction guidelines grounded in Digital Agency DADS + interfaces.rauno.me
+ */
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.986 0.004 196);
+  --foreground: oklch(0.2 0.022 210);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.022 210);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.022 210);
+  --primary: oklch(0.5 0.092 192);
+  --primary-foreground: oklch(0.988 0.008 190);
+  --secondary: oklch(0.958 0.01 196);
+  --secondary-foreground: oklch(0.26 0.03 205);
+  --muted: oklch(0.958 0.008 200);
+  --muted-foreground: oklch(0.49 0.022 210);
+  --accent: oklch(0.948 0.028 188);
+  --accent-foreground: oklch(0.34 0.068 194);
+  --destructive: oklch(0.55 0.2 26);
+  --border: oklch(0.912 0.01 200);
+  --input: oklch(0.68 0.02 205);
+  --ring: oklch(0.6 0.1 190);
+  --chart-1: oklch(0.6 0.105 188);
+  --chart-2: oklch(0.62 0.13 240);
+  --chart-3: oklch(0.76 0.14 78);
+  --chart-4: oklch(0.64 0.17 22);
+  --chart-5: oklch(0.58 0.16 300);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.2 0.022 210);
+  --sidebar-primary: oklch(0.5 0.092 192);
+  --sidebar-primary-foreground: oklch(0.988 0.008 190);
+  --sidebar-accent: oklch(0.948 0.028 188);
+  --sidebar-accent-foreground: oklch(0.34 0.068 194);
+  --sidebar-border: oklch(0.912 0.01 200);
+  --sidebar-ring: oklch(0.6 0.1 190);
+}
+
+.dark {
+  --background: oklch(0.168 0.014 212);
+  --foreground: oklch(0.962 0.006 196);
+  --card: oklch(0.2 0.016 212);
+  --card-foreground: oklch(0.962 0.006 196);
+  --popover: oklch(0.218 0.018 212);
+  --popover-foreground: oklch(0.962 0.006 196);
+  --primary: oklch(0.78 0.118 184);
+  --primary-foreground: oklch(0.2 0.035 205);
+  --secondary: oklch(0.26 0.018 212);
+  --secondary-foreground: oklch(0.962 0.006 196);
+  --muted: oklch(0.25 0.016 212);
+  --muted-foreground: oklch(0.72 0.022 205);
+  --accent: oklch(0.29 0.042 196);
+  --accent-foreground: oklch(0.93 0.04 186);
+  --destructive: oklch(0.68 0.19 24);
+  --border: oklch(0.9 0.02 200 / 10%);
+  --input: oklch(0.9 0.02 200 / 18%);
+  --ring: oklch(0.72 0.11 186);
+  --chart-1: oklch(0.76 0.12 184);
+  --chart-2: oklch(0.72 0.13 240);
+  --chart-3: oklch(0.82 0.14 82);
+  --chart-4: oklch(0.72 0.16 22);
+  --chart-5: oklch(0.72 0.14 300);
+  --sidebar: oklch(0.2 0.016 212);
+  --sidebar-foreground: oklch(0.962 0.006 196);
+  --sidebar-primary: oklch(0.78 0.118 184);
+  --sidebar-primary-foreground: oklch(0.2 0.035 205);
+  --sidebar-accent: oklch(0.29 0.042 196);
+  --sidebar-accent-foreground: oklch(0.93 0.04 186);
+  --sidebar-border: oklch(0.9 0.02 200 / 10%);
+  --sidebar-ring: oklch(0.72 0.11 186);
+}
+
+@theme inline {
+  --font-sans: "Inter", "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --spacing: 0.25rem;
+  --shadow-2xs: 0 1px rgb(0 0 0 / 0.04);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  button,
+  [role="button"],
+  a[href] {
+    touch-action: manipulation;
+  }
+}
+
+/* View Transitions API support for Tealmac useThemeTransition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#0e6f68" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#14968c" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f5faf9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#f5faf9"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Logo mark -->
+  <rect x="88" y="92" width="56" height="56" rx="14" fill="#0e6f68"/>
+  <rect x="100" y="104" width="13" height="13" rx="3" fill="#f5faf9"/>
+  <rect x="119" y="104" width="13" height="13" rx="3" fill="#7fe2d7"/>
+  <rect x="100" y="123" width="13" height="13" rx="3" fill="#7fe2d7" fill-opacity="0.8"/>
+  <rect x="119" y="123" width="13" height="13" rx="3" fill="#f5faf9"/>
+
+  <text x="162" y="130" fill="#132528" font-family="Inter, 'Noto Sans JP', system-ui, sans-serif" font-size="28" font-weight="600">marukama HTML Apps Portal</text>
+
+  <!-- Pill -->
+  <rect x="88" y="196" width="440" height="44" rx="22" fill="#ffffff" stroke="#d5e4e2" stroke-width="1.5"/>
+  <text x="114" y="224" fill="#0e6f68" font-family="Inter, 'Noto Sans JP', system-ui, sans-serif" font-size="20" font-weight="600">無料・登録不要・広告なし・MITライセンス</text>
+
+  <!-- Headline -->
+  <text x="88" y="318" fill="#0d1e21" font-family="Inter, 'Noto Sans JP', system-ui, sans-serif" font-size="52" font-weight="700">ブラウザだけで動く、</text>
+  <text x="88" y="388" fill="#0d1e21" font-family="Inter, 'Noto Sans JP', system-ui, sans-serif" font-size="52" font-weight="700">オープンソースWebアプリ集。</text>
+
+  <!-- Subcopy -->
+  <text x="88" y="454" fill="#476064" font-family="Inter, 'Noto Sans JP', system-ui, sans-serif" font-size="24" font-weight="400">ツール・描画・ゲーム・学習コンテンツをブラウザ完結で無料公開</text>
+
+  <!-- Footer URL -->
+  <line x1="88" y1="520" x2="1112" y2="520" stroke="#d5e4e2" stroke-width="1.5"/>
+  <text x="88" y="564" fill="#476064" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20">https://marukama2211.github.io/htmls/</text>
+  <text x="1112" y="564" text-anchor="end" fill="#0e6f68" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600">MIT Open Source</text>
+</svg>
