@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 projects/ 配下の Webアプリ（単一HTML / マルチファイル / ビルド成果物）を正規化し、
-projects.json を更新するスクリプト。エントリは各プロジェクトの index.html。
+projects.json・sitemap.xml・index.html の非営利SEOメタデータ（JSON-LD / 静的カタログ）を更新するスクリプト。
+エントリは各プロジェクトの index.html。
 """
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -15,10 +17,23 @@ from urllib.parse import quote
 
 BASE_PAGES_URL = "https://marukama2211.github.io/htmls/"
 BASE_REPO_URL = "https://github.com/marukama2211/htmls/tree/main/"
+LICENSE_URL = "https://opensource.org/licenses/MIT"
+
+PORTAL_NAME = "marukama HTML Apps Portal"
+PORTAL_DESCRIPTION = (
+    "ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
+)
+
+SEO_JSONLD_START = "<!-- SEO_JSONLD_START -->"
+SEO_JSONLD_END = "<!-- SEO_JSONLD_END -->"
+SEO_CATALOG_START = "<!-- SEO_CATALOG_START -->"
+SEO_CATALOG_END = "<!-- SEO_CATALOG_END -->"
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PROJECTS_DIR = ROOT_DIR / "projects"
 PROJECTS_JSON_PATH = ROOT_DIR / "projects.json"
+SITEMAP_XML_PATH = ROOT_DIR / "sitemap.xml"
+INDEX_HTML_PATH = ROOT_DIR / "index.html"
 
 
 class MetadataParser(HTMLParser):
@@ -60,6 +75,24 @@ class MetadataParser(HTMLParser):
         return re.sub(r"\s+", " ", "".join(self.title_parts)).strip()
 
 
+def clean_markdown_text(text: str) -> str:
+    """README等に含まれるインラインMarkdown記法をプレーンテキストへ正規化する。"""
+    cleaned = text
+    # 画像・リンク記法をラベルテキストのみに展開
+    cleaned = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", cleaned)
+    cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
+    # インラインコード・太字・斜体・取り消し線を除去
+    cleaned = re.sub(r"`([^`]+)`", r"\1", cleaned)
+    cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
+    cleaned = re.sub(r"__([^_]+)__", r"\1", cleaned)
+    cleaned = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", cleaned)
+    cleaned = re.sub(r"~~([^~]+)~~", r"\1", cleaned)
+    # 先頭の引用・箇条書き記号を除去
+    cleaned = re.sub(r"^\s*(?:>+|[-*+])\s+", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
 def normalize_projects() -> list[Path]:
     """projects/<dir>/ 内の HTML と README のファイル名を正規化する。"""
     if not PROJECTS_DIR.exists():
@@ -98,8 +131,9 @@ def extract_readme_summary(readme_path: Path) -> str:
         stripped = line.strip()
         if not stripped or stripped.startswith("#") or stripped.startswith("<!--") or stripped.startswith("!["):
             continue
-        cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", stripped)
-        return cleaned[:160]
+        cleaned = clean_markdown_text(stripped)
+        if cleaned:
+            return cleaned[:160]
     return ""
 
 
@@ -144,7 +178,7 @@ def collect_projects() -> list[dict[str, object]]:
         readme_file = project_dir / "README.md"
         has_readme = readme_file.is_file()
 
-        description = parser.description
+        description = clean_markdown_text(parser.description) if parser.description else ""
         if not description and has_readme:
             description = extract_readme_summary(readme_file)
 
@@ -169,10 +203,183 @@ def collect_projects() -> list[dict[str, object]]:
     return projects
 
 
+def _latest_project_date(projects: list[dict[str, object]]) -> str:
+    dates = [
+        str(p.get("date", ""))
+        for p in projects
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", str(p.get("date", "")))
+    ]
+    return max(dates) if dates else ""
+
+
+def generate_sitemap_xml(projects: list[dict[str, object]]) -> str:
+    """ポータルルートと全公開プロジェクトの sitemap.xml を生成する（決定論的）。"""
+    latest_date = _latest_project_date(projects)
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        "  <url>",
+        f"    <loc>{html.escape(BASE_PAGES_URL)}</loc>",
+    ]
+    if latest_date:
+        lines.append(f"    <lastmod>{latest_date}</lastmod>")
+    lines.extend(["    <changefreq>weekly</changefreq>", "    <priority>1.0</priority>", "  </url>"])
+
+    for project in projects:
+        pages_url = str(project.get("pagesUrl", "")).strip()
+        if not pages_url:
+            continue
+        date_str = str(project.get("date", "")).strip()
+        lines.append("  <url>")
+        lines.append(f"    <loc>{html.escape(pages_url)}</loc>")
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", date_str):
+            lines.append(f"    <lastmod>{date_str}</lastmod>")
+        lines.append("    <changefreq>monthly</changefreq>")
+        lines.append("    <priority>0.8</priority>")
+        lines.append("  </url>")
+
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def build_jsonld_block(projects: list[dict[str, object]]) -> str:
+    """非営利・オープンソース前提の JSON-LD 構造化データブロックを生成する。"""
+    item_list_elements = []
+    for idx, project in enumerate(projects, start=1):
+        app_node: dict[str, object] = {
+            "@type": "SoftwareApplication",
+            "name": str(project.get("title", "")),
+            "description": clean_markdown_text(str(project.get("description", ""))),
+            "url": str(project.get("pagesUrl", "")),
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": True,
+            "license": LICENSE_URL,
+            "inLanguage": "ja",
+        }
+        date_str = str(project.get("date", "")).strip()
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", date_str):
+            app_node["datePublished"] = date_str
+        tags = project.get("tags") or []
+        if isinstance(tags, list) and tags:
+            app_node["keywords"] = ", ".join(str(t) for t in tags)
+
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": idx,
+                "item": app_node,
+            }
+        )
+
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{BASE_PAGES_URL}#website",
+                "name": PORTAL_NAME,
+                "url": BASE_PAGES_URL,
+                "description": PORTAL_DESCRIPTION,
+                "inLanguage": "ja",
+                "isAccessibleForFree": True,
+                "license": LICENSE_URL,
+            },
+            {
+                "@type": "CollectionPage",
+                "@id": f"{BASE_PAGES_URL}#webpage",
+                "url": BASE_PAGES_URL,
+                "name": PORTAL_NAME,
+                "description": PORTAL_DESCRIPTION,
+                "inLanguage": "ja",
+                "isAccessibleForFree": True,
+                "license": LICENSE_URL,
+                "isPartOf": {"@id": f"{BASE_PAGES_URL}#website"},
+                "mainEntity": {"@id": f"{BASE_PAGES_URL}#catalog"},
+            },
+            {
+                "@type": "ItemList",
+                "@id": f"{BASE_PAGES_URL}#catalog",
+                "name": "公開Webアプリ・ツール一覧",
+                "numberOfItems": len(item_list_elements),
+                "itemListElement": item_list_elements,
+            },
+        ],
+    }
+
+    serialized = json.dumps(graph, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return f'<script type="application/ld+json">\n{serialized}\n</script>'
+
+
+def build_static_catalog_html(projects: list[dict[str, object]]) -> str:
+    """JS非実行クローラーおよび初期描画向けのセマンティック静的カタログHTMLを生成する。"""
+    items_html: list[str] = []
+    for project in projects:
+        title = html.escape(str(project.get("title", "")))
+        desc = html.escape(clean_markdown_text(str(project.get("description", ""))))
+        pages_url = html.escape(str(project.get("pagesUrl", "")), quote=True)
+        date_str = html.escape(str(project.get("date", "")))
+        tags = project.get("tags") or []
+        tags_text = ""
+        if isinstance(tags, list) and tags:
+            joined = ", ".join(html.escape(str(t)) for t in tags[:6])
+            tags_text = f" <small>({joined})</small>"
+        date_html = f'<time datetime="{date_str}">{date_str}</time> — ' if date_str else ""
+        items_html.append(
+            f'      <li><article><h3><a href="{pages_url}">{title}</a></h3>'
+            f"<p>{date_html}{desc}{tags_text}</p></article></li>"
+        )
+
+    return "\n".join(
+        [
+            '  <main class="seo-fallback" style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.65;">',
+            f"    <header><h1>{html.escape(PORTAL_NAME)}</h1><p>{html.escape(PORTAL_DESCRIPTION)}（全 {len(projects)} 作品・MITライセンス）</p></header>",
+            '    <section aria-label="公開プロジェクト一覧">',
+            "      <h2>公開プロジェクト一覧</h2>",
+            "      <ul>",
+            *items_html,
+            "      </ul>",
+            "    </section>",
+            "  </main>",
+        ]
+    )
+
+
+def _replace_marker_block(content: str, start_marker: str, end_marker: str, payload: str) -> str:
+    pattern = re.compile(re.escape(start_marker) + r".*?" + re.escape(end_marker), re.DOTALL)
+    replacement = f"{start_marker}\n{payload}\n{end_marker}"
+    if not pattern.search(content):
+        return content
+    return pattern.sub(lambda _: replacement, content, count=1)
+
+
+def inject_seo_into_index_html(
+    projects: list[dict[str, object]],
+    index_path: Path = INDEX_HTML_PATH,
+) -> bool:
+    """index.html 内のマーカー間に JSON-LD と静的カタログHTMLを冪等に注入する。"""
+    if not index_path.is_file():
+        return False
+    original = index_path.read_text(encoding="utf-8")
+    updated = _replace_marker_block(original, SEO_JSONLD_START, SEO_JSONLD_END, build_jsonld_block(projects))
+    updated = _replace_marker_block(
+        updated, SEO_CATALOG_START, SEO_CATALOG_END, build_static_catalog_html(projects)
+    )
+    if updated == original:
+        return False
+    index_path.write_text(updated, encoding="utf-8")
+    return True
+
+
 def update_projects_json(projects: list[dict[str, object]]) -> None:
     """ルート projects.json のプロジェクト一覧を更新する。"""
     payload = json.dumps(projects, ensure_ascii=False, indent=2) + "\n"
     PROJECTS_JSON_PATH.write_text(payload, encoding="utf-8")
+
+
+def update_sitemap_xml(projects: list[dict[str, object]]) -> None:
+    """ルート sitemap.xml を更新する。"""
+    SITEMAP_XML_PATH.write_text(generate_sitemap_xml(projects), encoding="utf-8")
 
 
 def main() -> None:
@@ -182,7 +389,12 @@ def main() -> None:
             print(f"ファイル名を正規化しました: {path.relative_to(ROOT_DIR)}")
     projects = collect_projects()
     update_projects_json(projects)
-    print(f"同期完了: 合計 {len(projects)} 件のプロジェクトを projects.json に反映しました。")
+    update_sitemap_xml(projects)
+    seo_updated = inject_seo_into_index_html(projects)
+    print(
+        f"同期完了: 合計 {len(projects)} 件のプロジェクトを projects.json / sitemap.xml に反映しました"
+        f"（index.html SEO更新: {'あり' if seo_updated else '変更なし'}）。"
+    )
 
 
 if __name__ == "__main__":

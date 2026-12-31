@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-package.json に build スクリプトを持つプロジェクトを検出してビルドし、
-成果物をプロジェクトルートへ配置するスクリプト（sync_projects.py の前段階）。
+package.json に build スクリプトを持つプロジェクトおよび portal/ を検出してビルドし、
+成果物を所定ルートへ配置するスクリプト（sync_projects.py の前段階）。
 
 規約:
 - ビルド対象プロジェクトはソースをサブディレクトリ（例: src/）に置き、
   プロジェクトルートの index.html はコミットしない（CI が成果物から生成する）。
 - 成果物ディレクトリは dist/ または build/。配置後に削除される。
+- portal/ はリポジトリルートの index.html と assets/portal/ へビルド出力する。
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PROJECTS_DIR = ROOT_DIR / "projects"
+PORTAL_DIR = ROOT_DIR / "portal"
+PORTAL_ASSETS_DIR = ROOT_DIR / "assets" / "portal"
 OUTPUT_DIR_NAMES = ("dist", "build")
 
 
@@ -44,14 +47,7 @@ def run(cmd: list[str], cwd: Path) -> None:
 
 
 def clean_previous_output(project_dir: Path, output_dir: Path) -> None:
-    """前回のCIがコミットした成果物を掃除する。
-
-    sync-projectsワークフローはビルド成果物をプロジェクトルートへ配置して
-    コミットするため、2回目以降の実行ではルートに index.html や古いハッシュ付き
-    アセットが残る。ビルド出力と同名のルートエントリ（index.html、assets/ など）
-    を削除してから配置し直すことで、成果物を常にビルド出力と一致させ、古い
-    ハッシュ付きファイルの溜まりも防ぐ。
-    """
+    """前回のCIがコミットした成果物を掃除する。"""
     removed = False
     for entry in output_dir.iterdir():
         stale = project_dir / entry.name
@@ -87,21 +83,44 @@ def build_project(project_dir: Path) -> None:
     print(f"[build] {project_dir.name}: 成果物をプロジェクトルートへ配置しました")
 
 
-def main() -> None:
-    if not PROJECTS_DIR.exists():
+def build_portal() -> None:
+    """portal/（React + Tealmac UI）をビルドし、ルート index.html と assets/portal/ を更新する。"""
+    if not has_build_script(PORTAL_DIR):
         return
+    print("[build] portal: ビルドを開始")
+    if PORTAL_ASSETS_DIR.is_dir():
+        shutil.rmtree(PORTAL_ASSETS_DIR)
+    if (PORTAL_DIR / "package-lock.json").is_file():
+        run(["npm", "ci", "--no-audit", "--no-fund"], PORTAL_DIR)
+    else:
+        run(["npm", "install", "--no-audit", "--no-fund"], PORTAL_DIR)
+    run(["npm", "run", "build"], PORTAL_DIR)
+    print("[build] portal: ルート index.html と assets/portal/ を更新しました")
+
+
+def main() -> None:
     failures: list[str] = []
-    for project_dir in sorted(PROJECTS_DIR.iterdir(), key=lambda p: p.name.lower()):
-        if not project_dir.is_dir() or project_dir.name.startswith("."):
-            continue
-        if not has_build_script(project_dir):
-            continue
-        print(f"[build] {project_dir.name}: ビルドを開始")
+
+    if PORTAL_DIR.is_dir():
         try:
-            build_project(project_dir)
+            build_portal()
         except Exception as e:
-            print(f"[error] {project_dir.name}: {e}", file=sys.stderr)
-            failures.append(project_dir.name)
+            print(f"[error] portal: {e}", file=sys.stderr)
+            failures.append("portal")
+
+    if PROJECTS_DIR.exists():
+        for project_dir in sorted(PROJECTS_DIR.iterdir(), key=lambda p: p.name.lower()):
+            if not project_dir.is_dir() or project_dir.name.startswith("."):
+                continue
+            if not has_build_script(project_dir):
+                continue
+            print(f"[build] {project_dir.name}: ビルドを開始")
+            try:
+                build_project(project_dir)
+            except Exception as e:
+                print(f"[error] {project_dir.name}: {e}", file=sys.stderr)
+                failures.append(project_dir.name)
+
     if failures:
         raise SystemExit("ビルドに失敗したプロジェクトがあります: " + ", ".join(failures))
 

@@ -8,6 +8,7 @@ on:
       - README.md
       - index.html
       - projects.json
+      - sitemap.xml
       - AGENTS.md
   workflow_dispatch:
 
@@ -35,10 +36,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: ビルド必須プロジェクトをビルド
+      - name: ポータルおよびビルド必須プロジェクトをビルド
         run: python3 scripts/build_projects.py
 
-      - name: プロジェクトを同期
+      - name: プロジェクトとSEOメタデータを同期
         run: python3 scripts/sync_projects.py
 
       - name: 変更をコミットしてプッシュ
@@ -51,15 +52,15 @@ jobs:
               python3 scripts/sync_projects.py
             fi
 
-            if [ -z "$(git status --porcelain -- projects projects.json)" ]; then
+            if [ -z "$(git status --porcelain -- projects projects.json sitemap.xml index.html assets/portal)" ]; then
               echo "変更はありません。"
               exit 0
             fi
 
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A projects projects.json
-            git commit -m "chore: projectsのHTMLを正規化しprojects.jsonを更新 [skip ci]"
+            git add -A projects projects.json sitemap.xml index.html assets/portal
+            git commit -m "chore: ポータル・projectsをビルドしprojects.jsonとSEOメタデータを更新 [skip ci]"
 
             if git push origin HEAD:main; then
               exit 0
