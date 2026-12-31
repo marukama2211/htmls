@@ -63,7 +63,7 @@ export function SpotlightCard({
           background: `radial-gradient(${size}px circle at ${pos.x}px ${pos.y}px, color-mix(in oklab, ${color} 22%, transparent), transparent 70%)`,
         }}
       />
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 flex h-full flex-1 flex-col">{children}</div>
     </div>
   )
 }

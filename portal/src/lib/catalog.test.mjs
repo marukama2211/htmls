@@ -21,40 +21,40 @@ const FIXTURES = [
     relativePath: "projects/2026-12-16_lumiere-vecteur/index.html",
   },
   {
-    id: "2026-12-13_ts-js-interactive-book",
-    slug: "ts-js-interactive-book",
+    id: "2026-12-13_react-fullstack-textbook",
+    slug: "react-fullstack-textbook",
     date: "2026-12-13",
-    title: "TypeScript & JavaScript Interactive Book",
-    description: "対話形式で学ぶプログラミング入門ガイド",
-    tags: ["TypeScript", "学習"],
+    title: "React 19.3 & Next.js 16.5 フルスタック Web アプリ開発 インタラクティブ参考書",
+    description: "対話形式で学ぶフルスタックWeb開発",
+    tags: ["React", "Next.js"],
     pagesUrl: "https://example.com/2/",
     repoUrl: "https://github.com/example/2",
     readmeUrl: null,
-    relativePath: "projects/2026-12-13_ts-js-interactive-book/index.html",
+    relativePath: "projects/2026-12-13_react-fullstack-textbook/index.html",
   },
   {
-    id: "2026-12-01_arcade-runner",
-    slug: "arcade-runner",
+    id: "2026-12-01_react-tetris",
+    slug: "react-tetris",
     date: "2026-12-01",
-    title: "Arcade Runner 3D",
-    description: "WebGLで遊ぶブラウザアクションゲーム",
-    tags: ["Game", "WebGL"],
+    title: "REACT TRIS — React テトリス",
+    description: "ブラウザで遊ぶアクションパズル",
+    tags: ["Game"],
     pagesUrl: "https://example.com/3/",
     repoUrl: "https://github.com/example/3",
     readmeUrl: null,
-    relativePath: "projects/2026-12-01_arcade-runner/index.html",
+    relativePath: "projects/2026-12-01_react-tetris/index.html",
   },
   {
-    id: "2026-12-10_chronograph-calendar",
-    slug: "chronograph-calendar",
-    date: "2026-12-10",
-    title: "Chronograph Calendar",
-    description: "タイムラインとタイマーを備えたカレンダーツール",
-    tags: [],
+    id: "2026-12-12_prismatlas",
+    slug: "prismatlas",
+    date: "2026-12-12",
+    title: "PRISMATLAS — Interactive Data Visualization Platform",
+    description: "D3.jsを備えたデータ可視化ダッシュボード",
+    tags: ["Data Visualization", "Dashboard"],
     pagesUrl: "https://example.com/4/",
     repoUrl: "https://github.com/example/4",
     readmeUrl: null,
-    relativePath: "projects/2026-12-10_chronograph-calendar/index.html",
+    relativePath: "projects/2026-12-12_prismatlas/index.html",
   },
 ];
 
@@ -66,21 +66,25 @@ describe("catalog pure logic", () => {
     );
   });
 
-  it("infers semantic categories accurately", () => {
+  it("infers semantic categories accurately and respects explicit category metadata", () => {
     assert.equal(inferCategory(FIXTURES[0]), "design");
     assert.equal(inferCategory(FIXTURES[1]), "learning");
     assert.equal(inferCategory(FIXTURES[2]), "game");
     assert.equal(inferCategory(FIXTURES[3]), "tool");
+    assert.equal(
+      inferCategory({ ...FIXTURES[3], category: "design" }),
+      "design"
+    );
   });
 
   it("filters by query and category and sorts deterministically", () => {
     const byQuery = filterAndSortProjects(FIXTURES, {
-      query: "webgl",
+      query: "テトリス",
       category: "all",
       sort: "newest",
     });
     assert.equal(byQuery.length, 1);
-    assert.equal(byQuery[0].slug, "arcade-runner");
+    assert.equal(byQuery[0].slug, "react-tetris");
 
     const oldest = filterAndSortProjects(FIXTURES, {
       query: "",
@@ -95,7 +99,7 @@ describe("catalog pure logic", () => {
       category: "all",
       sort: "title",
     });
-    assert.equal(byTitle[0].title, "Arcade Runner 3D");
+    assert.equal(byTitle[0].slug, "lumiere-vecteur");
   });
 
   it("computes category counts including all", () => {

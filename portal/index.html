@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://marukama2211.github.io/htmls/" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
-    <!-- Open Graph / Non-Commercial Sharing -->
+    <!-- Open Graph / Non-Commercial Sharing (1200x630 PNG) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:site_name" content="marukama HTML Apps Portal" />
@@ -23,7 +23,8 @@
       content="ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
     />
     <meta property="og:url" content="https://marukama2211.github.io/htmls/" />
-    <meta property="og:image" content="https://marukama2211.github.io/htmls/assets/og-card.svg" />
+    <meta property="og:image" content="https://marukama2211.github.io/htmls/assets/og-card.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="marukama HTML Apps Portal — 無料・オープンソースWebアプリカタログ" />
@@ -33,7 +34,7 @@
       name="twitter:description"
       content="ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
     />
-    <meta name="twitter:image" content="https://marukama2211.github.io/htmls/assets/og-card.svg" />
+    <meta name="twitter:image" content="https://marukama2211.github.io/htmls/assets/og-card.png" />
 
     <!-- Typography (Grounded in DADS + Raycast/Linear/Serendie Deep Research) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,11 +44,11 @@
       rel="stylesheet"
     />
 
-    <!-- Initial Theme Hydration (FOUC prevention) -->
+    <!-- Initial Theme Hydration (compatible with legacy htmls-theme key) -->
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("htmls-portal-theme");
+          var saved = localStorage.getItem("htmls-theme");
           var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
           if (saved === "dark" || (!saved && prefersDark)) {
             document.documentElement.classList.add("dark");

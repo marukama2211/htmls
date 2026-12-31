@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MotionConfig } from "motion/react";
+import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -14,11 +14,6 @@ import {
 } from "lucide-react";
 
 import { AnimatedGridPattern } from "@/components/tealmac/animated-grid-pattern";
-import {
-  AnimatedTabs,
-  AnimatedTabsList,
-  AnimatedTabsTrigger,
-} from "@/components/tealmac/animated-tabs";
 import { SearchField } from "@/components/tealmac/search-field";
 import { SpotlightCard } from "@/components/tealmac/spotlight-card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -38,7 +33,14 @@ import {
 
 const REPO_URL = "https://github.com/marukama2211/htmls";
 const LICENSE_URL = "https://opensource.org/licenses/MIT";
-const THEME_STORAGE_KEY = "htmls-portal-theme";
+const THEME_STORAGE_KEY = "htmls-theme";
+
+const PILL_SPRING = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.8,
+} as const;
 
 function readInitialDark(): boolean {
   if (typeof document === "undefined") return false;
@@ -55,6 +57,7 @@ export function App() {
   const [sort, setSort] = useState<SortOption>("newest");
   const [isDark, setIsDark] = useState<boolean>(readInitialDark);
 
+  const reduceMotion = useReducedMotion();
   const searchContainerRef = useRef<HTMLFormElement>(null);
   const { run: runThemeTransition } = useThemeTransition({
     type: "circle",
@@ -316,31 +319,45 @@ export function App() {
               </div>
             </div>
 
-            {/* Category Tabs (Tealmac AnimatedTabs) */}
+            {/* Category Filter Buttons (aria-pressed, zero dangling aria-controls) */}
             <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-              <AnimatedTabs
-                value={category}
-                onValueChange={(val) => setCategory(val as CategoryId)}
-                variant="pill"
+              <div
+                role="group"
+                aria-label="カテゴリで絞り込み"
+                className="relative inline-flex h-11 w-max min-w-full items-center gap-0.5 rounded-full bg-muted p-1 sm:w-auto sm:min-w-0"
               >
-                <AnimatedTabsList
-                  aria-label="カテゴリで絞り込み"
-                  className="inline-flex w-max min-w-full sm:w-auto sm:min-w-0"
-                >
-                  {CATEGORIES.map((cat) => (
-                    <AnimatedTabsTrigger
+                {CATEGORIES.map((cat) => {
+                  const active = category === cat.id;
+                  return (
+                    <button
                       key={cat.id}
-                      value={cat.id}
-                      className="gap-1.5 whitespace-nowrap px-3.5 py-2 text-sm"
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setCategory(cat.id)}
+                      className={`relative inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        active
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
                     >
-                      <span>{cat.label}</span>
-                      <span className="font-mono text-sm tabular-nums opacity-75">
-                        {categoryCounts[cat.id] ?? 0}
+                      {active && (
+                        <motion.span
+                          aria-hidden="true"
+                          layoutId="category-filter-pill"
+                          transition={reduceMotion ? { duration: 0 } : PILL_SPRING}
+                          className="pointer-events-none absolute inset-0 rounded-full bg-background shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_color-mix(in_oklch,var(--foreground)_6%,transparent)] dark:bg-accent"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span>{cat.label}</span>
+                        <span className="font-mono text-sm tabular-nums opacity-75">
+                          {categoryCounts[cat.id] ?? 0}
+                        </span>
                       </span>
-                    </AnimatedTabsTrigger>
-                  ))}
-                </AnimatedTabsList>
-              </AnimatedTabs>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -420,10 +437,10 @@ export function App() {
                 return (
                   <SpotlightCard
                     key={project.id}
-                    color="color-mix(in oklch, var(--primary) 16%, transparent)"
-                    className="group flex flex-col justify-between rounded-xl border border-border/85 bg-card p-5 shadow-xs transition-shadow duration-200 hover:shadow-md"
+                    color="var(--primary)"
+                    className="group flex h-full flex-col rounded-xl border border-border/85 bg-card p-5 shadow-xs transition-shadow duration-200 hover:shadow-md"
                   >
-                    <article className="flex h-full flex-col justify-between gap-4">
+                    <article className="flex h-full flex-1 flex-col justify-between gap-4">
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-sm font-medium text-secondary-foreground">

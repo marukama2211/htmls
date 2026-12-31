@@ -8,6 +8,7 @@ export interface ProjectItem {
   title: string;
   description: string;
   tags: string[];
+  category?: Exclude<CategoryId, "all"> | null;
   pagesUrl: string;
   repoUrl: string;
   readmeUrl: string | null;

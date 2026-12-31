@@ -10,6 +10,8 @@ export const CATEGORY_LABELS = Object.fromEntries(
   CATEGORIES.map((c) => [c.id, c.label])
 );
 
+const VALID_EXPLICIT_CATEGORIES = new Set(["game", "design", "tool", "learning"]);
+
 export function cleanDescription(text) {
   if (!text) return "ブラウザで使えるWebアプリケーション";
   return String(text)
@@ -26,6 +28,15 @@ export function cleanDescription(text) {
 }
 
 export function inferCategory(project) {
+  // 明示的なメタデータ（<meta name="x-category"> 等）がある場合は最優先
+  if (typeof project.category === "string") {
+    const explicit = project.category.trim().toLowerCase();
+    if (VALID_EXPLICIT_CATEGORIES.has(explicit)) {
+      return explicit;
+    }
+  }
+
+  const titleAndSlug = `${project.title || ""} ${project.slug || ""}`.toLowerCase();
   const haystack = [
     project.title || "",
     project.description || "",
@@ -35,24 +46,39 @@ export function inferCategory(project) {
     .join(" ")
     .toLowerCase();
 
+  // 1. 学習・リファレンス（参考書・教科書・チュートリアル）
   if (
-    /\b(game|arcade|puzzle|rpg|shooter|chess|tetris|mahjong|racing|runner|dungeon|quest|play)\b|ゲーム|アクション|パズル|シューティング|対戦|ボード/.test(
-      haystack
-    )
-  ) {
-    return "game";
-  }
-
-  if (
-    /\b(book|learn|tutorial|study|guide|reference|quiz|flashcard|course|cheatsheet|education|markdown|booklet)\b|学習|入門|教科書|講座|リファレンス|クイズ|辞典|解説/.test(
+    /\b(textbook|interactive-book|handbook|tutorial|study|guide|reference|quiz|flashcard|course|cheatsheet|education)\b|参考書|学習|入門|教科書|講座|リファレンス|クイズ|辞典|解説/.test(
       haystack
     )
   ) {
     return "learning";
   }
 
+  // 2. ゲーム・インタラクティブ体験（テトリス・タイピング・3Dライブ等）
   if (
-    /\b(svg|canvas|webgl|three\.?js|shader|art|draw|paint|vector|color|palette|design|typography|font|studio|visual|gallery|synth|music|audio|photo|camera|light|lumiere)\b|ベクター|作画|描画|デザイン|カラー|アート|音楽|シンセ|ビジュアル|グラフィック/.test(
+    /\b(game|arcade|puzzle|rpg|shooter|chess|tetris|tris|mahjong|racing|runner|dungeon|quest|typing|3d-tour)\b|ゲーム|アクション|パズル|シューティング|対戦|ボードゲーム|テトリス|タイピング/.test(
+      haystack
+    )
+  ) {
+    return "game";
+  }
+
+  // 3. ツール・計測・OS・データ可視化・シミュレーター
+  if (
+    /\b(clock|calendar|timer|timepiece|chronograph|inference|llm|desktop|simulator|astrophysics|gravity|raytracing|dashboard|analytics)\b|(?:^|-)os\b|時計|タイマー|カレンダー|デスクトップ|推論|論理回路|シミュレーター|データ可視化|ダッシュボード/.test(
+      titleAndSlug
+    ) ||
+    /\b(timer|chronograph|clock|calendar|llm|desktop environment|dashboard|data visualization)\b|タイマー|カレンダー|デスクトップ環境|論理回路|天体物理シミュレーター|データ可視化|ダッシュボード/.test(
+      haystack
+    )
+  ) {
+    return "tool";
+  }
+
+  // 4. デザイン・描画・音楽・ビジュアル制作
+  if (
+    /\b(svg|canvas|sketch|art|draw|paint|vector|color|palette|design|typography|font|gallery|synth|music|audio|beat|sequencer|image editor|visualizer|configurator|archive|blog)\b|ベクター|作画|描画|デザイン|カラー|アート|音楽|作曲|ビート|ビジュアル|グラフィック|スケッチ|ギャラリー/.test(
       haystack
     )
   ) {
