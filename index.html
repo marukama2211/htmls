@@ -1,501 +1,699 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>htmls — LLM Artifact Gallery</title>
-  <meta name="description" content="LLMや自分で制作した単一HTMLアプリケーション・プロトタイプのアーカイブ＆ギャラリー" />
-  <style>
-    :root {
-      --bg: #f7f6f2;
-      --surface: #ffffff;
-      --surface-hover: #fcfbf8;
-      --text: #18181b;
-      --muted: #63636e;
-      --border: #e4e2da;
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.08);
-      --tag-bg: #efede6;
-      --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px rgba(24, 24, 27, 0.04);
-      --radius: 14px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>marukama HTML Apps Portal — 無料・オープンソースのWebアプリカタログ</title>
+    <meta
+      name="description"
+      content="ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://marukama2211.github.io/htmls/" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
-    [data-theme="dark"] {
-      --bg: #111113;
-      --surface: #18181b;
-      --surface-hover: #1f1f24;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --border: #27272a;
-      --accent: #60a5fa;
-      --accent-soft: rgba(96, 165, 250, 0.12);
-      --tag-bg: #27272a;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
+    <!-- Open Graph / Non-Commercial Sharing (1200x630 PNG) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="marukama HTML Apps Portal" />
+    <meta property="og:title" content="marukama HTML Apps Portal — 無料・オープンソースのWebアプリカタログ" />
+    <meta
+      property="og:description"
+      content="ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
+    />
+    <meta property="og:url" content="https://marukama2211.github.io/htmls/" />
+    <meta property="og:image" content="https://marukama2211.github.io/htmls/assets/og-card.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="marukama HTML Apps Portal — 無料・オープンソースWebアプリカタログ" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="marukama HTML Apps Portal — 無料・オープンソースのWebアプリカタログ" />
+    <meta
+      name="twitter:description"
+      content="ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。"
+    />
+    <meta name="twitter:image" content="https://marukama2211.github.io/htmls/assets/og-card.png" />
 
-    * { box-sizing: border-box; }
+    <!-- Typography (Grounded in DADS + Raycast/Linear/Serendie Deep Research) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-    body {
-      margin: 0;
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 5rem;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 3rem;
-      gap: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-family: inherit;
-      text-decoration: none;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .hero {
-      margin-bottom: 2.5rem;
-    }
-
-    .hero h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(1.9rem, 4vw, 2.75rem);
-      font-weight: 750;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
-    }
-
-    .hero p {
-      margin: 0;
-      max-width: 660px;
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-      margin-top: 1.5rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .stats-row strong {
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-weight: 600;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1.75rem;
-      align-items: center;
-    }
-
-    .search-wrap {
-      flex: 1 1 260px;
-      position: relative;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 0.7rem 1rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.92rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .select-input {
-      padding: 0.7rem 0.9rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-family: inherit;
-      cursor: pointer;
-      outline: none;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.15rem;
-    }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 1.35rem;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.65rem;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .card-title {
-      margin: 0 0 0.5rem;
-      font-size: 1.12rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      line-height: 1.35;
-    }
-
-    .card-title a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .card-title a:hover {
-      color: var(--accent);
-    }
-
-    .card-desc {
-      margin: 0 0 1rem;
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-      background: var(--tag-bg);
-      color: var(--muted);
-      font-family: var(--font-mono);
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.42rem 0.85rem;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: opacity 0.15s ease;
-    }
-
-    .btn-primary:hover { opacity: 0.9; }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.42rem 0.75rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.82rem;
-      text-decoration: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .btn-ghost:hover { border-color: var(--accent); }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 4rem 1.5rem;
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      color: var(--muted);
-      background: var(--surface);
-    }
-
-    .empty-state code {
-      font-family: var(--font-mono);
-      background: var(--tag-bg);
-      padding: 0.15rem 0.45rem;
-      border-radius: 6px;
-      color: var(--text);
-    }
-
-    @media (max-width: 600px) {
-      .container { padding: 1.5rem 1rem 3.5rem; }
-      .topbar { margin-bottom: 2rem; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>marukama2211 / htmls</span>
-      </div>
-      <div class="topbar-actions">
-        <a class="icon-btn" href="https://github.com/marukama2211/htmls" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="テーマ切り替え">Theme</button>
-      </div>
-    </header>
-
-    <section class="hero">
-      <h1>HTML Artifacts Archive</h1>
-      <p>
-        LLM や自身で生成した単一ファイルの HTML アプリケーション・プロトタイプ・可視化ツールをまとめたポータル。
-        <code>projects/</code> へ追加された作品は自動で一覧化され、ここに公開されます。
-      </p>
-      <div class="stats-row">
-        <span>公開数: <strong id="stat-count">0</strong> 件</span>
-        <span>最新追加: <strong id="stat-latest">-</strong></span>
-      </div>
-    </section>
-
-    <section class="controls" aria-label="検索と並び替え">
-      <div class="search-wrap">
-        <input id="search-input" class="search-input" type="search" placeholder="タイトル・スラッグ・概要・タグで検索..." autocomplete="off" />
-      </div>
-      <select id="sort-select" class="select-input" aria-label="並び替え">
-        <option value="newest">新しい順</option>
-        <option value="oldest">古い順</option>
-        <option value="title">タイトル順</option>
-      </select>
-    </section>
-
-    <main id="projects-grid" class="grid" aria-live="polite"></main>
-  </div>
-
-  <script>
-    (function () {
-      const root = document.documentElement;
-      const savedTheme = localStorage.getItem("htmls-theme");
-      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-        root.setAttribute("data-theme", "dark");
-      }
-
-      const themeBtn = document.getElementById("theme-toggle");
-      const updateThemeLabel = () => {
-        const isDark = root.getAttribute("data-theme") === "dark";
-        themeBtn.textContent = isDark ? "Light" : "Dark";
-      };
-      updateThemeLabel();
-      themeBtn.addEventListener("click", () => {
-        const isDark = root.getAttribute("data-theme") === "dark";
-        if (isDark) {
-          root.removeAttribute("data-theme");
-          localStorage.setItem("htmls-theme", "light");
-        } else {
-          root.setAttribute("data-theme", "dark");
-          localStorage.setItem("htmls-theme", "dark");
-        }
-        updateThemeLabel();
-      });
-
-      let projects = [];
-      const statCount = document.getElementById("stat-count");
-      const statLatest = document.getElementById("stat-latest");
-      const grid = document.getElementById("projects-grid");
-      const searchInput = document.getElementById("search-input");
-      const sortSelect = document.getElementById("sort-select");
-
-      async function loadProjects() {
+    <!-- Initial Theme Hydration (compatible with legacy htmls-theme key) -->
+    <script>
+      (function () {
         try {
-          const res = await fetch("./projects.json", { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          projects = await res.json();
-        } catch (e) {
-          console.error("プロジェクトデータの読み込みに失敗しました", e);
-          projects = [];
-        }
-        statCount.textContent = String(projects.length);
-        if (projects.length > 0) {
-          const dates = projects.map((p) => p.date).filter(Boolean).sort().reverse();
-          statLatest.textContent = dates[0] || "-";
-        }
-        render();
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function render() {
-        const q = searchInput.value.trim().toLowerCase();
-        const sortBy = sortSelect.value;
-
-        let filtered = projects.filter((p) => {
-          if (!q) return true;
-          const haystack = [
-            p.title,
-            p.slug,
-            p.description,
-            p.date,
-            ...(Array.isArray(p.tags) ? p.tags : [])
-          ].join(" ").toLowerCase();
-          return haystack.includes(q);
-        });
-
-        filtered.sort((a, b) => {
-          if (sortBy === "oldest") {
-            return String(a.id).localeCompare(String(b.id));
+          var saved = localStorage.getItem("htmls-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (saved === "dark" || (!saved && prefersDark)) {
+            document.documentElement.classList.add("dark");
           }
-          if (sortBy === "title") {
-            return String(a.title).localeCompare(String(b.title), "ja");
-          }
-          return String(b.id).localeCompare(String(a.id));
-        });
+        } catch (e) {}
+      })();
+    </script>
 
-        if (filtered.length === 0) {
-          grid.innerHTML = projects.length === 0
-            ? `<div class="empty-state">
-                <p><strong>まだプロジェクトがありません</strong></p>
-                <p><code>projects/YYYY-MM-DD_my-app/index.html</code> をリポジトリに push すると、自動でここにカードが追加されます。</p>
-              </div>`
-            : `<div class="empty-state">
-                <p>条件に一致するプロジェクトが見つかりませんでした。</p>
-              </div>`;
-          return;
-        }
-
-        grid.innerHTML = filtered.map((p) => {
-          const tagsHtml = Array.isArray(p.tags) && p.tags.length > 0
-            ? `<div class="tags">${p.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>`
-            : "";
-          const readmeBtn = p.readmeUrl
-            ? `<a class="btn-ghost" href="${escapeHtml(p.readmeUrl)}" target="_blank" rel="noopener noreferrer">README</a>`
-            : "";
-
-          return `
-            <article class="card">
-              <div>
-                <div class="card-meta">
-                  <span>${escapeHtml(p.date || "---- -- --")}</span>
-                  <span>${escapeHtml(p.slug)}</span>
-                </div>
-                <h2 class="card-title">
-                  <a href="${escapeHtml(p.pagesUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)}</a>
-                </h2>
-                <p class="card-desc">${escapeHtml(p.description)}</p>
-                ${tagsHtml}
-              </div>
-              <div class="card-actions">
-                <a class="btn-primary" href="${escapeHtml(p.pagesUrl)}" target="_blank" rel="noopener noreferrer">Open App ↗</a>
-                <a class="btn-ghost" href="${escapeHtml(p.repoUrl)}" target="_blank" rel="noopener noreferrer">Source</a>
-                ${readmeBtn}
-              </div>
-            </article>
-          `;
-        }).join("");
+    <!-- SEO_JSONLD_START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://marukama2211.github.io/htmls/#website",
+      "name": "marukama HTML Apps Portal",
+      "url": "https://marukama2211.github.io/htmls/",
+      "description": "ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。",
+      "inLanguage": "ja",
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://marukama2211.github.io/htmls/#webpage",
+      "url": "https://marukama2211.github.io/htmls/",
+      "name": "marukama HTML Apps Portal",
+      "description": "ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。",
+      "inLanguage": "ja",
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT",
+      "isPartOf": {
+        "@id": "https://marukama2211.github.io/htmls/#website"
+      },
+      "mainEntity": {
+        "@id": "https://marukama2211.github.io/htmls/#catalog"
       }
-
-      searchInput.addEventListener("input", render);
-      sortSelect.addEventListener("change", render);
-      loadProjects();
-    })();
-  </script>
-</body>
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://marukama2211.github.io/htmls/#catalog",
+      "name": "公開Webアプリ・ツール一覧",
+      "numberOfItems": 33,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "LOCAL INFERENCE — Alpine Cartographic LLM",
+            "description": "WebGPUとWASM自動フォールバックに対応したブラウザ完結型ローカルLLM推論器。Transformers.js v4と日本語軽量モデル（Qwen2.5 / LFM2.5 / Gemma 2・3 / Qwen3）を単一HTMLで実行。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-31_local-inference/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-31",
+            "keywords": "Local LLM, WebGPU, WebAssembly, Transformers.js, ONNX, 日本語LLM, ブラウザAI"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "光跡（Kōseki）— 2D光学レイトレーシング・スタジオ",
+            "description": "スネルの法則・フレネル反射・コーシー波長分散に基づく物理ベース2D光学レイトレーシング＆レンズ・プリズム実験スタジオ",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-30_koseki/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-30"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "手書きタイムラプス — Monochrome Sketch",
+            "description": "純ベクターのモノクロラフスケッチ（全1,328ストローク）を作画工程順に再生する手書きタイムラプス風アニメーション。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-23_sketch-timelapse/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-23"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "CHRONO — Precision Optical Digital Clock",
+            "description": "Continuous responsive digital chronograph with real-time Vernier seconds scale, astronomical solar altitude curve, and Swiss editorial typography.",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-19_chrono-digital-clock/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-19",
+            "keywords": "digital clock, chronograph, vernier scale, solar altitude, responsive, timepiece"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "LUMIÈRE VECTEUR — 10-Minute Procedural SVG Art Gallery",
+            "description": "LUMIÈRE VECTEUR は、計 10分間（各展示室 2分 × 5室） の鑑賞体験として設計された、単一HTMLファイル構成のプロシージャルSVGアートギャラリーです。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-16_lumiere-vecteur/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-16"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "CHRONOGRAPH & CALENDAR — Optical Timepiece",
+            "description": "CHRONOGRAPH & CALENDAR は、現在時刻に連動する時間帯別SVG背景と、12カ月すべて固有の季節モチーフSVG背景を備えた、単一HTMLファイル構成のオリジナル時計＆ビジュアルカレンダーアプリです。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-16_chronograph-calendar/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-16"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "論理盤（RonriBan）— 論理回路＆CPUスタジオ",
+            "description": "論理盤（RonriBan）— デジタル論理回路＆8bitミニCPUビジュアル・シミュレータ",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-15_ronriban/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-15"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "MOZI TRY — 日本語タイピング速度測定",
+            "description": "ブラウザだけで動く日本語タイピング速度測定ゲーム。常用漢字・IT用語・韻文など5つのモードでWPM・正確率・KENBAN級を測定できます。外部依存ゼロの単一HTML。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-15_mozitry/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-15",
+            "keywords": "タイピング, タイピングゲーム, 日本語, フリック入力不要, WPM, 正確率, キーボード練習, ブラウザ, 単一HTML"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "K-POP LIVE 3D TOUR — LUMINA",
+            "description": "Three.jsによる約5分間のK-POPライブ体験ツアー。スタジアム・ステージ・アイドル・観客ペンライトを個別glTFアセットとして構築し、7セグメントのショットライン（楽曲・編隊・カメラ・照明・花火）を自動演出します。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-15_kpop-live-3d-tour/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-15"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Browser Timer — シンプルで美しいタイマー",
+            "description": "ポモドーロ・カウントダウン・ストップウォッチに対応した、単一HTMLで動く美しいブラウザタイマー。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-15_browser-timer/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-15",
+            "keywords": "timer, pomodoro, countdown, stopwatch, browser, ポモドーロ, タイマー"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "REACT TRIS — React テトリス",
+            "description": "React 18 + Vite で構築したテトリス。7種バッグ・ホールド・ゴースト表示・レベルスピード・ハイスコア保存付き。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-14_react-tetris/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-14",
+            "keywords": "React, テトリス, ゲーム, Vite"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "音工房（OtoKobo）— Web Audio 4パート作曲スタジオ",
+            "description": "音工房（OtoKobo）— ブラウザで即合奏できるWeb Audio 4パート作曲＆ステップシーケンサー・スタジオ",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-14_otokobo/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-14"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "カーコンフィギュレーター",
+            "description": "Three.js製の3Dカーコンフィギュレーター。3車種のglTFモデルを切り替えながら、ボディカラー・ホイール・ガラス・リアウイングを組み合わせて価格を確認できます。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-14_car-configurator/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-14"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "BeatLoom — ブラウザで動く16ステップ・ビートシーケンサー",
+            "description": "BeatLoomは外部ライブラリ不要・単一HTMLで動く16ステップのドラムシーケンサーです。Web Audio APIによる合成音でキック・スネア・ハイハットなどのビートをブラウザ上で直感的に作れます。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-14_beat-loom/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-14",
+            "keywords": "ビートメーカー, ドラムシーケンサー, Web Audio, 音楽, シーケンサー, ビート, ブラウザ音楽, ステップシーケンサー"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "JS / TypeScript / Node.js 型安全Web開発 インタラクティブ参考書",
+            "description": "Python経験者が ECMAScript 2026・TypeScript 6.0・Node.js 26 LTS・Zod v4・Hono を体系的に学び、ブラウザとサーバーの境界まで貫通する型安全なWebアプリケーションを設計・実装できるようになるデジタル参考書です。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-13_ts-js-interactive-book/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-13"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "地層OS（Strata）",
+            "description": "ブラウザ上で動作する、仮想ファイルシステムを備えたデスクトップ風の作業環境です。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-13_strata-os/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-13"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "React 19.3 & Next.js 16.5 フルスタック Web アプリ開発 インタラクティブ参考書",
+            "description": "React 19.3 と Next.js 16.5 (App Router, Cache Components, proxy.ts, DAL, セキュリティ, テスト) を一次資料ベースで体系的に学ぶインタラクティブ技術参考書。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-13_react-fullstack-textbook/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-13",
+            "keywords": "React 19.3, Next.js 16.5, App Router, Server Components, Server Actions, フルスタック, インタラクティブ参考書"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Python データ分析・機械学習 インタラクティブ参考書",
+            "description": "Python 3.15 / NumPy 2.5 / SciPy 1.18 / statsmodels 0.15 / scikit-learn 1.10 を対象とした、一次資料ベースの体系的デジタル参考書です。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-13_python-ds-ml-textbook/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-13"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "PulseGraph — データ可視化スタジオ",
+            "description": "CSV・TSV・JSONデータを読み込み、グラフや集計表を作成できるブラウザベースのデータ可視化ツールです。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-13_pulsegraph/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-13"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "余白と構造 — 技術と暮らしの雑記",
+            "description": "技術と暮らしのあわいを考える個人ブログ。フロントエンド設計、道具の記録、読書と山歩きのノートを静かなトーンで綴ります。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_yohaku-to-kozo-blog/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "刷 SURI OS",
+            "description": "藍と朱の版画風デザインで、ブラウザ内で動くデスクトップ環境（Web OS）。ウィンドウを操作しながら、ファイル管理、テキストエディタ、電卓、ターミナル、設定を使えます。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_suri-os/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "Web OS, リソグラフ, 版画風, デスクトップ環境, ターミナル, テキストエディタ, IndexedDB"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "PRISMATLAS — Interactive Data Visualization Platform",
+            "description": "D3.js・Canvas適応描画・Web Worker統計処理（相関分析・K-Meansクラスタリング・集計・データセット比較）を備えた単一HTML完結型の高度データ可視化ダッシュボード。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_prismatlas/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "Data Visualization, D3.js, Canvas, Web Worker, Dashboard, Clustering, Correlation, Single HTML"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Prism Visualizer",
+            "description": "D3.jsを用いたCSV/JSON対応のインタラクティブデータ可視化・マルチチャートダッシュボード構築ツール",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_prism-visualizer/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "Data Visualization, D3.js, Dashboard, CSV, JSON, Analytics, Charts"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 24,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "PIXELFORGE — Browser Image Editor",
+            "description": "レイヤー・描画ツール・色調整フィルタ・履歴管理を備え、IndexedDBにプロジェクトを保存するブラウザ完結型の画像編集ソフト。単一HTMLで動作します。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_pixelforge/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "画像編集, レイヤー, ブラシ, フィルタ, Canvas, IndexedDB, Undo, Redo"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 25,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "OrbitWeave — Interactive N-Body Gravity Simulator",
+            "description": "Real-time interactive N-body gravitational simulator. Explore orbital mechanics, chaotic systems, and emergent patterns with live physics, trails, energy visualization, and rich presets.",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_orbitweave/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "physics, gravity, n-body, simulation, orbital mechanics, chaos, canvas, interactive"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 26,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "ORBITALIS — Interactive 3D Astrophysics Simulator",
+            "description": "Three.jsとVelocity Verlet数値積分による単一HTML完結型の3D宇宙・天体物理シミュレーター。万有引力、衝突判定、重力場可視化、状態履歴巻き戻し、リアルタイムエネルギー分析を搭載。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_orbitalis/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "Astrophysics, N-Body Simulator, Three.js, Velocity Verlet, Gravity, 3D, Single HTML"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 27,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "NORTH LINE — Index",
+            "description": "余白と線だけで組み立てた、都市のためのミニマルなスタジオ・ポートフォリオ／インデックスサイト。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_north-line/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "NORTH LINE, portfolio, minimal, typography, Tokyo, index"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 28,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "LUMEN OS — Web デスクトップ環境",
+            "description": "単一HTMLで完結するデスクトップOS風Webアプリケーション。ウィンドウ管理、仮想ファイルシステム、ターミナル、テキストエディタ、電卓、システム設定を備え、IndexedDBに状態を永続化します。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_lumen-os/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "Web OS, デスクトップ環境, ウィンドウマネージャ, IndexedDB, 仮想ファイルシステム"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 29,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "KŌRO OS — Web Desktop Environment",
+            "description": "IndexedDBによる永続化と仮想ファイルシステムを備えた、単一HTML完結型のWebデスクトップ環境（KŌRO OS）。ファイルマネージャー、テキストエディタ、関数電卓、仮想ターミナル、システム設定を搭載。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_koro-os/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "Web OS, Desktop Environment, IndexedDB, VFS, Preact, Single HTML"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 30,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "KINETIC ARCHIVE — Publisher & Works",
+            "description": "ノイズを削ぎ落とした静謐なトップ・一覧ページから、記事ごとに専用のアートディレクションと高密度UIへ切り替わるデジタル・パブリッシャー＆ポートフォリオ。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_kinetic-archive/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "portfolio, publisher, editorial, minimal, spa"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 31,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "FLOWFORGE — ビジュアルプログラミング・ノードエディタ",
+            "description": "ブラウザ単体で動作するノードベースのビジュアルプログラミング環境。型チェック・循環検出・トポロジカル実行エンジン、Undo/Redo、JSON保存に対応。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_flowforge/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 32,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "COSMOS FORGE — 天体物理シミュレーター",
+            "description": "ブラウザ単体で動作する惑星系構築・N体重力シミュレーター。Velocity Verlet積分、実単位系（AU / 太陽質量 / 日）、軌道分析を備える。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_cosmos-forge/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 33,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "CHRONOS — Temporal Intelligence Lab",
+            "description": "活動記録をタイムラインと統計で読み解く、単一HTMLのインタラクティブ分析ラボ。",
+            "url": "https://marukama2211.github.io/htmls/projects/2026-12-12_chronos/",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "inLanguage": "ja",
+            "datePublished": "2026-12-12",
+            "keywords": "時間管理, データ可視化, Canvas, 分析, シミュレーター"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- SEO_JSONLD_END -->
+    <script type="module" crossorigin src="./assets/portal/app-C830OVdE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/portal/style-5GKetQmj.css">
+  </head>
+  <body>
+    <div id="root">
+      <!-- SEO_CATALOG_START -->
+  <main class="seo-fallback" style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.65;">
+    <header><h1>marukama HTML Apps Portal</h1><p>ブラウザだけで無料・登録不要で使えるオープンソース（MIT）のWebアプリ・ツール・インタラクティブ作品カタログ。（全 33 作品・MITライセンス）</p></header>
+    <section aria-label="公開プロジェクト一覧">
+      <h2>公開プロジェクト一覧</h2>
+      <ul>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-31_local-inference/">LOCAL INFERENCE — Alpine Cartographic LLM</a></h3><p><time datetime="2026-12-31">2026-12-31</time> — WebGPUとWASM自動フォールバックに対応したブラウザ完結型ローカルLLM推論器。Transformers.js v4と日本語軽量モデル（Qwen2.5 / LFM2.5 / Gemma 2・3 / Qwen3）を単一HTMLで実行。 <small>(Local LLM, WebGPU, WebAssembly, Transformers.js, ONNX, 日本語LLM)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-30_koseki/">光跡（Kōseki）— 2D光学レイトレーシング・スタジオ</a></h3><p><time datetime="2026-12-30">2026-12-30</time> — スネルの法則・フレネル反射・コーシー波長分散に基づく物理ベース2D光学レイトレーシング＆レンズ・プリズム実験スタジオ</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-23_sketch-timelapse/">手書きタイムラプス — Monochrome Sketch</a></h3><p><time datetime="2026-12-23">2026-12-23</time> — 純ベクターのモノクロラフスケッチ（全1,328ストローク）を作画工程順に再生する手書きタイムラプス風アニメーション。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-19_chrono-digital-clock/">CHRONO — Precision Optical Digital Clock</a></h3><p><time datetime="2026-12-19">2026-12-19</time> — Continuous responsive digital chronograph with real-time Vernier seconds scale, astronomical solar altitude curve, and Swiss editorial typography. <small>(digital clock, chronograph, vernier scale, solar altitude, responsive, timepiece)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-16_lumiere-vecteur/">LUMIÈRE VECTEUR — 10-Minute Procedural SVG Art Gallery</a></h3><p><time datetime="2026-12-16">2026-12-16</time> — LUMIÈRE VECTEUR は、計 10分間（各展示室 2分 × 5室） の鑑賞体験として設計された、単一HTMLファイル構成のプロシージャルSVGアートギャラリーです。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-16_chronograph-calendar/">CHRONOGRAPH &amp; CALENDAR — Optical Timepiece</a></h3><p><time datetime="2026-12-16">2026-12-16</time> — CHRONOGRAPH &amp; CALENDAR は、現在時刻に連動する時間帯別SVG背景と、12カ月すべて固有の季節モチーフSVG背景を備えた、単一HTMLファイル構成のオリジナル時計＆ビジュアルカレンダーアプリです。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-15_ronriban/">論理盤（RonriBan）— 論理回路＆CPUスタジオ</a></h3><p><time datetime="2026-12-15">2026-12-15</time> — 論理盤（RonriBan）— デジタル論理回路＆8bitミニCPUビジュアル・シミュレータ</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-15_mozitry/">MOZI TRY — 日本語タイピング速度測定</a></h3><p><time datetime="2026-12-15">2026-12-15</time> — ブラウザだけで動く日本語タイピング速度測定ゲーム。常用漢字・IT用語・韻文など5つのモードでWPM・正確率・KENBAN級を測定できます。外部依存ゼロの単一HTML。 <small>(タイピング, タイピングゲーム, 日本語, フリック入力不要, WPM, 正確率)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-15_kpop-live-3d-tour/">K-POP LIVE 3D TOUR — LUMINA</a></h3><p><time datetime="2026-12-15">2026-12-15</time> — Three.jsによる約5分間のK-POPライブ体験ツアー。スタジアム・ステージ・アイドル・観客ペンライトを個別glTFアセットとして構築し、7セグメントのショットライン（楽曲・編隊・カメラ・照明・花火）を自動演出します。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-15_browser-timer/">Browser Timer — シンプルで美しいタイマー</a></h3><p><time datetime="2026-12-15">2026-12-15</time> — ポモドーロ・カウントダウン・ストップウォッチに対応した、単一HTMLで動く美しいブラウザタイマー。 <small>(timer, pomodoro, countdown, stopwatch, browser, ポモドーロ)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-14_react-tetris/">REACT TRIS — React テトリス</a></h3><p><time datetime="2026-12-14">2026-12-14</time> — React 18 + Vite で構築したテトリス。7種バッグ・ホールド・ゴースト表示・レベルスピード・ハイスコア保存付き。 <small>(React, テトリス, ゲーム, Vite)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-14_otokobo/">音工房（OtoKobo）— Web Audio 4パート作曲スタジオ</a></h3><p><time datetime="2026-12-14">2026-12-14</time> — 音工房（OtoKobo）— ブラウザで即合奏できるWeb Audio 4パート作曲＆ステップシーケンサー・スタジオ</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-14_car-configurator/">カーコンフィギュレーター</a></h3><p><time datetime="2026-12-14">2026-12-14</time> — Three.js製の3Dカーコンフィギュレーター。3車種のglTFモデルを切り替えながら、ボディカラー・ホイール・ガラス・リアウイングを組み合わせて価格を確認できます。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-14_beat-loom/">BeatLoom — ブラウザで動く16ステップ・ビートシーケンサー</a></h3><p><time datetime="2026-12-14">2026-12-14</time> — BeatLoomは外部ライブラリ不要・単一HTMLで動く16ステップのドラムシーケンサーです。Web Audio APIによる合成音でキック・スネア・ハイハットなどのビートをブラウザ上で直感的に作れます。 <small>(ビートメーカー, ドラムシーケンサー, Web Audio, 音楽, シーケンサー, ビート)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-13_ts-js-interactive-book/">JS / TypeScript / Node.js 型安全Web開発 インタラクティブ参考書</a></h3><p><time datetime="2026-12-13">2026-12-13</time> — Python経験者が ECMAScript 2026・TypeScript 6.0・Node.js 26 LTS・Zod v4・Hono を体系的に学び、ブラウザとサーバーの境界まで貫通する型安全なWebアプリケーションを設計・実装できるようになるデジタル参考書です。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-13_strata-os/">地層OS（Strata）</a></h3><p><time datetime="2026-12-13">2026-12-13</time> — ブラウザ上で動作する、仮想ファイルシステムを備えたデスクトップ風の作業環境です。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-13_react-fullstack-textbook/">React 19.3 &amp; Next.js 16.5 フルスタック Web アプリ開発 インタラクティブ参考書</a></h3><p><time datetime="2026-12-13">2026-12-13</time> — React 19.3 と Next.js 16.5 (App Router, Cache Components, proxy.ts, DAL, セキュリティ, テスト) を一次資料ベースで体系的に学ぶインタラクティブ技術参考書。 <small>(React 19.3, Next.js 16.5, App Router, Server Components, Server Actions, フルスタック)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-13_python-ds-ml-textbook/">Python データ分析・機械学習 インタラクティブ参考書</a></h3><p><time datetime="2026-12-13">2026-12-13</time> — Python 3.15 / NumPy 2.5 / SciPy 1.18 / statsmodels 0.15 / scikit-learn 1.10 を対象とした、一次資料ベースの体系的デジタル参考書です。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-13_pulsegraph/">PulseGraph — データ可視化スタジオ</a></h3><p><time datetime="2026-12-13">2026-12-13</time> — CSV・TSV・JSONデータを読み込み、グラフや集計表を作成できるブラウザベースのデータ可視化ツールです。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_yohaku-to-kozo-blog/">余白と構造 — 技術と暮らしの雑記</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — 技術と暮らしのあわいを考える個人ブログ。フロントエンド設計、道具の記録、読書と山歩きのノートを静かなトーンで綴ります。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_suri-os/">刷 SURI OS</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — 藍と朱の版画風デザインで、ブラウザ内で動くデスクトップ環境（Web OS）。ウィンドウを操作しながら、ファイル管理、テキストエディタ、電卓、ターミナル、設定を使えます。 <small>(Web OS, リソグラフ, 版画風, デスクトップ環境, ターミナル, テキストエディタ)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_prismatlas/">PRISMATLAS — Interactive Data Visualization Platform</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — D3.js・Canvas適応描画・Web Worker統計処理（相関分析・K-Meansクラスタリング・集計・データセット比較）を備えた単一HTML完結型の高度データ可視化ダッシュボード。 <small>(Data Visualization, D3.js, Canvas, Web Worker, Dashboard, Clustering)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_prism-visualizer/">Prism Visualizer</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — D3.jsを用いたCSV/JSON対応のインタラクティブデータ可視化・マルチチャートダッシュボード構築ツール <small>(Data Visualization, D3.js, Dashboard, CSV, JSON, Analytics)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_pixelforge/">PIXELFORGE — Browser Image Editor</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — レイヤー・描画ツール・色調整フィルタ・履歴管理を備え、IndexedDBにプロジェクトを保存するブラウザ完結型の画像編集ソフト。単一HTMLで動作します。 <small>(画像編集, レイヤー, ブラシ, フィルタ, Canvas, IndexedDB)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_orbitweave/">OrbitWeave — Interactive N-Body Gravity Simulator</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — Real-time interactive N-body gravitational simulator. Explore orbital mechanics, chaotic systems, and emergent patterns with live physics, trails, energy visualization, and rich presets. <small>(physics, gravity, n-body, simulation, orbital mechanics, chaos)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_orbitalis/">ORBITALIS — Interactive 3D Astrophysics Simulator</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — Three.jsとVelocity Verlet数値積分による単一HTML完結型の3D宇宙・天体物理シミュレーター。万有引力、衝突判定、重力場可視化、状態履歴巻き戻し、リアルタイムエネルギー分析を搭載。 <small>(Astrophysics, N-Body Simulator, Three.js, Velocity Verlet, Gravity, 3D)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_north-line/">NORTH LINE — Index</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — 余白と線だけで組み立てた、都市のためのミニマルなスタジオ・ポートフォリオ／インデックスサイト。 <small>(NORTH LINE, portfolio, minimal, typography, Tokyo, index)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_lumen-os/">LUMEN OS — Web デスクトップ環境</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — 単一HTMLで完結するデスクトップOS風Webアプリケーション。ウィンドウ管理、仮想ファイルシステム、ターミナル、テキストエディタ、電卓、システム設定を備え、IndexedDBに状態を永続化します。 <small>(Web OS, デスクトップ環境, ウィンドウマネージャ, IndexedDB, 仮想ファイルシステム)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_koro-os/">KŌRO OS — Web Desktop Environment</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — IndexedDBによる永続化と仮想ファイルシステムを備えた、単一HTML完結型のWebデスクトップ環境（KŌRO OS）。ファイルマネージャー、テキストエディタ、関数電卓、仮想ターミナル、システム設定を搭載。 <small>(Web OS, Desktop Environment, IndexedDB, VFS, Preact, Single HTML)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_kinetic-archive/">KINETIC ARCHIVE — Publisher &amp; Works</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — ノイズを削ぎ落とした静謐なトップ・一覧ページから、記事ごとに専用のアートディレクションと高密度UIへ切り替わるデジタル・パブリッシャー＆ポートフォリオ。 <small>(portfolio, publisher, editorial, minimal, spa)</small></p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_flowforge/">FLOWFORGE — ビジュアルプログラミング・ノードエディタ</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — ブラウザ単体で動作するノードベースのビジュアルプログラミング環境。型チェック・循環検出・トポロジカル実行エンジン、Undo/Redo、JSON保存に対応。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_cosmos-forge/">COSMOS FORGE — 天体物理シミュレーター</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — ブラウザ単体で動作する惑星系構築・N体重力シミュレーター。Velocity Verlet積分、実単位系（AU / 太陽質量 / 日）、軌道分析を備える。</p></article></li>
+      <li><article><h3><a href="https://marukama2211.github.io/htmls/projects/2026-12-12_chronos/">CHRONOS — Temporal Intelligence Lab</a></h3><p><time datetime="2026-12-12">2026-12-12</time> — 活動記録をタイムラインと統計で読み解く、単一HTMLのインタラクティブ分析ラボ。 <small>(時間管理, データ可視化, Canvas, 分析, シミュレーター)</small></p></article></li>
+      </ul>
+    </section>
+  </main>
+<!-- SEO_CATALOG_END -->
+    </div>
+  </body>
 </html>
